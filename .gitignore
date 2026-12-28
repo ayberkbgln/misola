@@ -1,0 +1,35 @@
+# Notlar, sesler, ayarlar ve anahtarlar
+/veri*/
+Misola Notları/
+Misola Eşitleme/
+*.anahtar
+*.mis
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.wav
+*.opus
+*.pcm
+*.adli
+*.sor
+.env
+.env.*
+*.pem
+*.key
+
+# indir.py bunları indirir
+/motor/modeller/
+/anlam/model_int8.onnx
+/anlam/tokenizer.json
+/ad-duyma/model/
+*.yarim
+
+# Ortam ve üretilen paketler
+/ortam/
+/Kurulum/
+/Dagitim/
+/tmp/
+/.claude/
+__pycache__/
+*.pyc

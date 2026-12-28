@@ -1,0 +1,442 @@
+[
+{
+"d": "tr",
+"k": "fikir",
+"m": "bir tane takip programı yazacağım, herkes su içtikçe bardağı dolsun"
+},
+{
+"d": "tr",
+"k": "fikir",
+"m": "Aklıma şahane bir fikir geldi"
+},
+{
+"d": "tr",
+"k": "fikir",
+"m": "markanın adı üç harfli olsa akılda kalır"
+},
+{
+"d": "tr",
+"k": "fikir",
+"m": "dükkanın önüne ücretsiz kitap dolabı koysak insanlar durur bakar"
+},
+{
+"d": "tr",
+"k": "fikir",
+"m": "yaşlılar için tek düğmeli telefon tasarlayalım"
+},
+{
+"d": "tr",
+"k": "fikir",
+"m": "bizim ürüne bir de haftalık özet özelliği koyalım"
+},
+{
+"d": "tr",
+"k": "fikir",
+"m": "çizgi roman yapmak istiyorum, kahraman bir çöpçü olsun"
+},
+{
+"d": "tr",
+"k": "fikir",
+"m": "Şu trafikte beklerken insanlara kısa hikaye okuyan bir servis olsa"
+},
+{
+"d": "tr",
+"k": "fikir",
+"m": "evcil hayvan otelini şehir dışında açsak kirası da ucuz olur"
+},
+{
+"d": "tr",
+"k": "fikir",
+"m": "yeni bir youtube kanalı kuracağım sadece eski eşyaları anlatacağım"
+},
+{
+"d": "tr",
+"k": "is",
+"m": "müdürle maaş zammını konuşacağım"
+},
+{
+"d": "tr",
+"k": "is",
+"m": "cuma günkü eğitime katılacakların listesini çıkar"
+},
+{
+"d": "tr",
+"k": "is",
+"m": "Tedarikçiden numune gelmedi bir daha yaz"
+},
+{
+"d": "tr",
+"k": "is",
+"m": "raporu İngilizceye çevirip genel merkeze yolla"
+},
+{
+"d": "tr",
+"k": "is",
+"m": "pazartesi izinliyim onu ekibe söyle"
+},
+{
+"d": "tr",
+"k": "is",
+"m": "teklif dosyasında fiyatları yüzde on düşür"
+},
+{
+"d": "tr",
+"k": "teknoloji",
+"m": "tabletin ekranı çatladı garantiye göndereceğim"
+},
+{
+"d": "tr",
+"k": "teknoloji",
+"m": "Şifrelerimi bir yerde toplamam lazım hep unutuyorum"
+},
+{
+"d": "tr",
+"k": "teknoloji",
+"m": "yazıcı yine kağıt sıkıştırdı"
+},
+{
+"d": "tr",
+"k": "teknoloji",
+"m": "telefonun hafızası dolmuş videoları bilgisayara at"
+},
+{
+"d": "tr",
+"k": "teknoloji",
+"m": "evin interneti akşamları kopuyor"
+},
+{
+"d": "tr",
+"k": "teknoloji",
+"m": "oyun konsolunun kolu bağlanmıyor"
+},
+{
+"d": "tr",
+"k": "aile",
+"m": "ablamın kızı doğmuş hafta sonu ziyarete gidelim"
+},
+{
+"d": "tr",
+"k": "aile",
+"m": "dedemin mezarına bayramda gideceğiz"
+},
+{
+"d": "tr",
+"k": "aile",
+"m": "Eşimle yıldönümümüz ayın yirmisi unutmayayım"
+},
+{
+"d": "tr",
+"k": "aile",
+"m": "oğlumun doğum gününe palyaço çağıralım mı"
+},
+{
+"d": "tr",
+"k": "aile",
+"m": "arkadaşım taşınıyor yardıma gideceğim söz verdim"
+},
+{
+"d": "tr",
+"k": "aile",
+"m": "anneannemi pazar günü arayıp halini hatırını sor"
+},
+{
+"d": "tr",
+"k": "alisveris",
+"m": "deterjan bitmiş"
+},
+{
+"d": "tr",
+"k": "alisveris",
+"m": "Kasaptan yarım kilo kıyma al"
+},
+{
+"d": "tr",
+"k": "alisveris",
+"m": "şu çantanın kahverengisi var mı mağazaya sor"
+},
+{
+"d": "tr",
+"k": "alisveris",
+"m": "manavdan elma armut bir de limon"
+},
+{
+"d": "tr",
+"k": "alisveris",
+"m": "çocuğa okul ayakkabısı bakacağız cumartesi"
+},
+{
+"d": "tr",
+"k": "alisveris",
+"m": "internetten verdiğim siparişi iade edeceğim"
+},
+{
+"d": "tr",
+"k": "araba",
+"m": "aküsü bitmiş çalışmıyor takviye kablosu bul"
+},
+{
+"d": "tr",
+"k": "araba",
+"m": "Yarın servise bırakacağım yağ değişecek"
+},
+{
+"d": "tr",
+"k": "araba",
+"m": "trafik sigortası ay sonunda doluyor"
+},
+{
+"d": "tr",
+"k": "araba",
+"m": "arka kapıdaki çizik için boyacıya sorayım"
+},
+{
+"d": "tr",
+"k": "araba",
+"m": "kışlık lastikleri taktırmam lazım kar gelmeden"
+},
+{
+"d": "tr",
+"k": "araba",
+"m": "park sensörü hiç durmadan ötüyor"
+},
+{
+"d": "tr",
+"k": "ev",
+"m": "Banyodaki ampul patlamış"
+},
+{
+"d": "tr",
+"k": "ev",
+"m": "çatı akıyor ustayı ara yağmur gelmeden"
+},
+{
+"d": "tr",
+"k": "ev",
+"m": "halıları yıkamaya verelim bahar geldi"
+},
+{
+"d": "tr",
+"k": "ev",
+"m": "koltuğun yüzünü değiştireceğiz kumaş seç"
+},
+{
+"d": "tr",
+"k": "ev",
+"m": "buzdolabı çok ses yapıyor geceleri"
+},
+{
+"d": "tr",
+"k": "ev",
+"m": "taşınma için nakliyeciyle konuştum perşembe gelecek"
+},
+{
+"d": "tr",
+"k": "saglik",
+"m": "başım üç gündür ağrıyor"
+},
+{
+"d": "tr",
+"k": "saglik",
+"m": "Vitaminleri sabah tok karnına al"
+},
+{
+"d": "tr",
+"k": "saglik",
+"m": "diyetisyen randevusu çarşamba dört buçukta"
+},
+{
+"d": "tr",
+"k": "saglik",
+"m": "aşı kartımı bulmam lazım"
+},
+{
+"d": "tr",
+"k": "saglik",
+"m": "merdiven çıkarken nefesim daralıyor doktora söyle"
+},
+{
+"d": "tr",
+"k": "saglik",
+"m": "kolesterol yüksek çıkmış altı ay sonra tekrar bakılacak"
+},
+{
+"d": "tr",
+"k": "okul",
+"m": "tarih ödevine kaynakça ekle"
+},
+{
+"d": "tr",
+"k": "okul",
+"m": "Vize haftası yirmi ikisinde başlıyor"
+},
+{
+"d": "tr",
+"k": "okul",
+"m": "fizikten kaldım bütünlemeye çalışmam lazım"
+},
+{
+"d": "tr",
+"k": "okul",
+"m": "Almanca kelime kartlarını tekrar et"
+},
+{
+"d": "tr",
+"k": "okul",
+"m": "bitirme projesinin danışmanı değişmiş"
+},
+{
+"d": "tr",
+"k": "para",
+"m": "doğalgaz faturası bin iki yüz gelmiş"
+},
+{
+"d": "tr",
+"k": "para",
+"m": "Emekliliğe her ay biraz para ayırmaya başlayacağım"
+},
+{
+"d": "tr",
+"k": "para",
+"m": "Kredi başvurusunun sonucunu öğren"
+},
+{
+"d": "tr",
+"k": "para",
+"m": "aidatı iki aydır ödemedim"
+},
+{
+"d": "tr",
+"k": "para",
+"m": "vergi iadesi yatmış mı hesaba bak"
+},
+{
+"d": "tr",
+"k": "yemek",
+"m": "hafta sonu lahmacun yapalım evde"
+},
+{
+"d": "tr",
+"k": "yemek",
+"m": "pilavın suyunu az koy bu sefer lapa oldu"
+},
+{
+"d": "tr",
+"k": "yemek",
+"m": "Yoğurt mayalamak için sütü kırk beş derecede tut"
+},
+{
+"d": "tr",
+"k": "yemek",
+"m": "akşama ne pişirsem bilmiyorum belki makarna"
+},
+{
+"d": "tr",
+"k": "seyahat",
+"m": "bayramda Karadeniz turu yapalım"
+},
+{
+"d": "tr",
+"k": "seyahat",
+"m": "Tren biletini iki kişilik al cam kenarı olsun"
+},
+{
+"d": "tr",
+"k": "seyahat",
+"m": "otelin iptal süresi yarın doluyor"
+},
+{
+"d": "tr",
+"k": "seyahat",
+"m": "Roma'da üç gün yeter mi"
+},
+{
+"d": "tr",
+"k": "bahce",
+"m": "gülleri budama zamanı geldi"
+},
+{
+"d": "tr",
+"k": "bahce",
+"m": "saksıdaki biberler çiçek açmış"
+},
+{
+"d": "tr",
+"k": "bahce",
+"m": "orkideye haftada bir su ver"
+},
+{
+"d": "tr",
+"k": "spor",
+"m": "bacak günü salı olsun kolu perşembeye al"
+},
+{
+"d": "tr",
+"k": "spor",
+"m": "koşu ayakkabım eskidi dizim ağrıyor artık koşarken"
+},
+{
+"d": "tr",
+"k": "spor",
+"m": "akşam maç var sekizde televizyonda"
+},
+{
+"d": "tr",
+"k": "kultur",
+"m": "o yönetmenin ilk filmini bulup izle"
+},
+{
+"d": "tr",
+"k": "kultur",
+"m": "kitap kulübü için üçüncü bölüme kadar oku"
+},
+{
+"d": "tr",
+"k": "hayvan",
+"m": "kuşun kafesini temizle"
+},
+{
+"d": "tr",
+"k": "hayvan",
+"m": "Kedi kumu bitmek üzere"
+},
+{
+"d": "tr",
+"k": "yok",
+"m": "bir şey diyecektim unuttum"
+},
+{
+"d": "tr",
+"k": "yok",
+"m": "offf ne gündü ama"
+},
+{
+"d": "tr",
+"k": "yok",
+"m": "tamam bakarız"
+},
+{
+"d": "tr",
+"k": "yok",
+"m": "keşke daha erken başlasaydım"
+},
+{
+"d": "tr",
+"k": "yok",
+"m": "ses kaydı deniyorum"
+},
+{
+"d": "tr",
+"k": "yok",
+"m": "sabah altıda uyandım bir daha da uyuyamadım"
+},
+{
+"d": "tr",
+"k": "yok",
+"m": "galiba yanlış anladım onu"
+},
+{
+"d": "tr",
+"k": "yok",
+"m": "hadi bakalım"
+}
+]

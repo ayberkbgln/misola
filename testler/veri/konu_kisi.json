@@ -1,0 +1,3136 @@
+[
+{
+"kisi": "Çizgili",
+"dil": "tr",
+"notlar": [
+{
+"konu": "Mutfak tamiri",
+"metin": "Lavabonun altına yine bir tas koydum."
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Biber tohumlarını iki yoğurt kabına paylaştırdım."
+},
+{
+"konu": "Kısa film",
+"metin": "Açılışta vapur sesi olsun, denizi görmeyelim."
+},
+{
+"konu": "Mutfak tamiri",
+"metin": "Musluğu kapatınca sapından su sızıyor."
+},
+{
+"konu": "Koro",
+"metin": "Salı provası artık üst katta olacakmış."
+},
+{
+"konu": "Bisiklet",
+"metin": "Arka teker her turda bir kere tık ediyor."
+},
+{
+"konu": "?",
+"metin": "Bunu niye buraya koydum acaba?"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Camın önündeki kap sabah güneşi alıyor."
+},
+{
+"konu": "Kısa film",
+"metin": "İskeledeki vedayı tek planda çeksek nasıl olur?"
+},
+{
+"konu": "Sahaf gezileri",
+"metin": "Pasajın dibinde eski bir kuş atlası gördüm."
+},
+{
+"konu": "Mutfak tamiri",
+"metin": "Cumartesi contayı söküp örneğini götüreyim."
+},
+{
+"konu": "Koro",
+"metin": "İkinci kıtanın girişini telefona kaydettim."
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Soldaki kapta üç tane yeşil uç var."
+},
+{
+"konu": "Mutfak tamiri",
+"metin": "Conta sağlam gibi, şu ince halka çatlamış."
+},
+{
+"konu": "Kısa film",
+"metin": "Vapur düdüğü konuşmanın üstüne bindi."
+},
+{
+"konu": "Bisiklet",
+"metin": "Çamurluğun vidalarını sıktım, tıkırtı kesilmedi."
+},
+{
+"konu": "Seramik",
+"metin": "Tornada ilk defa düzgün bir kâse çevirdim."
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Biberlerin boynu hep cama doğru dönmüş."
+},
+{
+"konu": "?",
+"metin": "Öbürü de böyle miydi ya?"
+},
+{
+"konu": "Kısa film",
+"metin": "Vedada kızın elinde sarı bir zarf olsun."
+},
+{
+"konu": "Mutfak tamiri",
+"metin": "Halka için tesisatçıyı ara, ölçüyü sor."
+},
+{
+"konu": "Sahaf gezileri",
+"metin": "Kuş atlasının son sayfası eksikmiş meğer."
+},
+{
+"konu": "Koro",
+"metin": "Alt sesler nakaratta biraz erken giriyor."
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Kapları her sabah yarım tur çevireyim."
+},
+{
+"konu": "Kısa film",
+"metin": "Cumartesi iskele boşken bir ses daha alalım."
+},
+{
+"konu": "Mutfak tamiri",
+"metin": "Musluğun sapını çıkarırken küçük vidayı düşürdüm."
+},
+{
+"konu": "Bisiklet",
+"metin": "Meğer telin ucuna reflektör çarpıyormuş."
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Şaşırtma için altı küçük saksı al."
+},
+{
+"konu": "Seramik",
+"metin": "Kâsenin dibine küçük bir balık kazıdım."
+},
+{
+"konu": "Kısa film",
+"metin": "Sarı zarf rüzgârda uçtu, yedeğini yapalım."
+},
+{
+"konu": "?",
+"metin": "Akşam bir daha bakarım artık."
+},
+{
+"konu": "Mutfak tamiri",
+"metin": "Vidayı dolabın ayağının arkasında buldum."
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Fideleri ayırdım, iki tanesi hâlâ aynı saksıda."
+},
+{
+"konu": "Koro",
+"metin": "Salı günü sadece ikinci kıtayı çalışacağız."
+},
+{
+"konu": "Sahaf gezileri",
+"metin": "Pasajdaki adama atlasın diğer cildini de sordum."
+},
+{
+"konu": "Kısa film",
+"metin": "İskelede son vapuru beklerken ışık çok güzelmiş."
+},
+{
+"konu": "Mutfak tamiri",
+"metin": "Yeni halkayla sapın orası kuru kaldı."
+},
+{
+"konu": "Bisiklet",
+"metin": "Yokuşun başında zincir yine attı."
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Büyük saksılara geçmeden biraz daha büyüsünler."
+},
+{
+"konu": "Kısa film",
+"metin": "Kız zarfı uzatırken düdük girsin bu sefer."
+},
+{
+"konu": "Mutfak tamiri",
+"metin": "Tas yine dolmuş, aşağıda başka kaçak var."
+},
+{
+"konu": "Koro",
+"metin": "Şef sopasını kuliste unutmuş galiba."
+},
+{
+"konu": "?",
+"metin": "Biri bana hatırlatsın şunu."
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Cumartesi balkon demirine gölgelik bağladım."
+},
+{
+"konu": "Seramik",
+"metin": "Balığın çizgilerine mavi sır sürdüm."
+},
+{
+"konu": "Kısa film",
+"metin": "Vedanın üçüncü çekiminde arkadan biri el sallıyor."
+},
+{
+"konu": "Mutfak tamiri",
+"metin": "Gider borusunun ek yerine peçete sardım."
+},
+{
+"konu": "Sahaf gezileri",
+"metin": "Bu kez pasajdan iki vapur kartpostalı aldım."
+},
+{
+"konu": "Bisiklet",
+"metin": "Zinciri temizlemek için ince bir fırça alayım."
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Biberler gölgede biraz toparlandı galiba."
+},
+{
+"konu": "Koro",
+"metin": "Nakaratın kaydını gruba atmayı unutma."
+},
+{
+"konu": "Mutfak tamiri",
+"metin": "Peçete ıslanmış, dirseği komple değiştirmek lazım."
+},
+{
+"konu": "Kısa film",
+"metin": "El sallayan adamı kesince zarf da kayboluyor."
+},
+{
+"konu": "?",
+"metin": "Tamam, bu kadarı yeter herhalde."
+},
+{
+"konu": "Balkon bostanı",
+"metin": "İlk beyaz çiçek en cılız fidede açtı."
+},
+{
+"konu": "Bisiklet",
+"metin": "Arka vitesin ayar vidasına dokunmayayım şimdilik."
+},
+{
+"konu": "Mutfak tamiri",
+"metin": "Ustayı ara da cumartesi dirseği getirsin."
+},
+{
+"konu": "Kısa film",
+"metin": "İkinci çekimi kullanıyorum, sesini ayrıca koyarım."
+},
+{
+"konu": "Seramik",
+"metin": "Fırından çıkınca mavi neredeyse siyah oldu."
+},
+{
+"konu": "Koro",
+"metin": "Konser için siyah dosya istediler."
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Çiçekler dökülüyor diye korktum, altında minicik biber var."
+},
+{
+"konu": "Sahaf gezileri",
+"metin": "Atlasın tam takımını üst rafta bulmuşlar."
+},
+{
+"konu": "Mutfak tamiri",
+"metin": "Yeni boru dolabın arkasına dayanıyor ama damlatmıyor."
+},
+{
+"konu": "Kısa film",
+"metin": "Vapur sesini biraz kısınca veda daha iyi oldu."
+},
+{
+"konu": "?",
+"metin": "Onu da söyledim mi acaba?"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Saksılara destek olsun diye ince çıta aldım."
+},
+{
+"konu": "Bisiklet",
+"metin": "Sahile kadar indim, zincir artık atmıyor."
+},
+{
+"konu": "Koro",
+"metin": "Sahneye sağdan çıkıp piyanonun yanına dizileceğiz."
+},
+{
+"konu": "Mutfak tamiri",
+"metin": "Dolabın içindeki kabaran boyayı zımparaladım."
+},
+{
+"konu": "Kısa film",
+"metin": "Son karede sarı zarf kalsın biraz."
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Çıtaları bağlarken bir dalı kırdım."
+},
+{
+"konu": "Seramik",
+"metin": "Bu sefer kulplu bir şey deneyeyim."
+},
+{
+"konu": "Mutfak tamiri",
+"metin": "Aynı renk boya bulamazsam içini beyaz yaparım."
+},
+{
+"konu": "Koro",
+"metin": "Konserde ikinci kıtaya hepimiz tam zamanında girdik."
+},
+{
+"konu": "Kısa film",
+"metin": "Gösterimde arka sıradan düdük duyulmamış."
+},
+{
+"konu": "?",
+"metin": "Neyse, yarına kalsın o zaman."
+},
+{
+"konu": "Balkon bostanı",
+"metin": "İki biberi kopardım, kalanlar biraz daha kızarsın."
+},
+{
+"konu": "Sahaf gezileri",
+"metin": "Kuş atlasını ayırttım, cumartesi uğrayacağım."
+},
+{
+"konu": "Mutfak tamiri",
+"metin": "Üç gündür tas boş, kaldırıyorum artık."
+},
+{
+"konu": "Kısa film",
+"metin": "İskele sahnesinin sesini son kez kulaklıkla dinledim."
+}
+]
+},
+{
+"kisi": "Kıvrık",
+"dil": "tr",
+"notlar": [
+{
+"konu": "Kukla oyunu",
+"metin": "Tilkinin ağzı açılınca burnu da oynasın istiyorum."
+},
+{
+"konu": "Çatı katı",
+"metin": "Tavan arasındaki sandıkları pencerenin önünden çektik."
+},
+{
+"konu": "Ekşi maya",
+"metin": "Kavanoza bir kaşık çavdar unu koydum."
+},
+{
+"konu": "Akvaryum",
+"metin": "Kökü kaynattım, suya hâlâ renk veriyor."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Eski çorabın topuğu tam çene oldu."
+},
+{
+"konu": "Mahalle ligi",
+"metin": "Pazar maçına kaleci bulmamız lazım."
+},
+{
+"konu": "Çatı katı",
+"metin": "Pencerenin sol köşesinden ışık sızıyor."
+},
+{
+"konu": "?",
+"metin": "Şimdi hangisini önce yapsam?"
+},
+{
+"konu": "Ekşi maya",
+"metin": "İkinci gün, üstünde iki kabarcık var."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Tilkiye düğmeden göz yapmayı denedim."
+},
+{
+"konu": "Plaklar",
+"metin": "Pikabın iğnesi son şarkıda atlıyor."
+},
+{
+"konu": "Çatı katı",
+"metin": "Yağmurda o köşeden su girer kesin."
+},
+{
+"konu": "Ekşi maya",
+"metin": "Kavanozun seviyesine lastik geçirdim, bakalım yükselecek mi?"
+},
+{
+"konu": "Mahalle ligi",
+"metin": "Kaleye ben geçtim, beş tane yedik."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Karganın gagası için sarı karton al."
+},
+{
+"konu": "Çatı katı",
+"metin": "Cumartesi merdiveni getirip dışarıdan bakalım."
+},
+{
+"konu": "Akvaryum",
+"metin": "Kök sonunda battı, taşı kaldırdım."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Gaga çok ağır oldu, başı öne düşüyor."
+},
+{
+"konu": "?",
+"metin": "Geçen sefer de aynısı olmuştu."
+},
+{
+"konu": "Ekşi maya",
+"metin": "Lastiğin iki parmak üstüne çıkmış bu sabah."
+},
+{
+"konu": "Çatı katı",
+"metin": "Çerçevenin macunu elime pul pul döküldü."
+},
+{
+"konu": "Plaklar",
+"metin": "İğneyi fırçalayınca o taraf düzeldi."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Tilkiyle kargayı tek başıma konuşturamıyorum daha."
+},
+{
+"konu": "Mahalle ligi",
+"metin": "Bu pazar karşı sahanın ışıkları yanmıyormuş."
+},
+{
+"konu": "Akvaryum",
+"metin": "Filtrenin sesi geceleri salondan duyuluyor."
+},
+{
+"konu": "Ekşi maya",
+"metin": "İlk hamuru akşamdan yoğurdum, sabah katlayacağım."
+},
+{
+"konu": "Çatı katı",
+"metin": "Macunla birlikte beyaz boya da alayım."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Perdeyi tutacak iki çıta buldum depoda."
+},
+{
+"konu": "Ekşi maya",
+"metin": "Hamur sepete yapıştı, şekli biraz tuhaf."
+},
+{
+"konu": "?",
+"metin": "Bir ara arayıp sorayım bari."
+},
+{
+"konu": "Çatı katı",
+"metin": "Sol köşeyi kazırken altta çürük çıktı."
+},
+{
+"konu": "Mahalle ligi",
+"metin": "Maçı öğlene aldılar, formaları ben götüreceğim."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Çıtaların vidaları arkadan çıkıyor, kısalarını bul."
+},
+{
+"konu": "Akvaryum",
+"metin": "Filtrenin altına sünger koydum, uğultu azaldı."
+},
+{
+"konu": "Ekşi maya",
+"metin": "Dışı taş gibi ama içi güzel olmuş."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Karga peyniri bırakınca çocuklar da ses çıkarsın."
+},
+{
+"konu": "Çatı katı",
+"metin": "Marangozu ara, şu çerçeveyi kurtarabilir miyiz öğren."
+},
+{
+"konu": "Plaklar",
+"metin": "Gramofon hunileri vitrinde şahane duruyor."
+},
+{
+"konu": "Ekşi maya",
+"metin": "Bu defa sepete pirinç unu serptim."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Peynir için köpük kestim, sahneden sekip gidiyor."
+},
+{
+"konu": "Çatı katı",
+"metin": "Pencerenin alt çıtası değişecekmiş sadece."
+},
+{
+"konu": "?",
+"metin": "Burada bir şey eksik sanki."
+},
+{
+"konu": "Mahalle ligi",
+"metin": "Yeni kaleci cumartesi antrenmana geliyor."
+},
+{
+"konu": "Akvaryum",
+"metin": "Camda ufak salyangozlar belirdi birden."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Köpüğün içine biraz pamuk sıkıştırdım."
+},
+{
+"konu": "Ekşi maya",
+"metin": "Sepeti ters çevirince hamur kendi düştü."
+},
+{
+"konu": "Çatı katı",
+"metin": "Alt çıtayı takmadan astar sürmek gerekiyormuş."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Tilkinin sesiyle anlatıcının sesi çok benziyor."
+},
+{
+"konu": "Plaklar",
+"metin": "Kırk beşlikleri türlerine göre ayırdım."
+},
+{
+"konu": "Çatı katı",
+"metin": "Astar kururken sandıkların tozunu da aldım."
+},
+{
+"konu": "Mahalle ligi",
+"metin": "Antrenmanda penaltıların yarısını kurtardı çocuk."
+},
+{
+"konu": "Ekşi maya",
+"metin": "Kavanozu dolaba kaldırdım, haftaya kadar böyle dursun."
+},
+{
+"konu": "?",
+"metin": "Bunu da mı yanımda götürsem?"
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Kargaya ince ses verince geçişler kolaylaştı."
+},
+{
+"konu": "Akvaryum",
+"metin": "Salyangozlar en çok kökün arkasında toplanıyor."
+},
+{
+"konu": "Çatı katı",
+"metin": "Bugün yağmur bastırdı, yeni çıta kupkuru."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Cumartesi ilk provaya perdeyi de götür."
+},
+{
+"konu": "Ekşi maya",
+"metin": "Dolaptan çıkardım, besleyince hemen kabardı."
+},
+{
+"konu": "Mahalle ligi",
+"metin": "Pazar günü rövanş var, bu defa ben soldayım."
+},
+{
+"konu": "Çatı katı",
+"metin": "Şimdi şu sandıklardan birini oturak yapsak diyorum."
+},
+{
+"konu": "Plaklar",
+"metin": "Pikap kapağının menteşesine iki vida lazım."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Provada perde devrildi, ayakları genişletelim."
+},
+{
+"konu": "?",
+"metin": "Şunu bir kenara ayırmıştım hani."
+},
+{
+"konu": "Akvaryum",
+"metin": "Yemi azalttım, cam biraz daha temiz."
+},
+{
+"konu": "Ekşi maya",
+"metin": "Cevizleri son katlamada eklemeyi unuttum."
+},
+{
+"konu": "Çatı katı",
+"metin": "Sandığın kapağına ince bir minder kestirdim."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Geniş ayaklar sahnenin kapısından geçmedi iyi mi?"
+},
+{
+"konu": "Mahalle ligi",
+"metin": "Rövanş berabere bitti, son dakikada direğe vurdum."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Ayakları söküp içeride takarız artık."
+},
+{
+"konu": "Çatı katı",
+"metin": "Minderin kumaşı perdeyle aynı renk çıktı."
+},
+{
+"konu": "Ekşi maya",
+"metin": "Cevizli olanın altı biraz fazla kızardı."
+},
+{
+"konu": "Akvaryum",
+"metin": "Filtrenin süngerini değiştirince uğultu gene başladı."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "İlk gösteride çocuklar hep bir ağızdan kargayı uyardı."
+},
+{
+"konu": "?",
+"metin": "Nereden çıktı şimdi bu da?"
+},
+{
+"konu": "Çatı katı",
+"metin": "Pencerenin yanına okuma lambası koyacağım."
+},
+{
+"konu": "Plaklar",
+"metin": "Kapağın vidasını buldum, menteşe çatlakmış aslında."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Tilkinin gözü selam verirken yere düştü."
+},
+{
+"konu": "Mahalle ligi",
+"metin": "Gelecek sezon için sahayı şimdiden soralım."
+},
+{
+"konu": "Ekşi maya",
+"metin": "Kavanozdan iki kaşık ayırdım komşuya."
+},
+{
+"konu": "Kukla oyunu",
+"metin": "İkinci gösteriden önce iki gözü de dikeceğim."
+}
+]
+},
+{
+"kisi": "Benekli",
+"dil": "tr",
+"notlar": [
+{
+"konu": "Radyo programı",
+"metin": "İlk bölümde mahalledeki kapı seslerini toplasam diyorum."
+},
+{
+"konu": "Dokuma",
+"metin": "Tezgâhı pencerenin yanına kurdum, ışık güzel."
+},
+{
+"konu": "Apartman işleri",
+"metin": "Girişteki zil yine takılı kalıyor."
+},
+{
+"konu": "Kamp hazırlığı",
+"metin": "Çadırı salonda açtım, bir direk eksik."
+},
+{
+"konu": "Dokuma",
+"metin": "Lacivert ipten iki yumak daha al."
+},
+{
+"konu": "?",
+"metin": "Hangisiydi benim aklımdaki şey?"
+},
+{
+"konu": "Turşu",
+"metin": "Pazardan şu minicik salatalıklardan aldım."
+},
+{
+"konu": "Radyo programı",
+"metin": "Fırının kapısında çok hoş bir çıngırak var."
+},
+{
+"konu": "Satranç",
+"metin": "Açılışta atı yine yanlış kareye koydum."
+},
+{
+"konu": "Kamp hazırlığı",
+"metin": "Direği çantanın astarında buldum."
+},
+{
+"konu": "Apartman işleri",
+"metin": "Zil için elektrikçiyi yarın sabah ara."
+},
+{
+"konu": "Dokuma",
+"metin": "Çözgüyü gererken iki tel koptu."
+},
+{
+"konu": "Fotoğraf baskısı",
+"metin": "Karanlık odanın kırmızı lambası patlamış."
+},
+{
+"konu": "Radyo programı",
+"metin": "Çıngırağı kaydederken otobüs geçti, tekrar gideyim."
+},
+{
+"konu": "Turşu",
+"metin": "Kavanozların birine bol sarımsak koydum."
+},
+{
+"konu": "Dokuma",
+"metin": "Kopan telleri bağladım ama düğümler görünüyor."
+},
+{
+"konu": "Kamp hazırlığı",
+"metin": "Cumartesi çadırın dikişlerini bahçede suyla deneyelim."
+},
+{
+"konu": "?",
+"metin": "Aynen böyle kalsın şimdilik."
+},
+{
+"konu": "Radyo programı",
+"metin": "Fırıncı açılışta konuşmayı kabul etti."
+},
+{
+"konu": "Apartman işleri",
+"metin": "Düğmenin yayı değişti, zil artık susuyor."
+},
+{
+"konu": "Dokuma",
+"metin": "İlk sırayı söktüm, kenar çok daraldı."
+},
+{
+"konu": "Satranç",
+"metin": "Kulüpte bu hafta sadece oyun sonu çalıştık."
+},
+{
+"konu": "Kamp hazırlığı",
+"metin": "Yağmurluğun fermuarından içeri su damlıyor."
+},
+{
+"konu": "Radyo programı",
+"metin": "Mikrofonu kapıya doğru tutunca sesi uzak kaldı."
+},
+{
+"konu": "Turşu",
+"metin": "Sarımsaklı olanın kapağı biraz gevşekmiş."
+},
+{
+"konu": "Fotoğraf baskısı",
+"metin": "Yeni lambayla ilk deneme şeridini bastım."
+},
+{
+"konu": "Dokuma",
+"metin": "Mekiği geçirince ipi hafif yay gibi bırakacağım."
+},
+{
+"konu": "Apartman işleri",
+"metin": "Merdiven boyası için iki renk seçmişler."
+},
+{
+"konu": "Radyo programı",
+"metin": "Konuşmayı ayrı aldım, çıngırağı başına koyarım."
+},
+{
+"konu": "?",
+"metin": "Hani bir tane daha vardı?"
+},
+{
+"konu": "Kamp hazırlığı",
+"metin": "Fermuarın üstündeki şeridi terziye göstereyim."
+},
+{
+"konu": "Dokuma",
+"metin": "Bu sefer kenarlar gayet düz gidiyor."
+},
+{
+"konu": "Radyo programı",
+"metin": "İlk bölüm beklediğimden kısa sürdü."
+},
+{
+"konu": "Satranç",
+"metin": "Kale matını sonunda saate bakmadan yapabildim."
+},
+{
+"konu": "Apartman işleri",
+"metin": "Giriş katına açık gri daha iyi gider."
+},
+{
+"konu": "Turşu",
+"metin": "Kavanozun dibinde beyaz bir tortu var."
+},
+{
+"konu": "Kamp hazırlığı",
+"metin": "Göl kıyısındaki alanı ara, çeşme var mı sor."
+},
+{
+"konu": "Dokuma",
+"metin": "Lacivertin arasına ince bir turuncu çizgi attım."
+},
+{
+"konu": "Radyo programı",
+"metin": "İkinci bölüm için vapur iskelesine iniyorum."
+},
+{
+"konu": "Fotoğraf baskısı",
+"metin": "Şeritte sekiz saniyelik kısım daha iyi çıktı."
+},
+{
+"konu": "?",
+"metin": "Dönüşte bakarım diye düşünmüştüm."
+},
+{
+"konu": "Apartman işleri",
+"metin": "Boyacı cumartesi sabahı başlayacakmış merdivenlere."
+},
+{
+"konu": "Kamp hazırlığı",
+"metin": "Çeşme yolun öbür tarafındaymış, bidon götür."
+},
+{
+"konu": "Radyo programı",
+"metin": "İskelede turnikelerin sesi martıları bastırıyor."
+},
+{
+"konu": "Dokuma",
+"metin": "Turuncu ip mekiğe dolandı, kestim mecburen."
+},
+{
+"konu": "Turşu",
+"metin": "İlk kavanozu açtık, salatalıklar hâlâ kıtır."
+},
+{
+"konu": "Satranç",
+"metin": "Çatal hücumuyla iki piyon kazandım."
+},
+{
+"konu": "Radyo programı",
+"metin": "Martıları sabah erkenden bir daha kaydedeyim."
+},
+{
+"konu": "Apartman işleri",
+"metin": "Korkulukların vidalarını da sıkmışlar sağ olsunlar."
+},
+{
+"konu": "Kamp hazırlığı",
+"metin": "Uyku tulumunu havalandırmak için balkona serdim."
+},
+{
+"konu": "Dokuma",
+"metin": "İkinci çizgiyi de aynı kalınlıkta yaptım."
+},
+{
+"konu": "?",
+"metin": "Ne diyecektim ben az önce?"
+},
+{
+"konu": "Fotoğraf baskısı",
+"metin": "İskele fotoğrafında gökyüzü dümdüz beyaz kalmış."
+},
+{
+"konu": "Radyo programı",
+"metin": "Sabah kaydında bu sefer çaycının sesi var."
+},
+{
+"konu": "Kamp hazırlığı",
+"metin": "Matın havası gece boyunca kaçmış."
+},
+{
+"konu": "Apartman işleri",
+"metin": "Gri boya kuruyunca bayağı maviye döndü."
+},
+{
+"konu": "Dokuma",
+"metin": "Tezgâhtan indirmeden saçak payı bırakmayı unutma."
+},
+{
+"konu": "Satranç",
+"metin": "İlk turda veziri bedavaya verdim resmen."
+},
+{
+"konu": "Radyo programı",
+"metin": "Çaycıyla konuşup sesini kullanabilir miyiz sorayım."
+},
+{
+"konu": "Turşu",
+"metin": "Sarımsaklı kavanozu da pazar kahvaltısında açalım."
+},
+{
+"konu": "Kamp hazırlığı",
+"metin": "Matın deliğini sabunlu suyla bulduk."
+},
+{
+"konu": "Dokuma",
+"metin": "Saçakları dörder dörder bağlamak uzun sürüyor."
+},
+{
+"konu": "?",
+"metin": "İyi ki önceden bakmışım."
+},
+{
+"konu": "Radyo programı",
+"metin": "İzin çıktı, ikinci bölümü akşama toparlarım."
+},
+{
+"konu": "Apartman işleri",
+"metin": "Üst kattakiler de girişe paspas istiyor."
+},
+{
+"konu": "Fotoğraf baskısı",
+"metin": "Gökyüzüne biraz daha poz verince bulutlar belirdi."
+},
+{
+"konu": "Kamp hazırlığı",
+"metin": "Yama tuttu, bu gece de şişik bırakayım."
+},
+{
+"konu": "Dokuma",
+"metin": "Yıkayınca boyu neredeyse bir karış kısaldı."
+},
+{
+"konu": "Radyo programı",
+"metin": "Yayında turnike sesine herkes mesaj attı."
+},
+{
+"konu": "Satranç",
+"metin": "Son turda o çalıştığımız kale matı çıktı karşıma."
+},
+{
+"konu": "Kamp hazırlığı",
+"metin": "Cumartesi göle gidiyoruz, bidonu kapının önüne koydum."
+},
+{
+"konu": "Turşu",
+"metin": "Seneye sarımsağı ikisine de bol koyacağım."
+},
+{
+"konu": "Dokuma",
+"metin": "Kısa haliyle de sehpanın üstüne tam oldu."
+},
+{
+"konu": "?",
+"metin": "Tamam tamam, sonra düşünürüz onu."
+},
+{
+"konu": "Radyo programı",
+"metin": "Sırada gece açık kalan dükkânların sesleri var."
+},
+{
+"konu": "Kamp hazırlığı",
+"metin": "Gece rüzgâr çıktı ama çadır taş gibi durdu."
+},
+{
+"konu": "Apartman işleri",
+"metin": "Paspas kapının altına takılıyor, incesini alalım."
+},
+{
+"konu": "Dokuma",
+"metin": "Kalan lacivertle iki bardak altlığı çıkar herhalde."
+},
+{
+"konu": "Fotoğraf baskısı",
+"metin": "Bulutlu baskıyı kurutma teline astım."
+},
+{
+"konu": "Radyo programı",
+"metin": "Gece kaydı için yedek pil almayı unutma."
+}
+]
+},
+{
+"kisi": "Copper",
+"dil": "en",
+"notlar": [
+{
+"konu": "Seedlings",
+"metin": "I put the tomato trays on the landing."
+},
+{
+"konu": "Boathouse repairs",
+"metin": "That blue door sticks halfway open again."
+},
+{
+"konu": "Audio walks",
+"metin": "Start at the clock tower and walk downhill."
+},
+{
+"konu": "Sunday dinners",
+"metin": "Let's try the long table by the window."
+},
+{
+"konu": "Boathouse repairs",
+"metin": "The bottom hinge is missing two screws."
+},
+{
+"konu": "?",
+"metin": "Did I already do that one?"
+},
+{
+"konu": "Model trains",
+"metin": "Found a little brass engine in the attic."
+},
+{
+"konu": "Seedlings",
+"metin": "Nothing in the yellow tray yet."
+},
+{
+"konu": "Bird count",
+"metin": "Three herons out on the mudflats this morning."
+},
+{
+"konu": "Audio walks",
+"metin": "I timed the hill at four minutes."
+},
+{
+"konu": "Boathouse repairs",
+"metin": "Buy longer screws on Saturday."
+},
+{
+"konu": "Pottery",
+"metin": "The handle came off my mug overnight."
+},
+{
+"konu": "Seedlings",
+"metin": "Oh look, tiny green loops in both trays."
+},
+{
+"konu": "Sunday dinners",
+"metin": "Eight coming this Sunday, better borrow two chairs."
+},
+{
+"konu": "Audio walks",
+"metin": "You can hear the clock strike from the steps."
+},
+{
+"konu": "Boathouse repairs",
+"metin": "New screws went straight through the rotten bit."
+},
+{
+"konu": "Model trains",
+"metin": "The engine lights up but won't move."
+},
+{
+"konu": "?",
+"metin": "Maybe leave it till tomorrow."
+},
+{
+"konu": "Seedlings",
+"metin": "Turn the trays around after breakfast."
+},
+{
+"konu": "Audio walks",
+"metin": "Record the bells again without the wind this time."
+},
+{
+"konu": "Boathouse repairs",
+"metin": "Call the carpenter about the door frame."
+},
+{
+"konu": "Sunday dinners",
+"metin": "The long table wobbles when anyone cuts bread."
+},
+{
+"konu": "Bird count",
+"metin": "Back down to one heron at low tide."
+},
+{
+"konu": "Seedlings",
+"metin": "Those tomatoes are getting awful leggy."
+},
+{
+"konu": "Pottery",
+"metin": "I scratched both sides before sticking the handle back on."
+},
+{
+"konu": "Boathouse repairs",
+"metin": "He reckons we can patch the bottom corner."
+},
+{
+"konu": "Audio walks",
+"metin": "People will need a cue to cross by the bakery."
+},
+{
+"konu": "Model trains",
+"metin": "Cleaned the brass wheels with a cotton swab."
+},
+{
+"konu": "Seedlings",
+"metin": "Move them off the landing and into the spare room."
+},
+{
+"konu": "?",
+"metin": "Where did I put the other one?"
+},
+{
+"konu": "Sunday dinners",
+"metin": "Folded a beer mat under that short leg."
+},
+{
+"konu": "Boathouse repairs",
+"metin": "Saturday looks dry enough to cut the patch."
+},
+{
+"konu": "Audio walks",
+"metin": "The bakery's closed now, so much for that idea."
+},
+{
+"konu": "Seedlings",
+"metin": "First proper leaves on the little ones today."
+},
+{
+"konu": "Bird count",
+"metin": "Take the binoculars next time, those dots might be ducks."
+},
+{
+"konu": "Boathouse repairs",
+"metin": "The patch fits if I shave a little off the top."
+},
+{
+"konu": "Model trains",
+"metin": "It runs backwards beautifully, forwards is another story."
+},
+{
+"konu": "Audio walks",
+"metin": "Say turn left at the green railings instead."
+},
+{
+"konu": "Pottery",
+"metin": "That mug came out of the kiln a bit wonky."
+},
+{
+"konu": "Seedlings",
+"metin": "Buy a bag of compost and some bigger pots."
+},
+{
+"konu": "?",
+"metin": "Can't remember why I wanted this."
+},
+{
+"konu": "Boathouse repairs",
+"metin": "Need blue paint to match the old stuff."
+},
+{
+"konu": "Sunday dinners",
+"metin": "We're doing soup this week, count the bowls."
+},
+{
+"konu": "Audio walks",
+"metin": "Tried the route with headphones and missed the steps completely."
+},
+{
+"konu": "Seedlings",
+"metin": "Potted up twelve, gave the rest away."
+},
+{
+"konu": "Model trains",
+"metin": "There's a bent pin under the front wheels."
+},
+{
+"konu": "Boathouse repairs",
+"metin": "The paint looks almost purple in daylight."
+},
+{
+"konu": "Bird count",
+"metin": "Apparently those specks were gulls."
+},
+{
+"konu": "Audio walks",
+"metin": "Put the bit about the steps before the bells."
+},
+{
+"konu": "Seedlings",
+"metin": "I'll start putting the pots outside for an hour."
+},
+{
+"konu": "Sunday dinners",
+"metin": "Call next door and ask for those chairs again."
+},
+{
+"konu": "?",
+"metin": "I'll know when I see it."
+},
+{
+"konu": "Pottery",
+"metin": "Trying a wider base for the next mug."
+},
+{
+"konu": "Boathouse repairs",
+"metin": "Sanded the whole door down on Saturday."
+},
+{
+"konu": "Seedlings",
+"metin": "Forgot the pots outside till nearly dark."
+},
+{
+"konu": "Audio walks",
+"metin": "The second walk could follow the old canal."
+},
+{
+"konu": "Model trains",
+"metin": "Straightened that pin and now it takes the bend fine."
+},
+{
+"konu": "Sunday dinners",
+"metin": "Nobody touched the soup till I brought out the bread."
+},
+{
+"konu": "Boathouse repairs",
+"metin": "Two coats later and I actually like the purple."
+},
+{
+"konu": "Audio walks",
+"metin": "There's a lovely echo under the first bridge."
+},
+{
+"konu": "Bird count",
+"metin": "Herons are back by the reeds, four this time."
+},
+{
+"konu": "Seedlings",
+"metin": "The tallest tomato needs a stick already."
+},
+{
+"konu": "?",
+"metin": "No, that was last week."
+},
+{
+"konu": "Model trains",
+"metin": "I want a tiny station on the inside curve."
+},
+{
+"konu": "Boathouse repairs",
+"metin": "Hang the door again once the paint dries."
+},
+{
+"konu": "Audio walks",
+"metin": "I dropped my keys recording that echo, might keep it in."
+},
+{
+"konu": "Sunday dinners",
+"metin": "Let's eat outside if the weather holds."
+},
+{
+"konu": "Seedlings",
+"metin": "Saturday we finally got them into the ground."
+},
+{
+"konu": "Pottery",
+"metin": "The wider one fits under the coffee pot nicely."
+},
+{
+"konu": "Boathouse repairs",
+"metin": "Still catches a little at the bottom."
+},
+{
+"konu": "Audio walks",
+"metin": "Call the library and ask if they'll lend us headphones."
+},
+{
+"konu": "Seedlings",
+"metin": "Tie the stems loosely with strips of old cotton."
+},
+{
+"konu": "Model trains",
+"metin": "Built the platform out of scrap wood."
+},
+{
+"konu": "?",
+"metin": "That's probably enough for now."
+},
+{
+"konu": "Sunday dinners",
+"metin": "We carried the long table out and it started raining."
+},
+{
+"konu": "Audio walks",
+"metin": "Six people tried the canal route this weekend."
+},
+{
+"konu": "Boathouse repairs",
+"metin": "Planed a sliver off and it swings freely now."
+},
+{
+"konu": "Seedlings",
+"metin": "First yellow flowers right by the back fence."
+},
+{
+"konu": "Audio walks",
+"metin": "Everyone stopped under the bridge to look for my keys."
+},
+{
+"konu": "Model trains",
+"metin": "Buy some grey paint for the platform edge."
+}
+]
+},
+{
+"kisi": "K01",
+"dil": "tr",
+"notlar": [
+{
+"konu": "Balkon bostanı",
+"metin": "Şu uzun saksıya iki kök yeter mi acaba"
+},
+{
+"konu": "Okul kermesi",
+"metin": "Sınıf grubuna yazayım kim tuzlu yapıyor"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Sabah baktım güneş ancak onda geliyor buraya"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Fidancının dediği bodurlardan kalmamış ya"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Lavabonun altı yine kapanmıyor doğru düzgün"
+},
+{
+"konu": "?",
+"metin": "Onu da yarına bıraktık mecbur"
+},
+{
+"konu": "Okul kermesi",
+"metin": "Ben poğaçayı üstlenirim de kaç çocuk var"
+},
+{
+"konu": "Ekşi maya",
+"metin": "Kavanozun boşu üç yüz on gram"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Komşu üç tane çeri ayırmış bana"
+},
+{
+"konu": "Ekşi maya",
+"metin": "Akşam besledim lastiği hizasına çektim"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Menteşenin fotoğrafını çekeyim nalbura gösteririm"
+},
+{
+"konu": "Apartman aidatı",
+"metin": "Yönetici yine listeyi asmış aşağıya"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Usta komple kapak değişsin diyor ne alakaysa"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Toprağı aşağıdan iki seferde çıkarırım artık"
+},
+{
+"konu": "?",
+"metin": "İki tane daha varmış bende"
+},
+{
+"konu": "Örgü çanta",
+"metin": "Kağıt ipten iki yumak yetmez bence"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Deliklerin üstüne kırık kiremit koydum"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Birini köşeye diktim ötekiler yan yana"
+},
+{
+"konu": "?",
+"metin": "Yok ya öbürü daha güzeldi"
+},
+{
+"konu": "Yazlık yolculuğu",
+"metin": "Bu yaz arabayla gitmesek diyorum"
+},
+{
+"konu": "Ekşi maya",
+"metin": "Sabah taşmış her yer hamur"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Sağdaki çekmeceyi çıkarınca arkada vida buldum"
+},
+{
+"konu": "Okul kermesi",
+"metin": "Öğretmen veliler de gelecek dedi"
+},
+{
+"konu": "Örgü çanta",
+"metin": "Tabanı oval yapınca kenarı dalgalandı"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Ölçüyü içten alacakmışım ben dıştan almışım"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Fesleğeni de aralarına sıkıştırsam mı"
+},
+{
+"konu": "Yazlık yolculuğu",
+"metin": "İskeleye kadar minibüs varmış zaten"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Mat krem numunesi ışıkta bayağı sarı durdu"
+},
+{
+"konu": "Okul kermesi",
+"metin": "Bahçeye masa taşıyacak iki kişi bulduk"
+},
+{
+"konu": "Ekşi maya",
+"metin": "Bu un daha çok su kaldırıyor sanki"
+},
+{
+"konu": "Yazlık yolculuğu",
+"metin": "Dönüş biletini açık alabiliyor muyuz"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Alttaki teyzenin çamaşırlara su damlamış ayıp oldu"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Kulpları sökünce izi kalıyor mu bir dene"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Altlık lazım şöyle seksen santimlik"
+},
+{
+"konu": "Apartman aidatı",
+"metin": "Bizim daire geçen ayı borçlu gözüküyor"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Bizimki çift delik arası doksan altıymış"
+},
+{
+"konu": "Okul kermesi",
+"metin": "Fiyatları kartona çocuklar yazsın daha tatlı olur"
+},
+{
+"konu": "Yazlık yolculuğu",
+"metin": "Annem orada çarşaf var diyor taşıma sakın"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Rüzgârda bildiğin yatıyor ince olan"
+},
+{
+"konu": "?",
+"metin": "Akşam bir daha sorarım artık"
+},
+{
+"konu": "Ekşi maya",
+"metin": "Katlamayı ikinci turda unuttum telefon geldi"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Çıta buldum ama bağlayacak rafya yok"
+},
+{
+"konu": "Okul kermesi",
+"metin": "Geçen seneden fiş kalmış müdür yardımcısında"
+},
+{
+"konu": "?",
+"metin": "Şu küçüğü ayır benim için"
+},
+{
+"konu": "Örgü çanta",
+"metin": "Dört numara tığ daha rahat oldu"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Kıvırcıkların dışından iki yaprak kopardım bugün"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Eski tişörtten şerit kestim mis gibi oldu"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Bir tane siyah aldım bakacağım yakışırsa devam"
+},
+{
+"konu": "Ekşi maya",
+"metin": "Sepete pirinç unu serpmek lazımmış"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Ocak tarafındakiler yağ olmuş önce onları sileyim"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Öğlen o beyaz duvar fena sıcak vuruyor"
+},
+{
+"konu": "Örgü çanta",
+"metin": "Astar için eski eteği keseyim"
+},
+{
+"konu": "Yazlık yolculuğu",
+"metin": "Küçük valizin tekeri kopuktu bak ona"
+},
+{
+"konu": "?",
+"metin": "Bunu böyle bırakmayalım bence"
+},
+{
+"konu": "Apartman aidatı",
+"metin": "Dekontu attım gruba görsünler"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Domatesin biri sarı sarı çiçek açtı bile"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Şarjlıyı eniştem getirecek pazar"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Akşam sulayınca sabaha kadar nemli kalıyor"
+},
+{
+"konu": "Okul kermesi",
+"metin": "Üç tepsi için fırın sırası ayarladık annemle"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Hafta sonu yokken üst kattakilere anahtar bırakayım çiçekler için"
+},
+{
+"konu": "Ekşi maya",
+"metin": "Tencereyi önceden ısıtınca altı yandı biraz"
+},
+{
+"konu": "Yazlık yolculuğu",
+"metin": "Feribotta üst taraf esiyor çocuklara hırka koy"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Şişeyi ters çevirme işi hiç olmadı bütün su boşaldı"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Biberde daha tık yok"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Kavanozları masaya indirince rafın beli çökmüş gördüm"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Yavaş kapananlardan dört çift söyledim"
+},
+{
+"konu": "Ekşi maya",
+"metin": "İçi güzel de kulağı açılmadı ekmeğin"
+},
+{
+"konu": "Okul kermesi",
+"metin": "Bozuk para işini kantinci çözecekmiş"
+},
+{
+"konu": "Yazlık yolculuğu",
+"metin": "Evin anahtarını bakkala bırakacaklarmış"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Şu yaprakların altına bir de büyüteçle bakayım"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Marangoz artan parçadan destek kesecek"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Minik yeşil bir şey var çiçeğin dibinde domates galiba"
+},
+{
+"konu": "Örgü çanta",
+"metin": "Saplarını ahşap mı alsam acaba"
+},
+{
+"konu": "?",
+"metin": "Tamam şimdi oldu galiba"
+},
+{
+"konu": "Apartman aidatı",
+"metin": "Meğer depo boyasını ayrıca toplamışlar"
+},
+{
+"konu": "Okul kermesi",
+"metin": "Yarın dokuzda okul kapısında buluşuyoruz"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Seneye şu korkuluk tarafına komple roka ekerim"
+},
+{
+"konu": "?",
+"metin": "Hani geçen gösterdiğim vardı ya ondan"
+},
+{
+"konu": "Yazlık yolculuğu",
+"metin": "Sabah yediyi kaçırırsak öğlene kalıyoruz"
+},
+{
+"konu": "Okul kermesi",
+"metin": "Yağmur bastırınca bütün tezgâhları koridora aldık"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Üst sırayı bitirdik nihayet"
+},
+{
+"konu": "Ekşi maya",
+"metin": "Komşuya ayırdığımı beslemeden vereyim mi"
+},
+{
+"konu": "?",
+"metin": "Bir tek soldaki kaldı"
+},
+{
+"konu": "Ekşi maya",
+"metin": "Bu sefer soğukken çizdim jilet takılmadı"
+},
+{
+"konu": "Okul kermesi",
+"metin": "Bizim sınıftan bir tek limonata arttı"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "Fesleğen azdı herkese dağıtıyorum resmen"
+},
+{
+"konu": "Okul kermesi",
+"metin": "Toplananla kitaplık alınacakmış ne güzel"
+},
+{
+"konu": "Örgü çanta",
+"metin": "Mıknatıslı çıtçıtı astardan önce takacakmışım"
+},
+{
+"konu": "Balkon bostanı",
+"metin": "İlk kızaranı çocuk koparsın söz verdim"
+},
+{
+"konu": "Mutfak dolapları",
+"metin": "Bulaşık makinesini açınca yeni kulpa değiyor hay aksi"
+}
+]
+},
+{
+"kisi": "K02",
+"dil": "tr",
+"notlar": [
+{
+"konu": "Kısa film",
+"metin": "Açılışta boş durak görelim sadece"
+},
+{
+"konu": "Eski araba",
+"metin": "Sabah marş ikinci denemede aldı"
+},
+{
+"konu": "Bouldering",
+"metin": "Yeni salonda kısa duvar bayağı iyi"
+},
+{
+"konu": "Kısa film",
+"metin": "Şoför konuşmasa da olur aslında"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "Eski çarşıdaki tamircileri dinleyelim ilk bölümde"
+},
+{
+"konu": "Kamp",
+"metin": "Göl kenarında ateş yasakmış tüp götürürüz"
+},
+{
+"konu": "Eski araba",
+"metin": "Akünün üstündeki tarih silinmiş komple"
+},
+{
+"konu": "Kısa film",
+"metin": "Son otobüsü kaçırdığı belli olmuyor senaryoda"
+},
+{
+"konu": "?",
+"metin": "O kısmı hiç elleme şimdilik"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "Kunduracı pazartesi dükkânda yalnız oluyormuş"
+},
+{
+"konu": "Kamp",
+"metin": "Çadırı evde açtım kazıklar eksik"
+},
+{
+"konu": "Plak arşivi",
+"metin": "Bit pazarına erken gitmek gerekiyormuş"
+},
+{
+"konu": "Eski araba",
+"metin": "Sanayide elektrikçi öğleden sonra gel dedi"
+},
+{
+"konu": "Kısa film",
+"metin": "Gece çekimi için belediyeden izin sor"
+},
+{
+"konu": "Kısa film",
+"metin": "Duraktaki reklam çok fena ışık patlatıyor"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "Kayıt cihazına ince pil al"
+},
+{
+"konu": "Bouldering",
+"metin": "Sarı rotanın başı ters elle olacak"
+},
+{
+"konu": "?",
+"metin": "Bende bir tane fazladan olacak"
+},
+{
+"konu": "Eski araba",
+"metin": "Şarj dinamosu sağlam çıktı neyse"
+},
+{
+"konu": "Kısa film",
+"metin": "Oyuncu cumartesi sabaha kadar müsaitmiş"
+},
+{
+"konu": "?",
+"metin": "Yarın öğlene söz verdim yalnız"
+},
+{
+"konu": "Kısa film",
+"metin": "Plan listesini mekâna göre sıralayayım"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "Röportaja ilk kazandığın parayla ne aldın diye girsem"
+},
+{
+"konu": "Plak arşivi",
+"metin": "İki tane kırk beşlik buldum kapaksız"
+},
+{
+"konu": "Eski araba",
+"metin": "Teybi sökünce kaçak kesiliyormuş"
+},
+{
+"konu": "Kısa film",
+"metin": "Yakınlar için ellilik kiralarız"
+},
+{
+"konu": "Kısa film",
+"metin": "Sesçi yaka mikrofonu getirsin yedekli"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "Kepenk açılışını stereo almak istiyorum"
+},
+{
+"konu": "Plak arşivi",
+"metin": "Pikabın iğnesi sonlarda atlıyor yine"
+},
+{
+"konu": "Dart ligi",
+"metin": "Bu sezon çiftlerde oynayacağım"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "Usta tezgâhın başında daha rahat anlattı"
+},
+{
+"konu": "Kamp",
+"metin": "Matı dışarı bağlarsam çantaya sığar gerisi"
+},
+{
+"konu": "Eski araba",
+"metin": "Orijinal kasetçaları buldum çıkmacıda"
+},
+{
+"konu": "?",
+"metin": "Sonuncuyu baştan alalım diyorlar"
+},
+{
+"konu": "Bouldering",
+"metin": "Toz torbasını soyunma odasında bıraktım galiba"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "Kulaklıkta sağdan cızırtı geliyor kablo galiba"
+},
+{
+"konu": "Kısa film",
+"metin": "Prova kaydında poşet sesi repliği yutmuş"
+},
+{
+"konu": "Dart ligi",
+"metin": "Okların şaftı kısa geldi bana"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "Çıraklık hikâyesi on sekizinci dakikada başlıyor"
+},
+{
+"konu": "Eski araba",
+"metin": "Torpido kapağının tırnağını da sorayım gitmişken"
+},
+{
+"konu": "Kısa film",
+"metin": "Kostümdeki mont aynı kalsın devamlılık için"
+},
+{
+"konu": "Kısa film",
+"metin": "Yağmur ihtimali var dışları erkene çekelim"
+},
+{
+"konu": "?",
+"metin": "Bunun aynısını nerede görmüştüm ben"
+},
+{
+"konu": "Bouldering",
+"metin": "Topuğu takınca üçüncü hamle geldi"
+},
+{
+"konu": "Bouldering",
+"metin": "Perşembe tutamakları değiştireceklermiş yetişeyim"
+},
+{
+"konu": "Plak arşivi",
+"metin": "İç zarfları antistatik olanlardan sipariş geç"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "Deşifrede iki sokak adı yanlış çıkmış"
+},
+{
+"konu": "Kısa film",
+"metin": "Son sahneyi tek seferde aldık inanılmaz"
+},
+{
+"konu": "Kısa film",
+"metin": "Geniş planda bizim minibüs görünüyor of"
+},
+{
+"konu": "Kısa film",
+"metin": "Klaket yoksa el çırpın dedim"
+},
+{
+"konu": "?",
+"metin": "O iş de tamam sayılır"
+},
+{
+"konu": "Kısa film",
+"metin": "Kartları iki ayrı diske boşalttım"
+},
+{
+"konu": "Dart ligi",
+"metin": "Bizim maç salıya alınmış"
+},
+{
+"konu": "Kamp",
+"metin": "Orman yolunun sonu çamurmuş"
+},
+{
+"konu": "Eski araba",
+"metin": "Sol cam kolu boşa dönmeye başladı"
+},
+{
+"konu": "Kısa film",
+"metin": "Çocuk saatine bakınca direkt farlara kes"
+},
+{
+"konu": "Dart ligi",
+"metin": "Son elde çift ondan kapattım"
+},
+{
+"konu": "Kısa film",
+"metin": "Kurguda bekleme kısmı çok uzun geldi"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "Anlatıcıyı aradan komple çeksek mi"
+},
+{
+"konu": "Bouldering",
+"metin": "Ayakkabının tabanını kaplatmaya yolla"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "İkinci bölüm için saatçi tamam dedi"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "Tik takların altına konuşma girince dağılıyor biraz"
+},
+{
+"konu": "Eski araba",
+"metin": "Kapı döşemesini sökerken iki klips kırdık"
+},
+{
+"konu": "Plak arşivi",
+"metin": "Aynı baskıdan iki tane çıkmış takasa koyarım"
+},
+{
+"konu": "Plak arşivi",
+"metin": "Cazları ülkeye göre dizmek saçmaymış"
+},
+{
+"konu": "Kısa film",
+"metin": "Otobüs frenini ayrıca kaydetmek lazım"
+},
+{
+"konu": "Bouldering",
+"metin": "Maviyi çözen birinin videosu var mı grupta"
+},
+{
+"konu": "Kısa film",
+"metin": "Renkçiye gece referanslarını yolladım"
+},
+{
+"konu": "?",
+"metin": "Geri dönmedi hâlâ bizimki"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "Bölüm kapaklarında aletlerin çizimi olsun"
+},
+{
+"konu": "Eski araba",
+"metin": "Muayene öncesi far ayarı yaptır"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "Dinleme bağlantısını önce esnafa gönderelim"
+},
+{
+"konu": "Plak arşivi",
+"metin": "B yüzünde etiket ters basılmış ilginç"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "Dükkânın sessiz hâlinden otuz saniye almayı unutmuşum"
+},
+{
+"konu": "Kısa film",
+"metin": "Jenerikte mekân sahibini unutmuşuz"
+},
+{
+"konu": "?",
+"metin": "Şimdi ikisini yan yana koydum da bilemedim"
+},
+{
+"konu": "?",
+"metin": "Bu sefer kesin yanımda götürüyorum"
+},
+{
+"konu": "Kamp",
+"metin": "Gece çiy yapmış tente sırılsıklam"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "Yayın akışına iki haftada bir diye yaz"
+},
+{
+"konu": "Plak arşivi",
+"metin": "Rafın taşıma sınırı kaç kilo acaba"
+},
+{
+"konu": "Kamp",
+"metin": "Dönünce balkonda kurut şu uyku tulumunu"
+},
+{
+"konu": "Eski araba",
+"metin": "Yıkamacıda hortum tutunca gördük nereden girdiğini"
+},
+{
+"konu": "Kısa film",
+"metin": "Altyazı iki kare erken giriyor sonda"
+},
+{
+"konu": "Kısa film",
+"metin": "Festival kopyasını salonda bir izleyelim"
+},
+{
+"konu": "Bouldering",
+"metin": "Bugün ilk defa o çıkıntıyı geçtim"
+},
+{
+"konu": "Bouldering",
+"metin": "Yarışmaya seyirci yazıldım bu sefer"
+},
+{
+"konu": "Kısa film",
+"metin": "Başvuruya üç tane set fotoğrafı istiyorlar"
+},
+{
+"konu": "Eski araba",
+"metin": "Bagaj fitilinden su alıyor hâlâ"
+},
+{
+"konu": "Sesli belgesel",
+"metin": "İlk bölümün açıklamasına çarşının yolunu da ekle"
+},
+{
+"konu": "Eski araba",
+"metin": "Bu ay başka masraf çıkarma be külüstür"
+}
+]
+},
+{
+"kisi": "K03",
+"dil": "tr",
+"notlar": [
+{
+"konu": "Çömlek atölyesi",
+"metin": "Yeni çamur geldi bayağı yumuşak yalnız"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Tornada ilk işi küçük kâseyle açayım"
+},
+{
+"konu": "?",
+"metin": "Şey onu da listeye ekle"
+},
+{
+"konu": "Ev değişikliği",
+"metin": "Üst sokakta kiralık varmış teraslı"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Sahildeki etkinliğe stant başvurusu açılmış"
+},
+{
+"konu": "Çeviri işi",
+"metin": "Yayınevi örnek bölüm göndermiş sonunda"
+},
+{
+"konu": "Turşu",
+"metin": "Pazarcı kornişon haftaya gelir dedi"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Başvuru formu ürün fotoğrafı istiyor üç farklı açıdan"
+},
+{
+"konu": "Vapurda kitap grubu",
+"metin": "Bu ay öykü okuyacakmışız oh"
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Bizim ufaklık ejderha olmak istiyormuş"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Altı tane çevirdim boyları ayrı ayrı"
+},
+{
+"konu": "?",
+"metin": "Böyle olacağını bilsem almazdım"
+},
+{
+"konu": "Turşu",
+"metin": "Kavanoz kapaklarını bu yıl yenileyelim"
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Okul gösterisine gölge oyunu önerdim"
+},
+{
+"konu": "Çeviri işi",
+"metin": "İlk sayfada anlatıcı kaç yaşında anlamadım"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Masa veriyorlarmış örtü bizdenmiş"
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Masalın sonunu çocuklar kendileri uydursun"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Ağızlarını süngerle geçince düzeldi biraz"
+},
+{
+"konu": "Ev değişikliği",
+"metin": "İlana salonun fotoğrafını koymamışlar nedense"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Yan standı bir takıcıyla paylaşabilirim"
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Perde için beyaz çarşaf ayarladılar"
+},
+{
+"konu": "Ev değişikliği",
+"metin": "Evi gördüm mutfak minnacık ama ışığı şahane"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Deri sertliğine gelmeden ters çevirmeyeyim"
+},
+{
+"konu": "Çeviri işi",
+"metin": "Şu deyimin Türkçesi dilimin ucunda ya"
+},
+{
+"konu": "Bisiklet",
+"metin": "Sele yağmurda su çekiyor"
+},
+{
+"konu": "Ev değişikliği",
+"metin": "Kontratı ayın birinden başlatabiliyoruz"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Kabul maili gelmiş gereksizlere düşmüş hatta"
+},
+{
+"konu": "?",
+"metin": "Daha açık olanı demiştim aslında"
+},
+{
+"konu": "Turşu",
+"metin": "Sarımsağı bol olsun anneminki gibi"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Ayak açarken birinin dibini deldim iyi mi"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Birleşim yerlerine balçık sürmeyi unutma"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Kupaların kulplarını bu akşam çekmem gerek"
+},
+{
+"konu": "Vapurda kitap grubu",
+"metin": "Herkes bir öykü seçip gelecekmiş"
+},
+{
+"konu": "Çeviri işi",
+"metin": "Editöre sordum dipnot istemiyorlarmış"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Kraft poşetin orta boyuna iki kupa sığıyor"
+},
+{
+"konu": "Bisiklet",
+"metin": "Sepeti gidona sabitlemek için aparat lazım"
+},
+{
+"konu": "?",
+"metin": "Akşama netleşir dedi bakalım"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Etiketlere elde üretilmiştir yazsam yeter"
+},
+{
+"konu": "Ev değişikliği",
+"metin": "Taşımacı asansör için sokağa bakacak"
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Mukavvadan kanat kestik açılıp kapanıyor"
+},
+{
+"konu": "Turşu",
+"metin": "Salatalıkları buzlu suda beklettim iki saat"
+},
+{
+"konu": "Çeviri işi",
+"metin": "Günde beş sayfayla ay sonuna biter"
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Ejderhanın kuyruğuna eklem gerekiyor bir tane daha"
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Çubuklar gölgede çok kalın çıkıyor"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Fırın sırası bize haftaya geliyormuş"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Rafa naylon örttüm yavaş kurusunlar"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Tezgâhın arkasına küçük bir flama diktireyim"
+},
+{
+"konu": "?",
+"metin": "İlk ikisi bana kalsın"
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Sınıfta prova var yarın öğleden sonra"
+},
+{
+"konu": "Ev değişikliği",
+"metin": "Kitapları büyük koliye koymayın dedim özellikle"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Kartla ödeme soran çok olur orada"
+},
+{
+"konu": "Turşu",
+"metin": "Salamura bir parmak eksik kaldı"
+},
+{
+"konu": "Çeviri işi",
+"metin": "Diyaloglarda sizden sene geçiş biraz ani oldu"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Deneme karolarına numara kazıdım arkadan"
+},
+{
+"konu": "Vapurda kitap grubu",
+"metin": "Arka güvertede yer tutayım bizimkilere"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Kül rengi sırdan az kalmış"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Paket yaparken sıra birikmesin önceden kâğıt kes"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Evde denedim kasaları ters koyunca güzel yükselti oluyor"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Daldırırken maşanın izi kalıyor şurada"
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Işığı geriye alınca hepsi sığdı perdeye"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Bisküviden iki çatlak çıktı maalesef"
+},
+{
+"konu": "Çeviri işi",
+"metin": "Orijinalinde de aynı paragraf iki kere var"
+},
+{
+"konu": "Vapurda kitap grubu",
+"metin": "Dönüşte kitabı değiş tokuş ettik"
+},
+{
+"konu": "Çeviri işi",
+"metin": "İkinci bölümü teslim ettim az önce"
+},
+{
+"konu": "?",
+"metin": "Neyse bunu sonra düşünürüz"
+},
+{
+"konu": "Turşu",
+"metin": "Üste dereotu sapı sıkıştırdım çıkmıyorlar artık"
+},
+{
+"konu": "?",
+"metin": "Şuradan biraz alsak yeter gibi"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Rüzgâr fiyat kartlarını uçurdu mandal getirsin biri"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Cumartesi araç girişini sekizde kapatıyorlarmış"
+},
+{
+"konu": "Ev değişikliği",
+"metin": "Yeni evin elektrik aboneliğini hallettim"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Fırın soğumadan açmayacaklar meraktan ölüyorum"
+},
+{
+"konu": "Bisiklet",
+"metin": "Arka lastiğe hava basayım çıkmadan"
+},
+{
+"konu": "Bisiklet",
+"metin": "Sahil yoluna yine araba park etmişler"
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Kralın sözlerini iki çocuğa böldük"
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Sahne arkasında kim nerede duracak bantla işaretle"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Diplerdeki sırı ıslak süngerle aldım"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Öğlene kadar en çok benekli tabaklar gitti"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Takım olsun diye dört tane daha çevireceğim"
+},
+{
+"konu": "?",
+"metin": "Bir dahakine erkenden haber vereyim"
+},
+{
+"konu": "?",
+"metin": "Annemde varmış aynısından boşuna aramışım"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Benim mavi dediğim bildiğin yeşil çıktı"
+},
+{
+"konu": "Çeviri işi",
+"metin": "Düzeltmeler renkli gelmiş çıktı alayım"
+},
+{
+"konu": "Turşu",
+"metin": "Küçük kavanozu açtık çıtır çıtır olmuş"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Son iki saatte komşuyla yer değiştirdik"
+},
+{
+"konu": "Çeviri işi",
+"metin": "Son okumada kasabanın adını tutarlı yazmış mıyım bak"
+},
+{
+"konu": "Kukla oyunu",
+"metin": "Küçükler alkışta perdeyi devirecekler neredeyse"
+},
+{
+"konu": "Ev değişikliği",
+"metin": "Anahtar tesliminde sayaçları çekmeyi unutma"
+},
+{
+"konu": "Tasarım pazarı",
+"metin": "Standı toplarken örtü onların kasada kalmış"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Bu sefer tartıp böldüm çamuru"
+},
+{
+"konu": "Çömlek atölyesi",
+"metin": "Sapları ince yapınca daha zarif oldu"
+}
+]
+},
+{
+"kisi": "K04",
+"dil": "en",
+"notlar": [
+{
+"konu": "Garage conversion",
+"metin": "Okay so the desk would go where the bikes are"
+},
+{
+"konu": "Daughter’s play",
+"metin": "She got the part of the fox"
+},
+{
+"konu": "Weekend paddling",
+"metin": "Check when the tide turns on Sunday"
+},
+{
+"konu": "Bread oven",
+"metin": "Those leftover bricks might do for the base"
+},
+{
+"konu": "Daughter’s play",
+"metin": "Apparently foxes wear waistcoats now"
+},
+{
+"konu": "Garage conversion",
+"metin": "Measure from the slab up to that beam"
+},
+{
+"konu": "Model railway",
+"metin": "Thinking of doing a little harbour scene this winter"
+},
+{
+"konu": "Garage conversion",
+"metin": "Builder reckons we can keep the big door"
+},
+{
+"konu": "Pub quiz",
+"metin": "We're a player short for Thursday"
+},
+{
+"konu": "Daughter’s play",
+"metin": "Ask the other parents who's doing ears"
+},
+{
+"konu": "?",
+"metin": "Yeah let's go with the other one"
+},
+{
+"konu": "Model railway",
+"metin": "The folding table gives me six feet of track max"
+},
+{
+"konu": "Sourdough starter",
+"metin": "Keep a spoonful back before mixing the dough"
+},
+{
+"konu": "Model railway",
+"metin": "Print the curve templates at actual size"
+},
+{
+"konu": "Garage conversion",
+"metin": "Get a second quote for insulating the roof"
+},
+{
+"konu": "Bread oven",
+"metin": "Look up how much firebrick I'll need for a dome"
+},
+{
+"konu": "Garage conversion",
+"metin": "That little side window faces straight into next door's kitchen"
+},
+{
+"konu": "Weekend paddling",
+"metin": "Roof straps are under the spare wheel"
+},
+{
+"konu": "Daughter’s play",
+"metin": "We can use the orange scarf for a tail"
+},
+{
+"konu": "Daughter’s play",
+"metin": "Lines are taped to the fridge for breakfast practice"
+},
+{
+"konu": "Model railway",
+"metin": "Can I get away with just one siding"
+},
+{
+"konu": "?",
+"metin": "That's me sorted till Friday"
+},
+{
+"konu": "Garage conversion",
+"metin": "Maybe frosted glass up to about here"
+},
+{
+"konu": "Model railway",
+"metin": "Won a box of tiny freight wagons last night"
+},
+{
+"konu": "?",
+"metin": "Probably need another couple of those"
+},
+{
+"konu": "Garage conversion",
+"metin": "Need somewhere else for the mower to live"
+},
+{
+"konu": "Bread oven",
+"metin": "Sand mould seems easier than building a wooden form"
+},
+{
+"konu": "Pub quiz",
+"metin": "I said we'd write the picture round next month"
+},
+{
+"konu": "Pub quiz",
+"metin": "Get somebody who actually watches sport"
+},
+{
+"konu": "Daughter’s play",
+"metin": "Drama club runs late on Wednesdays now"
+},
+{
+"konu": "Bread oven",
+"metin": "Leave a gap for the flue at the front"
+},
+{
+"konu": "Weekend paddling",
+"metin": "Put in by the old mill this time"
+},
+{
+"konu": "Garage conversion",
+"metin": "Found the original plans in a box upstairs"
+},
+{
+"konu": "Bread oven",
+"metin": "Mixed the clay on a tarp in the yard"
+},
+{
+"konu": "Model railway",
+"metin": "One of the couplers is missing a spring"
+},
+{
+"konu": "Daughter’s play",
+"metin": "They need a grownup on the curtain"
+},
+{
+"konu": "Bread oven",
+"metin": "Kids loved stomping all that mud"
+},
+{
+"konu": "?",
+"metin": "Hang on did I already do that"
+},
+{
+"konu": "Sourdough starter",
+"metin": "Fed it rye this morning for a change"
+},
+{
+"konu": "Pub quiz",
+"metin": "How about close ups of kitchen utensils"
+},
+{
+"konu": "Garage conversion",
+"metin": "Council wants a drawing with the sockets marked apparently"
+},
+{
+"konu": "Bread oven",
+"metin": "Dug the sand out and it's still standing"
+},
+{
+"konu": "Model railway",
+"metin": "Lay the cork before I forget again"
+},
+{
+"konu": "Daughter’s play",
+"metin": "Dress rehearsal clashing with the class trip again"
+},
+{
+"konu": "Sourdough starter",
+"metin": "It's doubled and smells like apples"
+},
+{
+"konu": "Model railway",
+"metin": "The little diesel stalls going over the points"
+},
+{
+"konu": "?",
+"metin": "Leave it where it was for now"
+},
+{
+"konu": "Garage conversion",
+"metin": "The electrician can do Friday before school pickup"
+},
+{
+"konu": "Weekend paddling",
+"metin": "There's a fallen tree just past the bend"
+},
+{
+"konu": "Garage conversion",
+"metin": "Run a cable out there while the trench is open"
+},
+{
+"konu": "Garage conversion",
+"metin": "Four outlets along the desk wall please"
+},
+{
+"konu": "Model railway",
+"metin": "Turns out I'd wired that bit backwards"
+},
+{
+"konu": "Weekend paddling",
+"metin": "We had to carry both boats round it"
+},
+{
+"konu": "Garage conversion",
+"metin": "Oh brilliant there's a drain right under the proposed step"
+},
+{
+"konu": "Garage conversion",
+"metin": "We can move the entrance over a foot"
+},
+{
+"konu": "Model railway",
+"metin": "Test the whole loop before gluing anything down"
+},
+{
+"konu": "Pub quiz",
+"metin": "Ten questions plus a tie breaker should do"
+},
+{
+"konu": "Bread oven",
+"metin": "Start with a tiny fire this evening"
+},
+{
+"konu": "Garage conversion",
+"metin": "Can't believe how quiet it is with the insulation in"
+},
+{
+"konu": "Daughter’s play",
+"metin": "Pack her costume separately from her lunch please"
+},
+{
+"konu": "?",
+"metin": "I'll ask when I see them"
+},
+{
+"konu": "Garage conversion",
+"metin": "Boards are coming Monday so clear the drive"
+},
+{
+"konu": "Garage conversion",
+"metin": "Borrow a roller with a long handle"
+},
+{
+"konu": "Weekend paddling",
+"metin": "Dry bag isn't all that dry apparently"
+},
+{
+"konu": "Sourdough starter",
+"metin": "Stick the jar in the fridge while we're away"
+},
+{
+"konu": "Daughter’s play",
+"metin": "Got three seats right by the aisle"
+},
+{
+"konu": "Garage conversion",
+"metin": "The plaster's still dark in that far corner"
+},
+{
+"konu": "?",
+"metin": "That's a bit more than I had in mind"
+},
+{
+"konu": "Model railway",
+"metin": "Crushed up some old brick for the ballast"
+},
+{
+"konu": "Garage conversion",
+"metin": "That white looks sort of pink against the concrete"
+},
+{
+"konu": "Model railway",
+"metin": "The platform edge catches the long coaches"
+},
+{
+"konu": "Garage conversion",
+"metin": "Two coats did it just about"
+},
+{
+"konu": "Bread oven",
+"metin": "Bit of smoke coming out around the arch"
+},
+{
+"konu": "Pub quiz",
+"metin": "Print the answer sheets single sided"
+},
+{
+"konu": "Weekend paddling",
+"metin": "Rinse the sand out of the footrests"
+},
+{
+"konu": "Model railway",
+"metin": "Make the warehouse doors look a bit more battered"
+},
+{
+"konu": "Pub quiz",
+"metin": "Nobody got the garlic press somehow"
+},
+{
+"konu": "?",
+"metin": "Right well that was worth waiting for"
+},
+{
+"konu": "Model railway",
+"metin": "Shaved a millimetre off and we're good"
+},
+{
+"konu": "Daughter’s play",
+"metin": "Save one programme for her scrapbook"
+},
+{
+"konu": "?",
+"metin": "Bottom one's mine I think"
+},
+{
+"konu": "Garage conversion",
+"metin": "Floor guy needs the room empty again"
+},
+{
+"konu": "Daughter’s play",
+"metin": "She nailed the bit with the goose"
+},
+{
+"konu": "Bread oven",
+"metin": "Try the flatbreads while the floor's still hot"
+},
+{
+"konu": "Model railway",
+"metin": "Tea leaves make surprisingly decent weeds"
+},
+{
+"konu": "Garage conversion",
+"metin": "Desk fits with like half an inch to spare"
+},
+{
+"konu": "Weekend paddling",
+"metin": "Club's got a spare double we can borrow"
+},
+{
+"konu": "Bread oven",
+"metin": "First loaf went in way too early"
+},
+{
+"konu": "Garage conversion",
+"metin": "First call from the new office and nobody heard the bins"
+},
+{
+"konu": "Model railway",
+"metin": "Need little people who look like they're waiting for a ferry"
+}
+]
+},
+{
+"kisi": "K05",
+"dil": "de",
+"notlar": [
+{
+"konu": "Kleingarten",
+"metin": "Mal beim Verein fragen welche Parzelle jetzt frei wird"
+},
+{
+"konu": "Nähkurs",
+"metin": "Für den ersten Abend reicht ein Stoffrest"
+},
+{
+"konu": "Hofbegrünung",
+"metin": "Hausverwaltung hätte gern eine Skizze von den Pflanzkübeln"
+},
+{
+"konu": "Nähkurs",
+"metin": "Meine Maschine macht unten lauter Schlaufen"
+},
+{
+"konu": "Kleingarten",
+"metin": "Die hinten am Zaun wär schon schön"
+},
+{
+"konu": "Museumstexte",
+"metin": "Die Schilder für die Webstühle sind zu lang"
+},
+{
+"konu": "Hofbegrünung",
+"metin": "Im Innenhof kommt echt kaum Sonne an"
+},
+{
+"konu": "Chorfahrt",
+"metin": "Fürs Probenwochenende brauchen wir ungefähr dreißig Betten"
+},
+{
+"konu": "Nähkurs",
+"metin": "Spule war falsch rum drin Klassiker"
+},
+{
+"konu": "Kleingarten",
+"metin": "Hab den Schlüssel für die Laube bekommen"
+},
+{
+"konu": "Hofbegrünung",
+"metin": "Die Müllabfuhr muss da noch durchpassen"
+},
+{
+"konu": "Chorfahrt",
+"metin": "Die Jugendherberge hat sogar einen Saal mit Klavier"
+},
+{
+"konu": "Hörbücher",
+"metin": "Für die lange Zugfahrt was Spannendes runterladen"
+},
+{
+"konu": "Hofbegrünung",
+"metin": "Beim nächsten Hausabend mal über Schattenpflanzen reden"
+},
+{
+"konu": "Kleingarten",
+"metin": "Da steht noch das ganze Zeug vom Vorpächter drin"
+},
+{
+"konu": "?",
+"metin": "Ach das war ja heute schon"
+},
+{
+"konu": "Nähkurs",
+"metin": "Schnitt für die Hose eine Nummer größer abpausen"
+},
+{
+"konu": "Museumstexte",
+"metin": "Pro Objekt hab ich gerade mal vierhundert Zeichen"
+},
+{
+"konu": "?",
+"metin": "Davon hab ich noch genug da"
+},
+{
+"konu": "Kleingarten",
+"metin": "Die Regentonne hat unten so einen feinen Riss"
+},
+{
+"konu": "Chorfahrt",
+"metin": "Im Bass fehlen mir noch vier Zusagen"
+},
+{
+"konu": "?",
+"metin": "Lieber gleich beide mitnehmen oder"
+},
+{
+"konu": "Kleingarten",
+"metin": "Samstag erst mal die Beete freimachen"
+},
+{
+"konu": "Kleingarten",
+"metin": "Unter dem ganzen Gras kommen Erdbeeren raus"
+},
+{
+"konu": "Hofbegrünung",
+"metin": "Unten links hat jemand einen Bollerwagen zum Erdeholen"
+},
+{
+"konu": "Kleingarten",
+"metin": "Für die Kartoffeln nehm ich das Stück neben dem Weg"
+},
+{
+"konu": "Kaffeemühle",
+"metin": "Beim Kurbeln quietscht das Ding neuerdings"
+},
+{
+"konu": "Hörbücher",
+"metin": "Die Sprecherin kenn ich doch aus dem Radio"
+},
+{
+"konu": "Kleingarten",
+"metin": "Saatgut liegt noch im Fahrradkorb"
+},
+{
+"konu": "Hofbegrünung",
+"metin": "Drei Parteien würden sich ums Gießen kümmern"
+},
+{
+"konu": "Chorfahrt",
+"metin": "Busangebot gilt nur bis Dienstag"
+},
+{
+"konu": "Museumstexte",
+"metin": "Beim Spinnrad fehlt mir noch die Inventarnummer"
+},
+{
+"konu": "Nähkurs",
+"metin": "Nahtzugabe ist da schon drin sagt die Kursleiterin"
+},
+{
+"konu": "Hofbegrünung",
+"metin": "An der Hauswand dürfen wir nichts festschrauben"
+},
+{
+"konu": "Chorfahrt",
+"metin": "Wer kommt denn mit der Bahn zur Probe nach"
+},
+{
+"konu": "?",
+"metin": "Das muss ich mir in Ruhe anschauen"
+},
+{
+"konu": "?",
+"metin": "Die von gestern fand ich besser"
+},
+{
+"konu": "Hofbegrünung",
+"metin": "Dann eben ein freistehendes Rankgitter neben die Fahrräder"
+},
+{
+"konu": "Kleingarten",
+"metin": "Die Nachbarin gibt mir zwei Zucchinipflanzen ab"
+},
+{
+"konu": "Chorfahrt",
+"metin": "Zimmerliste bitte noch mal an alle Stimmen schicken"
+},
+{
+"konu": "Nähkurs",
+"metin": "Den Reißverschluss trenn ich noch mal raus"
+},
+{
+"konu": "Museumstexte",
+"metin": "Was heißt eigentlich Kettfaden auf Englisch"
+},
+{
+"konu": "Hörbücher",
+"metin": "Kapitel acht noch mal hören bin eingeschlafen"
+},
+{
+"konu": "Kaffeemühle",
+"metin": "Mahlwerk mit dem kleinen Pinsel sauber machen"
+},
+{
+"konu": "Museumstexte",
+"metin": "Kuratorin will die Jahreszahlen ausgeschrieben haben"
+},
+{
+"konu": "Kleingarten",
+"metin": "Wo krieg ich jetzt auf die Schnelle Kompost her"
+},
+{
+"konu": "Chorfahrt",
+"metin": "Eine vom Alt bringt ihren eigenen Notenständer mit"
+},
+{
+"konu": "Hofbegrünung",
+"metin": "Der Hausmeister hat die Breite vom Durchgang nachgemessen"
+},
+{
+"konu": "Kleingarten",
+"metin": "Der Wasserhahn am Schuppen tropft auch fröhlich vor sich hin"
+},
+{
+"konu": "Museumstexte",
+"metin": "Den Einstieg zur Textilabteilung les ich mal laut vor"
+},
+{
+"konu": "Kleingarten",
+"metin": "Gießkanne mit dem grünen Aufsatz mitnehmen"
+},
+{
+"konu": "Chorfahrt",
+"metin": "Freitag nach dem Abendessen gleich Stellprobe"
+},
+{
+"konu": "Kleingarten",
+"metin": "Schnecken haben den halben Salat weggeputzt"
+},
+{
+"konu": "Kleingarten",
+"metin": "Heute guckt die erste Reihe Radieschen raus"
+},
+{
+"konu": "?",
+"metin": "Hat sich zum Glück erledigt"
+},
+{
+"konu": "Museumstexte",
+"metin": "Die Bildunterschrift gehört zum Foto daneben"
+},
+{
+"konu": "Nähkurs",
+"metin": "Linkes Hosenbein ist irgendwie länger"
+},
+{
+"konu": "Hörbücher",
+"metin": "Der Kommissar hat ja zwei Brüder jetzt kapier ich's"
+},
+{
+"konu": "Hofbegrünung",
+"metin": "Lieferung kommt bis Bordsteinkante na toll"
+},
+{
+"konu": "Chorfahrt",
+"metin": "Der Flügel ist wohl frisch gestimmt"
+},
+{
+"konu": "Kleingarten",
+"metin": "Die Bohnen brauchen langsam was zum Klettern"
+},
+{
+"konu": "Chorfahrt",
+"metin": "Notenmappen kommen unten in den Bus"
+},
+{
+"konu": "Hofbegrünung",
+"metin": "Alle aus dem zweiten Stock helfen beim Schleppen"
+},
+{
+"konu": "Museumstexte",
+"metin": "Druckerei braucht die Tafeln bis Donnerstag"
+},
+{
+"konu": "Kleingarten",
+"metin": "Hinten an der Hecke liegen noch Bambusstäbe"
+},
+{
+"konu": "?",
+"metin": "So rum geht's natürlich auch"
+},
+{
+"konu": "?",
+"metin": "Noch mal nachhaken nächste Woche"
+},
+{
+"konu": "Nähkurs",
+"metin": "Saum erst nach dem Waschen festnähen"
+},
+{
+"konu": "Hörbücher",
+"metin": "Teil drei gibt's in der Bücherei nur auf CD"
+},
+{
+"konu": "Kleingarten",
+"metin": "Mit dem Rasenschnitt deck ich die Erde ab"
+},
+{
+"konu": "Kaffeemühle",
+"metin": "Zwei Klicks gröber dann läuft's besser durch"
+},
+{
+"konu": "Kleingarten",
+"metin": "Mittwoch ist Gemeinschaftsdienst am Hauptweg"
+},
+{
+"konu": "Hörbücher",
+"metin": "Bei normalem Tempo zieht sich der Krimi ganz schön"
+},
+{
+"konu": "Hofbegrünung",
+"metin": "Die großen Tröge stehen jetzt vorm Kellerfenster"
+},
+{
+"konu": "Chorfahrt",
+"metin": "Wir stehen am falschen Eingang von der Herberge"
+},
+{
+"konu": "Chorfahrt",
+"metin": "Die Akustik hier ist der Hammer"
+},
+{
+"konu": "Kleingarten",
+"metin": "Der alte Apfelbaum blüht ja doch noch"
+},
+{
+"konu": "Hofbegrünung",
+"metin": "Ein Farn ist beim Einsetzen abgeknickt"
+},
+{
+"konu": "Kleingarten",
+"metin": "Unterm Laub war noch ein zweiter Wasseranschluss"
+},
+{
+"konu": "Museumstexte",
+"metin": "Im Andruck ist die Schrift ziemlich winzig"
+},
+{
+"konu": "Kaffeemühle",
+"metin": "Die Ersatzkurbel passt tatsächlich drauf"
+},
+{
+"konu": "Hörbücher",
+"metin": "Das Ende verrat ich meiner Schwester lieber nicht"
+},
+{
+"konu": "Hofbegrünung",
+"metin": "Gießplan hängt neben den Briefkästen"
+},
+{
+"konu": "Kleingarten",
+"metin": "Die ersten Erdbeeren haben wir direkt vom Strauch gegessen"
+},
+{
+"konu": "?",
+"metin": "Da fehlt doch irgendwas oder"
+},
+{
+"konu": "Museumstexte",
+"metin": "Freigabe für Raum zwei ist endlich da"
+},
+{
+"konu": "Nähkurs",
+"metin": "Zum Abschluss tragen wir alle unsere selbst genähten Sachen"
+},
+{
+"konu": "Chorfahrt",
+"metin": "Rückfahrt eine Stunde später hat der Fahrer gesagt"
+},
+{
+"konu": "Hofbegrünung",
+"metin": "Fotos für die Eigentümerversammlung mach ich morgen früh"
+},
+{
+"konu": "Kleingarten",
+"metin": "Nächstes Jahr weniger Zucchini bitte"
+}
+]
+}
+]
