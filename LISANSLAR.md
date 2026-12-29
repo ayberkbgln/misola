@@ -10,6 +10,7 @@ Misola's own code is covered by [LICENSE](LICENSE). The parts below keep their o
 | [faster-whisper-small](https://huggingface.co/Systran/faster-whisper-small), [faster-whisper-large-v3-turbo](https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo) | MIT | `indir.py` |
 | [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small), [ONNX](https://huggingface.co/Xenova/multilingual-e5-small) | MIT | `indir.py` |
 | [openWakeWord](https://github.com/dscripka/openWakeWord/blob/v0.5.1/README.md#license) 0.5.1, iki ses dosyası / two audio models | Proje sayfası hazır modelleri için CC BY-NC-SA 4.0 yazıyor; `embedding_model.onnx` [Google'ın Apache-2.0 lisanslı modelinden](https://tfhub.dev/google/speech_embedding/1) uyarlanmış. Değiştirilmeden, ücretsiz dağıtılır / The project page lists CC BY-NC-SA 4.0 for its pre-trained models; `embedding_model.onnx` is adapted from Google's Apache-2.0 model. Distributed unmodified and free of charge | `indir.py` |
+| [Python](https://docs.python.org/3/license.html) | PSF-2.0 | Kurulum dosyaları; Mac'te [python-build-standalone](https://github.com/astral-sh/python-build-standalone) derlemesi / Installers; the Mac one uses the python-build-standalone build |
 | PySide6 (Qt for Python) | LGPL-3.0 | `requirements.txt` |
 | faster-whisper, CTranslate2, ONNX Runtime, sounddevice | MIT | `requirements.txt` |
 | tokenizers | Apache-2.0 | `requirements.txt` |

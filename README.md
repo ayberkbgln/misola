@@ -71,7 +71,7 @@ Kod, Claude ve GPT ile birlikte yazıldı.
 
 İndirebileceğin sürüm şimdilik yalnız Windows için. Sıradakilerin kodu burada, hiçbiri henüz yayınlanmadı:
 
-- **Mac:** Program ve kurulum dosyası Apple işlemcili bir Mac'te çalıştı. Şimdilik yalnız macOS 27'de açılıyor, o yüzden daha indirmeye konmadı.
+- **Mac:** Program ve kurulum dosyası Apple işlemcili bir Mac'te çalıştı. macOS 15 ve sonrası için. Apple'ın onayından geçince indirmeye konacak.
 - **iPhone ve Android:** Kod `mobil` klasöründe. Uygulama daha derlenip telefonda denenmedi.
 - **Telefondan bilgisayara:** Telefonda söylediğin not bilgisayarında da görünecek. Notlar şifrelenip kendi Google Drive'ından geçecek. Gerçek bir Google hesabıyla daha denenmedi.
 - **Microsoft Store:** Paketi üreten betik hazır, mağazaya daha gönderilmedi.
@@ -145,7 +145,7 @@ The code was written together with Claude and GPT.
 
 The version you can download is only for Windows for now. The code for what's next is here, but none of it is released yet:
 
-- **Mac:** The app and its installer have worked on a Mac with Apple silicon. For now it only opens on macOS 27, so there's no download yet.
+- **Mac:** The app and its installer have worked on a Mac with Apple silicon. It's for macOS 15 and later. The download will be here once Apple has approved it.
 - **iPhone and Android:** The code is in `mobil`. It hasn't been built or tried on a phone yet.
 - **Phone to computer:** Notes you say on your phone will show up on your computer too. They'll be encrypted and go through your own Google Drive. This hasn't been tried with a real Google account yet.
 - **Microsoft Store:** The script that builds the package is ready, but nothing has been submitted.

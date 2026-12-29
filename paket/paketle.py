@@ -135,6 +135,7 @@ def lisanslar(hedef):
     (hedef / 'python').mkdir()
     y = next(y for y in (Path(sys.base_prefix) / 'LICENSE.txt', Path(os.__file__).parent / 'LICENSE.txt') if y.is_file())      # ikincisi Mac'te
     shutil.copy2(y, hedef / 'python')
+    shutil.copy2(KOK / 'paket/lisanslar/python/PARCALAR.txt', hedef / 'python')      # Python'un içindeki kitaplıklar
     onnx = Path(metadata.distribution('onnxruntime').locate_file('onnxruntime'))
     (hedef / 'onnxruntime').mkdir()
     for ad in ('LICENSE', 'ThirdPartyNotices.txt'):

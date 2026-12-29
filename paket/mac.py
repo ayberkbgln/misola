@@ -37,7 +37,7 @@ def ikili(y):
 
 
 def en_dusuk(app):
-    """Programın açılabileceği en eski macOS. Derlemede kullanılan Python yeni macOS için yapılmışsa program da eskisinde açılmaz: python.org'unki eskilerde de çalışır, Homebrew'unki çalışmaz.
+    """Programın açılabileceği en eski macOS. Derlemede kullanılan Python yeni macOS için yapılmışsa program da eskisinde açılmaz: python-build-standalone eskilerde de çalışır, Homebrew'unki çalışmaz.
     Her dosya en düşük sürümünü içinde taşır, paketler ayrıca adında yazar. En yükseği geçerlidir."""
     ic, V = app / 'Contents/Frameworks', [(13, 0)]
     for d in metadata.distributions():
@@ -161,6 +161,9 @@ def kurulum(gecici, cikti):
     shutil.rmtree(d)
     if kim := os.environ.get('MISOLA_IMZA'):
         calistir('/usr/bin/codesign', '--force', '--sign', kim, y)
+    if kayit := os.environ.get('MISOLA_ONAY'):          # `xcrun notarytool store-credentials` ile Anahtarlık'a konan kaydın adı
+        calistir('/usr/bin/xcrun', 'notarytool', 'submit', y, '--keychain-profile', kayit, '--wait')
+        calistir('/usr/bin/xcrun', 'stapler', 'staple', y)      # Apple onaylamadıysa burada durur
     print(y, f'{y.stat().st_size / 2 ** 20:.0f} MB', indir.ozet(y))
 
 
