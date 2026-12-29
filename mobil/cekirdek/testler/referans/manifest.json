@@ -1,0 +1,37 @@
+{
+ "surum": 1,
+ "misola": "1.0.0",
+ "python": "3.10.9",
+ "numpy": "2.2.6",
+ "tokenizers": "0.23.3",
+ "onnxruntime": "1.23.2",
+ "unicode": "13.0.0",
+ "kaynaklar": {
+  "tokenizer.json": {
+   "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+   "bayt": 17082730
+  },
+  "model_int8.onnx": {
+   "sha256": "4d24e2bc01a447951524466ef533e52944bf48509e6552810bcee1a2711cb02c",
+   "bayt": 118054593
+  },
+  "konular.npz": {
+   "sha256": "11d9d1a9baae949d25d6aa5985e20fe60bbd0103726191b25ae1c5afdd896e59",
+   "bayt": 274959
+  }
+ },
+ "dosyalar": {
+  "parca.bin": {
+   "sha256": "0f49d4fb4336ee7913101bc022c3bd5808a1e62d12904bc09c9d1fc0ad2879af",
+   "bayt": 5820496
+  },
+  "konular.bin": {
+   "sha256": "bbcfc565e85bd6fcc95a39935e26c918324d0a4282a1b1fe04abe5a10a51907c",
+   "bayt": 584804
+  },
+  "yonler.bin": {
+   "sha256": "61773101bc42173e920a5009ef923e9a28351ae20c32418862bb9fc51411c870",
+   "bayt": 4427872
+  }
+ }
+}
