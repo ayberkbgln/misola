@@ -63,6 +63,8 @@ ortam\Scripts\python -m misola
 
 Misola'yı tek başıma yapıyorum, kodunu yapay zekâyla yazıyorum.
 
+Kod, Claude ve GPT ile birlikte yazıldı.
+
 ## Sırada ne var?
 
 Telefon ve Mac sürümleri gelecek. Şimdilik yalnız Windows'ta çalışıyor.
@@ -129,6 +131,8 @@ ortam\Scripts\python -m misola
 `indir.py` downloads the models (2.1 GB) and checks every file. If it stops halfway, run it again.
 
 I build Misola on my own and write its code with AI.
+
+The code was written together with Claude and GPT.
 
 ### What's next
 
