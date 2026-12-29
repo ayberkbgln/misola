@@ -1,34 +1,74 @@
 """Ayarlar. Her değişiklik diske bir kerede yazılır, yarım dosya kalmaz."""
-import copy, ctypes, json, os, sys, threading, uuid, winreg
+import copy, json, os, sys, threading, traceback, uuid
 from pathlib import Path
 
+from . import sistem
+from .sistem import belgeler, bellek, paket_ailesi
+
 KOK = Path(__file__).resolve().parent.parent
-KURULU = getattr(sys, 'frozen', False)                  # kurulum dosyasıyla gelen sürüm
-VERI = Path(os.environ.get('MISOLA_VERI') or (Path(os.environ['LOCALAPPDATA']) / 'Misola' if KURULU else KOK / 'veri'))
+KURULU = getattr(sys, 'frozen', False)                  # kurulum dosyasıyla ya da Microsoft Store'dan gelen sürüm
 
 
-def belgeler():
-    """Belgeler klasörü. OneDrive onu başka yere taşımış olabilir."""
-    b = ctypes.create_unicode_buffer(260)
-    return Path(b.value) if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, b) == 0 and b.value else Path.home() / 'Documents'
+MAGAZA = KURULU and paket_ailesi()
+if MAGAZA:                                              # geliştirme ayarı iki sürümü aynı veriye yöneltmesin
+    for a in ('MISOLA_VERI', 'MISOLA_MOTOR', 'MISOLA_MODELLER'):
+        os.environ.pop(a, None)
+
+
+def veri_yeri(yerel, magaza=MAGAZA):
+    """Mağaza sürümünde açık yol verilir: `%LOCALAPPDATA%\\Misola` istenirse Windows oraya kurulum dosyasıyla gelen Misola'nın verisini gösterir, iki program aynı dizine yazar."""
+    return Path(yerel) / 'Packages' / magaza / 'LocalState' if magaza else Path(yerel) / 'Misola'
+
+
+VERI = Path(os.environ.get('MISOLA_VERI') or (veri_yeri(sistem.yerel()) if KURULU else KOK / 'veri'))
+
+
+def iki_surum(magaza=MAGAZA):
+    """Mağaza sürümüyüz ama kurulum dosyasıyla gelen Misola da duruyor."""
+    return bool(magaza) and (sistem.yerel() / 'Programs/Misola/Misola.exe').is_file()
+
+
+def oteki_notlar(magaza=MAGAZA):
+    """Öteki sürümün not klasörleri, daha kurulmadıysa kurulunca açacağı. İki ayrı dizin aynı klasörü yönetirse birinin sildiğini öteki geri yazar."""
+    k = sistem.yerel()
+    yield belgeler() / not_adi(not magaza)
+    for y in [k / 'Misola/ayar.json'] if magaza else k.glob('Packages/*Misola*/LocalState/ayar.json'):
+        try:
+            yield Path(json.loads(y.read_text('utf-8'))['notlar'])
+        except (OSError, ValueError, KeyError):
+            pass
+
+
+def not_adi(magaza):
+    return 'Misola Notları (Store)' if magaza else 'Misola Notları'
+
+
+def ic_ice(a, b):
+    a, b = Path(a).resolve(), Path(b).resolve()
+    return a == b or a in b.parents or b in a.parents
 
 
 VARSAYILAN = dict(
-    notlar=str(belgeler() / 'Misola Notları'),
+    notlar=str(belgeler() / not_adi(MAGAZA)),      # öteki sürüm sonradan da kurulabilir, adları baştan ayrı
     dinle=False,                    # adını dinleme kapalı gelir, mikrofon ancak kayıtta açılır
-    kisayol='Ctrl+Alt+M', mikrofon='', son_mikrofon='', dil='tr',
+    kisayol=sistem.KISAYOL, mikrofon='', son_mikrofon='', dil='tr',
     ses_sakla='30gun',              # '30gun' ya da 'hemen'
     serit=False,                    # şerit yalnız not alırken görünür; açılırsa hep altta durur
     nota=True, sozluk=[], duzelt={}, son_dosyalar=[], esit=dict(acik=False, klasor=''), cihaz='')
 
 
-def bellek():
-    """Bilgisayarın belleği, GB."""
-    class Durum(ctypes.Structure):
-        _fields_ = [('boy', ctypes.c_ulong), ('yuk', ctypes.c_ulong), *((a, ctypes.c_ulonglong) for a in ('top', 'bos', 'ptop', 'pbos', 'stop', 'sbos', 'ek'))]
-    d = Durum()
-    d.boy = ctypes.sizeof(d)
-    return d.top / 2 ** 30 if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(d)) else 0
+def hata_yaz():
+    """Yakalanan hatayı günlüğe yazar. Dosya adı notun ilk sözlerini taşıdığı için hatanın yazısı yalnız geliştiriciye gösterilir."""
+    if sys.stderr:
+        tur, e, iz = sys.exc_info()
+        gunluk(''.join(traceback.format_tb(iz)) + f"{tur.__name__} {e if sys.stderr.isatty() else ''}")
+
+
+def gunluk(satir):
+    try:
+        print(satir, file=sys.stderr)
+    except OSError:                                     # disk dolu: günlük yüzünden kayıt kurtarma ya da eşitleme yarıda kalmasın
+        pass
 
 
 def yaz(yol, veri):
@@ -77,33 +117,9 @@ class Ayar:
             f(degisen)
 
 
-ACILIS = r'Software\Microsoft\Windows\CurrentVersion\Run'
-IZIN = r'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'      # Görev Yöneticisi'nden kapatılanlar
-
-
 def acilista(ac=None):
-    """Kurulu sürüm Windows'la birlikte açılıyor mu? ac verilirse açar ya da kapatır."""
-    def sil(yol):
-        try:
-            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, yol, 0, winreg.KEY_SET_VALUE) as k:
-                winreg.DeleteValue(k, 'Misola')
-        except FileNotFoundError:
-            pass
-    if ac is not None:
-        sil(IZIN)
-        if ac:
-            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, ACILIS) as k:
-                winreg.SetValueEx(k, 'Misola', 0, winreg.REG_SZ, f'"{sys.executable}" --arka')
-        else:
-            sil(ACILIS)
-        return ac
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, ACILIS) as k:
-            winreg.QueryValueEx(k, 'Misola')
-    except FileNotFoundError:
-        return False
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, IZIN) as k:
-            return not winreg.QueryValueEx(k, 'Misola')[0][0] & 1
-    except (FileNotFoundError, IndexError):
-        return True
+    """Kurulu sürüm bilgisayarla birlikte açılıyor mu? ac verilirse açar ya da kapatır. Dönen: son hâli."""
+    if MAGAZA:
+        from . import magaza
+        return magaza.acilista(ac)
+    return sistem.acilista(ac)

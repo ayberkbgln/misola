@@ -1,71 +1,31 @@
 """Pencereler, tepsi simgesi ve kısayol. Çekirdek ayrı iplerde çalışır, buraya yalnız haber yollar."""
-import ctypes, getpass, json, sqlite3, sys, tempfile, threading, time, traceback, winreg
+import getpass, json, sqlite3, sys, tempfile, threading, time, traceback
 from collections import deque
-from ctypes import wintypes
 from pathlib import Path
-from PySide6.QtCore import QAbstractNativeEventFilter, QLockFile, QObject, QPoint, QRect, QRectF, Qt, QTimer, Signal
+from PySide6.QtCore import QLockFile, QObject, QPoint, QRect, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QCursor, QIcon, QPainter, QPixmap
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QSystemTrayIcon
 
-from . import aktar
+from . import aktar, sistem
 from .anlam import Anlam, oz
+from .arayuz.esles import Esles
 from .arayuz.ortak import CIZGI, GERI_ALINMADI, UC, YAZI, ZEMIN, isaret, kutu, tip, yazitipleri
 from .arayuz.serit import Serit
-from .ayar import KURULU, VERI, Ayar, belgeler
+from .ayar import KURULU, MAGAZA, VERI, Ayar, belgeler, gunluk, hata_yaz, ic_ice, iki_surum, oteki_notlar
 from .cekirdek import Cekirdek
 from .defter import ANLAMADIM, KUTU, SESTE, Defter, kat
-from .esit import ALT, AnahtarYanlis, Esit, bulut_klasoru
+from .drive import DriveYeri
+from .esit import ALT, Esit, bulut_klasoru
 from .konu import Yer
+from .magaza import kendi_acildi
 from .ses import sesleri_eskit
+from .sistem.kisayol import Kisayol, goster as tus_yazi
 
 MENU = '''QMenu{background:#12161D;border:1px solid #2A2E37;border-radius:12px;padding:6px}
 QMenu::item{color:#ECEEF3;padding:9px 26px 9px 16px;border-radius:8px}QMenu::item:selected{background:#1E242E}
 QMenu::item:disabled{color:#7A818D}QMenu::separator{height:1px;background:#2A2E37;margin:6px 10px}
 QMenu::indicator{width:8px;height:8px;border-radius:4px;margin-left:10px;background:#2A2E37}QMenu::indicator:checked{background:#7CE0B8}'''
-
-
-class Kisayol(QAbstractNativeEventFilter):
-    """Hangi programda olursan ol çalışan tuş."""
-    TUS = {'Boşluk': 0x20, 'Space': 0x20, **{f'F{i}': 0x6F + i for i in range(1, 25)}}
-    EK = dict(alt=1, ctrl=2, shift=4, win=8)
-
-    def __init__(s, basildi):
-        super().__init__()
-        s.basildi, s.var = basildi, False
-
-    def koy(s, yazi):
-        """Dönen: tuş alınabildi mi. Başka bir program kullanıyorsa False."""
-        s.birak()
-        *ek, tus = [q.strip() for q in yazi.split('+')]
-        kod = s.TUS.get(tus) or (ord(tus.upper()) if len(tus) == 1 and tus.isascii() and tus.isalnum() else 0)
-        s.var = bool(kod and (ek or kod >= 0x70) and ctypes.windll.user32.RegisterHotKey(None, 1, sum(s.EK.get(e.lower(), 0) for e in ek) | 0x4000, kod))
-        return s.var
-
-    def birak(s):
-        if s.var:
-            ctypes.windll.user32.UnregisterHotKey(None, 1)
-            s.var = False
-
-    def nativeEventFilter(s, tur, m):
-        if tur == b'windows_generic_MSG':
-            q = wintypes.MSG.from_address(int(m))
-            if q.message == 0x312 and q.wParam == 1:
-                s.basildi()
-                return True, 0
-        return False, 0
-
-
-def tam_ekran():
-    """Oyun, film ya da sunum tam ekransa şerit çekilir."""
-    d = ctypes.c_int()
-    return ctypes.windll.shell32.SHQueryUserNotificationState(ctypes.byref(d)) == 0 and d.value in (2, 3, 4)
-
-
-def canlandirma_kapali():
-    d = wintypes.BOOL(True)
-    ctypes.windll.user32.SystemParametersInfoW(0x1042, 0, ctypes.byref(d), 0)
-    return not d.value
 
 
 def simge(n=64, c=YAZI):
@@ -79,28 +39,25 @@ def simge(n=64, c=YAZI):
     return QIcon(g)
 
 
-def acik_cubuk():
-    """Görev çubuğu açık renkli mi? Tepsideki işaret ona göre koyulaşır."""
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize') as k:
-            return bool(winreg.QueryValueEx(k, 'SystemUsesLightTheme')[0])
-    except OSError:
-        return False
+def uygulama_resmi(n, pay=0):
+    """Koyu kutuda üç tel: açık zeminde de koyu zeminde de okunur. `pay`: kutunun çevresinde kalan boşluk."""
+    g = QPixmap(n, n)
+    g.fill(Qt.GlobalColor.transparent)
+    p = QPainter(g)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    p.translate(pay, pay)
+    n -= 2 * pay
+    kutu(p, QRectF(0, 0, n, n), n * .24, ZEMIN, CIZGI if n >= 32 else None)
+    b = n * (.7 if n >= 32 else .8) / 34
+    isaret(p, (n - 34 * b) / 2, n / 2 - 11 * b, UC, 1, b, 1.6 if n >= 48 else 2.2 if n >= 24 else 2.8)
+    p.end()
+    return g
 
 
 def uygulama_simgesi():
-    """Koyu kutuda üç tel: açık zeminde de koyu zeminde de okunur."""
     q = QIcon()
     for n in (16, 20, 24, 32, 40, 48, 64, 128, 256):
-        g = QPixmap(n, n)
-        g.fill(Qt.GlobalColor.transparent)
-        p = QPainter(g)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        kutu(p, QRectF(0, 0, n, n), n * .24, ZEMIN, CIZGI if n >= 32 else None)
-        b = n * (.7 if n >= 32 else .8) / 34
-        isaret(p, (n - 34 * b) / 2, n / 2 - 11 * b, UC, 1, b, 1.6 if n >= 48 else 2.2 if n >= 24 else 2.8)
-        p.end()
-        q.addPixmap(g)
+        q.addPixmap(uygulama_resmi(n))
     return q
 
 
@@ -123,8 +80,11 @@ class Uygulama(QObject):
         s.cekirdek = Cekirdek(s.ayar, s.defter, lambda t, **v: s.haber.emit(t, v), yerlestir=s.yer.bul, kaynak=kaynak)
         s.degisti.connect(s._tazele, Qt.ConnectionType.QueuedConnection)
         s.defter.dinleyen.append(lambda o: s.degisti.emit())
-        s.esit = Esit(s.defter, s.ayar)
-        s.serit = z = Serit(s.cekirdek.seviye, canlandirma_kapali())
+        s.drive = DriveYeri(s.ayar)
+        s.esit = Esit(s.defter, s.ayar, s.degisti.emit, drive=lambda: s.drive)
+        s.esles = Esles(s)
+        q.applicationStateChanged.connect(lambda h: h == Qt.ApplicationState.ApplicationActive and s.esit.uyan.set())
+        s.serit = z = Serit(s.cekirdek.seviye, sistem.canlandirma_kapali())
         z.kayitta = lambda: s.cekirdek.kayit is not None
         z.bas.connect(lambda: s.dugme('tik'))
         z.geri_al.connect(lambda i: s._yerinde(i) and s._geri_al(i))
@@ -138,7 +98,7 @@ class Uygulama(QObject):
         s._menu_kur()
         s.kisayol = Kisayol(lambda: s.dugme('kisayol'))
         q.installNativeEventFilter(s.kisayol)
-        s.kisayol_var = s.kisayol.koy(s.ayar['kisayol'])
+        s.kisayol.koy(s.ayar['kisayol'])
         s.tarama = QTimer(s, singleShot=True, timeout=s._tara)
         s.bakis = QTimer(s, interval=2000, timeout=s._bak)
         s.gun, s.sordu, s.grup = None, False, None
@@ -153,13 +113,14 @@ class Uygulama(QObject):
         s.anlam.basla(s.yer.yazilar, lambda: s.cekirdek.kayit is not None)
         s.defter.dinleyen.append(lambda o: s.anlam.uyan.set())
         s.esit.basla()
-        if not s.kisayol_var:
-            s.serit.hata(f"{s.ayar['kisayol']} başka bir programda. Ayarlardan yeni bir kısayol seç.")
+        if not s.kisayol.var:
+            s.serit.hata(f"{tus_yazi(s.ayar['kisayol'])} başka bir programda. Ayarlardan yeni bir kısayol seç.")
 
     def kapat(s):
         s.kapaniyor = True
         s.kisayol.birak()
         s.serit.kapan()
+        s.esles.dur()
         s.esit.dur()
         s.cekirdek.kapat()
         s.anlam.dur()
@@ -412,9 +373,10 @@ class Uygulama(QObject):
                     s.defter.oner_koy(yeni)
         except sqlite3.Error:                           # defter kapandı ya da meşgul, sonraki turda
             if not s.kapaniyor:
-                traceback.print_exc()
+                hata_yaz()
 
     def _tazele(s):
+        aktar.paylasim_sil(s.ayar.veri / 'paylas')
         s.gun = time.strftime('%Y-%m-%d')
         s.serit.gun([n for n in s.defter.notlar(gun=s.gun, en=30) if not n['dis']])
         if s.pencere:
@@ -445,8 +407,10 @@ class Uygulama(QObject):
             s._tazele()
 
     def _serit_kal(s):
-        s.serit.kal(s.ayar['serit'] and not tam_ekran())
-        ipucu = f"Misola\n{s.ayar['kisayol']}"           # kısayolu unutan simgede görsün
+        s.serit.kal(s.ayar['serit'] and not sistem.tam_ekran())
+        if not s.kisayol.var and not (s.pencere and s.pencere.sayfalar['ayarlar'].bekle):      # tuşu tutan program kapanmış olabilir
+            s.kisayol.koy(s.ayar['kisayol'])
+        ipucu = f"Misola\n{tus_yazi(s.ayar['kisayol'])}" if s.kisayol.var else 'Misola'      # kısayolu unutan simgede görsün
         if s.tepsi.toolTip() != ipucu:
             s.tepsi.setToolTip(ipucu)
 
@@ -462,7 +426,6 @@ class Uygulama(QObject):
         sesleri_eskit(k, koru=kalsin | (sahipsiz if s.defter.eksik else set()))
         if s.ayar['ses_sakla'] == 'hemen':
             sesleri_eskit(k, gun=0, koru=kalsin | sahipsiz)
-        aktar.paylasim_sil(s.ayar.veri / 'paylas')
         s.bakildi = time.strftime('%Y-%m-%d')
 
     # ---- tepsi
@@ -488,9 +451,13 @@ class Uygulama(QObject):
         m.addSeparator()
         m.addAction('Çık', s.q.quit)
         m.aboutToShow.connect(lambda: s.m_vazgec.setVisible(s.cekirdek.kayit is not None))
-        s.tepsi = QSystemTrayIcon(simge(c='#1A1D24' if acik_cubuk() else YAZI), s)
+        acik = sistem.acik_cubuk()
+        im = simge(c=YAZI if acik is False else '#1A1D24')
+        im.setIsMask(acik is None)
+        s.tepsi = QSystemTrayIcon(im, s)
         s.tepsi.setContextMenu(m)
-        s.tepsi.activated.connect(lambda n: n == QSystemTrayIcon.ActivationReason.Trigger and s.ac())
+        if not sistem.MAC:                              # Mac'te simgeye basınca menü açılır
+            s.tepsi.activated.connect(lambda n: n == QSystemTrayIcon.ActivationReason.Trigger and s.ac())
         s.tepsi.show()
 
     def dinle_ayari(s, acik):
@@ -503,6 +470,7 @@ class Uygulama(QObject):
             from .arayuz.pencere import Pencere
             s.pencere = Pencere(s)
         w = s.pencere
+        sistem.calisma_yeri(True)
         w.setWindowState(w.windowState() & ~Qt.WindowState.WindowMinimized)
         w.show()
         w.raise_()
@@ -512,12 +480,15 @@ class Uygulama(QObject):
             w.not_ac(i)
         if s.defter.kayip and not s.sordu and not w.kasa.isVisible():
             s.sordu = True
-            w.kasa.karar(f'{len(s.defter.kayip)} notun dosyası yok', 'Not klasöründen birden çok dosya kaybolmuş. Yazıları Misola’da duruyor. Dosyaları yeniden yazayım mı, yoksa sen mi sildin?',
+            w.kasa.karar(f'{len(s.defter.kayip)} notun dosyası yok', 'Dosyaları not klasöründe bulamıyorum. Yazıları Misola’da duruyor. Dosyaları yeniden yazayım mı, yoksa sen mi sildin?',
                          [('Geri koy', lambda: s.defter.kayip_karar(True)), ('Ben sildim', lambda: s.defter.kayip_karar(False))])
 
     def klasor_degis(s, yol):
         """Notlar yeni klasöre kopyalanır, eski klasör olduğu gibi kalır."""
         d, yeni = s.defter, Path(yol)
+        if any(ic_ice(yeni, q) for q in oteki_notlar()):
+            s.pencere.bildir.goster('Bu klasörü Misola’nın öteki sürümü kullanıyor, başka bir klasör seç')
+            return False
         try:
             yeni.mkdir(parents=True, exist_ok=True)
             with tempfile.NamedTemporaryFile(dir=yeni) as f:
@@ -551,7 +522,14 @@ class Uygulama(QObject):
 
     def esit_satirlari(s, sayfa):
         e = s.ayar['esit']
-        yield 'Cihazların arasında eşitle', e['acik'], lambda: s.esit.birak() if e['acik'] else s.esit_ac()
+        if e['acik'] and e.get('tur') == 'drive':
+            yield 'Cihazlarınla eşitle', True, s.esles.kes
+            yield 'Durum', s.esit.yazi(), s.esles.ac if s.esit.hal in ('giris', 'kasa') else s.esit.uyan.set
+            yield 'Cihaz ekle', 'Kodu göster', lambda: s.pencere.kasa.goster(s.esit.anahtar(), True)
+            return
+        if s.drive.hazir():
+            yield 'Cihazlarınla eşitle', 'Tarayıcıda bekliyor' if s.esles.suruyor else 'Google ile bağlan', s.esles.ac
+        yield 'Bulut klasörüyle eşitle' if s.drive.hazir() else 'Cihazların arasında eşitle', e['acik'], lambda: s.esit.birak() if e['acik'] else s.esit_ac()
         if e['acik']:
             yield 'Bulut klasörü', e['klasor'], s.esit_sec
             yield 'Durum', s.esit.yazi(), s.esit.uyan.set
@@ -562,7 +540,7 @@ class Uygulama(QObject):
         e = s.ayar['esit']
         try:
             if e['klasor'] and s.esit.var_mi(e['klasor']) and s.esit.anahtar():
-                s.ayar.koy(esit=dict(e, acik=True))
+                s.ayar.koy(esit=dict(e, acik=True, tur='klasor'))
                 return s.esit.uyan.set()
         except (OSError, ValueError):
             pass
@@ -574,22 +552,7 @@ class Uygulama(QObject):
             s.esit_bagla(str(Path(y).parent if Path(y).name == ALT else Path(y)))
 
     def esit_bagla(s, klasor):
-        k = s.pencere.kasa
-        if not s.esit.var_mi(klasor):
-            try:
-                return k.goster(s.esit.kur(klasor))
-            except OSError:
-                return s.pencere.bildir.goster('Bu klasöre yazılamıyor')
-
-        def dene(yazi):
-            try:
-                s.esit.katil(klasor, yazi)
-            except AnahtarYanlis as e:
-                return str(e)
-            except (OSError, ValueError, KeyError):
-                return 'Klasördeki kasa okunamadı.'
-            s.pencere.bildir.goster('Bağlandı, notların geliyor')
-        k.sor(dene)
+        s.esles.klasor(klasor)
 
     # ---- aktarma
 
@@ -653,8 +616,7 @@ def hata_yakala(goster):
         if time.monotonic() - son[0] > 10:              # çizim hatası her karede yinelenir
             son[0] = time.monotonic()
             if sys.stderr:
-                traceback.print_tb(iz)
-                print(tur.__name__, file=sys.stderr)
+                gunluk(''.join(traceback.format_tb(iz)) + tur.__name__)
             goster('Dosya başka bir programda açık, yapamadım.' if issubclass(tur, PermissionError) else 'Bir şey ters gitti, notların duruyor.')
     sys.excepthook = yakala
 
@@ -670,17 +632,27 @@ def calistir():
     ilk = '--kapat' not in sys.argv and kilit.tryLock(0)
     if not ilk and not (VERI / 'ayar.json').exists():
         return 0                                       # ilk açılışta iki cihaz kimliği üretilmesin
+    yeni = not (VERI / 'ayar.json').exists()
     ayar = Ayar()
     if sys.stderr is None or not sys.stderr.isatty():   # penceresiz açılınca sorunlar buraya yazılır, not içeriği yazılmaz
         g = ayar.veri / 'misola.log'
-        sys.stderr = open(g, 'w' if g.exists() and g.stat().st_size > 500_000 else 'a', encoding='utf-8', buffering=1)
-    if not KURULU:                                      # pythonw ile açılınca görev çubuğu bizi Python sanmasın
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('Misola')
+        try:
+            sys.stderr = open(g, 'w' if g.exists() and g.stat().st_size > 500_000 else 'a', encoding='utf-8', buffering=1)
+        except OSError:                                 # günlük tutulamıyorsa da açılır
+            sys.stderr = None
+    aktar.paylasim_sil(ayar.veri / 'paylas')            # not klasörüne ulaşılamasa da
+    if not KURULU:
+        sistem.kimlik()
     q = QApplication(sys.argv)
     q.setQuitOnLastWindowClosed(False)
     q.setApplicationName('Misola')
     yazitipleri()
-    q.setWindowIcon(uygulama_simgesi())
+    if not sistem.MAC:                                  # Mac'te simge paketten gelir
+        q.setWindowIcon(uygulama_simgesi())
+    if not sistem.yeri_uygun():
+        from PySide6.QtWidgets import QMessageBox
+        QMessageBox.information(None, 'Misola', 'Önce Misola’yı Uygulamalar klasörüne sürükle, sonra oradan aç.')
+        return 1
     ad = f'misola-{getpass.getuser()}-{ayar["cihaz"]}'
     k = QLocalSocket()
     k.connectToServer(ad)
@@ -709,8 +681,11 @@ def calistir():
         kapan(q, u) if m == b'kapat' else u.ac()
     sunucu.newConnection.connect(gelen)
     hata_yakala(u.serit.hata)
+    sistem.yeniden_acilinca(u.ac)
     u.basla()
-    if '--arka' not in sys.argv:                        # Windows'la birlikte açılınca yalnız saatin yanındaki simge görünür
+    if yeni and iki_surum():
+        u.serit.hata('Misola’nın öteki sürümü de kurulu. Notlar karışmasın diye ayrı klasör açtım.')
+    if '--arka' not in sys.argv and not (MAGAZA and kendi_acildi()):      # Windows'la birlikte açılınca yalnız saatin yanındaki simge görünür
         u.ac()
     r = q.exec()
     u.kapat()

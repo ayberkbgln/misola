@@ -172,7 +172,7 @@ class T(unittest.TestCase):
             s.c.bak.put((s.p, 1))
             s.c.suphe.append(1)
             t = threading.Thread(target=s.c._adci, daemon=True)
-            with patch.object(C.traceback, 'print_exc'):
+            with patch.object(C, 'hata_yaz'):
                 t.start()
                 L = [s.c.q.get(timeout=3) for _ in range(1 + acilir)]
                 s.c.dur.set()

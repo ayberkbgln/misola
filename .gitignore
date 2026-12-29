@@ -16,6 +16,7 @@ Misola Eşitleme/
 .env
 .env.*
 *.pem
+google.json
 *.key
 
 # indir.py bunları indirir

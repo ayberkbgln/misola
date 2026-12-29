@@ -7,5 +7,11 @@ numpy==2.2.6
 onnxruntime==1.23.2
 sounddevice==0.5.6
 tokenizers==0.23.3
+# Microsoft Store sürümü Windows'la birlikte açılmayı bununla sorar / used by the Microsoft Store build
+winrt-runtime==3.2.1; sys_platform == "win32"
+winrt-Windows.ApplicationModel==3.2.1; sys_platform == "win32"
+winrt-Windows.ApplicationModel.Activation==3.2.1; sys_platform == "win32"
+winrt-Windows.Foundation==3.2.1; sys_platform == "win32"
+winrt-Windows.Foundation.Collections==3.2.1; sys_platform == "win32"
 # NVIDIA ekran kartı için / for NVIDIA cards
-nvidia-cublas-cu12==12.9.2.10
+nvidia-cublas-cu12==12.9.2.10; sys_platform == "win32"

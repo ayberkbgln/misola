@@ -1,5 +1,5 @@
 """Pencere, şerit ve açılış, gerçek ses ve kısayol olmadan."""
-import os, sqlite3, unittest, uuid
+import os, sqlite3, threading, time, unittest, uuid
 from pathlib import Path
 from unittest.mock import Mock, patch
 from ortak import GECICI
@@ -42,6 +42,13 @@ class T(unittest.TestCase):
         s.p.hide()
         s.p.deleteLater()
         s.d.kapat()
+
+    def bekle(s, f):
+        son = time.monotonic() + 5
+        while not f() and time.monotonic() < son:
+            q.processEvents()
+            time.sleep(.01)
+        s.assertTrue(f())
 
     def yaz(s):
         s.a.ac(s.i)
@@ -126,6 +133,8 @@ class T(unittest.TestCase):
         s.assertTrue(s.p.bildir.isVisible())
         s.assertEqual(s.d.kok, eski)
         s.assertEqual(U.Ayar(s.u.ayar.veri)['notlar'], str(eski))
+        with patch.object(U, 'oteki_notlar', lambda: [s.y / 'yeni']):
+            s.assertIs(s.u.klasor_degis(str(s.y / 'yeni/alt')), False)      # öteki sürümün klasörü
         s.assertIs(s.u.klasor_degis(str(s.y / 'yeni')), True)
         s.assertEqual(len(list(s.d.kok.rglob('*.md'))), 2)
 
@@ -178,6 +187,22 @@ class T(unittest.TestCase):
                     a._dongu()
                     bekle.assert_called()
                 s.assertEqual(a.yol.read_bytes(), b'iyi')
+
+    def test_acilista_baslama(s):
+        """Mağaza sürümünde Windows geç yanıt verir: pencere beklemez, bilmediğini kapalı göstermez."""
+        from misola.arayuz import ayarlar as A
+        a = s.p.sayfalar['ayarlar']
+        satir = lambda: next(d for ad, d, _ in a.satirlar() if ad == 'Bilgisayar açılınca başla')
+        bekle, yanit = threading.Event(), [False]
+        with patch.object(A, 'KURULU', True), patch.object(A, 'MAGAZA', 'x'), patch.object(A, 'acilista', lambda ac: bekle.wait(5) and yanit[0]), patch.object(A.sistem, 'acilis_ayari') as ac:
+            a.tazele()
+            s.assertEqual(satir(), 'Windows’a soruyorum')
+            bekle.set()
+            s.bekle(lambda: a.acilis is False)
+            s.assertIs(satir(), False)
+            a._acilis_sor(True)                         # kullanıcı Görev Yöneticisi'nden kapatmış
+            s.bekle(lambda: ac.called)
+            ac.assert_called_once_with()
 
     def test_acilista_soru(s):
         s.u.cekirdek.olay('sor', id='bir', metin='ilk')

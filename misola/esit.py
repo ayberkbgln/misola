@@ -1,12 +1,6 @@
-"""Eşitleme. Sunucu yok: kullanıcının kendi bulut klasörüne (Google Drive, OneDrive, Dropbox...) şifreli dosya bırakılır, taşımayı o program yapar.
-
-<klasör>/Misola Eşitleme/kasa.json                 kasanın kimliği ve anahtar denemesi
-<klasör>/Misola Eşitleme/<cihaz>/<no>-<rastgele>.mis   o cihazın değişiklikleri; yazıldıktan sonra hiç değişmez
-
-Her cihaz yalnız kendi klasörüne yazar, böylece iki cihaz aynı dosyayı ezemez. Dosyalar hangi sırayla gelirse gelsin sonuç aynıdır
-(bkz. Defter.birles). Bağlantı yokken değişiklikler `sira` tablosunda bekler. Ses kayıtları gönderilmez."""
-import base64, ctypes, hashlib, json, os, re, secrets, threading, time, zlib
-from ctypes import wintypes
+"""Klasör ve Drive için uçtan uca şifreli eşitleme. Ses cihazda kalır."""
+import base64, hashlib, json, os, re, secrets, threading, time, zlib
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
@@ -15,10 +9,14 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
-from .ayar import yaz
+from .ayar import gunluk, yaz
+from .defter import SILINDI
+from .sistem import koru, ac, bulutlar
+from .yer import ALT, PAKET, YANIT, Bekle, Dolu, Giris, KlasorYeri, YanitKayip
 
-ALT, SURUM, BAS = 'Misola Eşitleme', 1, b'MIS1'
-CIHAZ, DOSYA, KIMLIK = re.compile(r'[0-9a-z][0-9a-z-]{0,39}'), re.compile(r'\d{8}-[0-9a-f]{12}\.mis'), re.compile(r'[0-9a-f]{16,32}')
+SURUM, BAS = 1, b'MIS1'
+KIMLIK, KASA = re.compile(r'[0-9a-f]{16,32}'), re.compile(r'[0-9a-f]{24}')
+BOZUK = (InvalidTag, ValueError, KeyError, TypeError, zlib.error, RecursionError, OverflowError)
 EN_BOY, PARTI_BOY, PARTI, TOPLA, SILME = 64 << 20, 16 << 20, 200, 100, 86400
 
 
@@ -45,28 +43,9 @@ def anahtar_oku(t):
     return b[:16]
 
 
-class _VERI(ctypes.Structure):
-    _fields_ = [('n', wintypes.DWORD), ('p', ctypes.POINTER(ctypes.c_char))]
-
-
-def _windows(ad, b):
-    """Anahtarı bu Windows kullanıcısına bağlar: dosya başka bilgisayara kopyalansa da açılmaz."""
-    g, c = _VERI(len(b), ctypes.cast(ctypes.create_string_buffer(b, len(b)), ctypes.POINTER(ctypes.c_char))), _VERI()
-    if not getattr(ctypes.windll.crypt32, ad)(ctypes.byref(g), None, None, None, None, 1, ctypes.byref(c)):
-        raise OSError('Anahtar korunamadı.')
-    try:
-        return ctypes.string_at(c.p, c.n)
-    finally:
-        ctypes.windll.kernel32.LocalFree(ctypes.cast(c.p, ctypes.c_void_p))
-
-
-koru, ac = lambda b: _windows('CryptProtectData', b), lambda b: _windows('CryptUnprotectData', b)
-
-
 def bulut_klasoru():
     """Bilgisayarda bulunan ilk bulut klasörü; seçme penceresi orada açılsın."""
-    aday = [Path(f'{h}:/{a}') for h in 'GHIJ' for a in ('My Drive', 'Drive’ım', "Drive'ım")] + [Path.home() / 'Google Drive', Path.home() / 'Dropbox'] + [Path(os.environ[a]) for a in ('OneDrive',) if os.environ.get(a)]
-    for y in aday:
+    for y in bulutlar():
         try:
             if y.is_dir():
                 return str(y)
@@ -75,13 +54,26 @@ def bulut_klasoru():
     return str(Path.home())
 
 
+def _surum(v):
+    if not isinstance(v, dict) or not all(isinstance(k, str) and type(n) is int and 0 < n < 1 << 53 for k, n in v.items()):
+        raise ValueError('sürüm')
+    return v
+
+
 def _temiz(u):
     """Gelen notun biçimi. Dosya adına ya da üst bilgiye karışacak her şey burada denetlenir."""
-    for a in ('mv', 'yv', 'sg'):
-        if not isinstance(u[a], dict) or not all(isinstance(k, str) and type(v) is int and 0 < v < 1 << 53 for k, v in u[a].items()):
-            raise ValueError(a)
+    for a in ('mv', 'yv', 'sg', *(['tv'] if 'tv' in u else [])):      # tv, ys ve dal 1.0.1 ile geldi
+        _surum(u[a])
+    if 'dal' in u:
+        for a in u['dal']['L']:
+            if not (isinstance(a['metin'], str) and a['metin'].strip() and type(a['mz']) is int and 0 <= a['mz'] < 1 << 53 and isinstance(a['mc'], str)):
+                raise ValueError('dal')
+        if not u['dal']['L'] and not (u['sil'] and u['metin'] == SILINDI):
+            raise ValueError('dal')
+        u = dict(u, dal=dict(L=[dict(metin=a['metin'], mv=_surum(a['mv']), mz=a['mz'], mc=a['mc'], yv=_surum(a['yv'])) for a in u['dal']['L']],
+                             K=[(_surum(m), _surum(v)) for m, v in u['dal']['K']]))
     if not (KIMLIK.fullmatch(u['id']) and (u['cakisma'] is None or KIMLIK.fullmatch(u['cakisma'])) and isinstance(u['metin'], str) and u['metin'].strip() and isinstance(u['konu'], str)
-            and all(type(u[a]) is int and 0 <= u[a] < 1 << 53 for a in ('mz', 'yz')) and all(isinstance(u[a], str) for a in ('mc', 'yc')) and u['sil'] in (0, 1)):
+            and all(type(u[a]) is int and 0 <= u[a] < 1 << 53 for a in ('mz', 'yz')) and all(isinstance(u[a], str) for a in ('mc', 'yc')) and u['sil'] in (0, 1) and u.get('ys', 0) in (0, 1)):
         raise ValueError('not')
     d = u.get('dalga')
     if d is not None and not (isinstance(d, list) and len(d) <= 512 and all(type(v) is int and 0 <= v <= 100 for v in d)):
@@ -89,59 +81,262 @@ def _temiz(u):
     return dict(u, tarih=datetime.fromisoformat(u['tarih']).isoformat(), sil=int(u['sil']))
 
 
+def kod_a(ham):
+    if len(ham) != 16:
+        raise AnahtarYanlis
+    return 'MISOLA:A:' + anahtar_yaz(ham).replace('-', '')
+
+
+def kod_oku(yazi):
+    if re.fullmatch('MISOLA:A:[A-Z2-7]{32}', yazi):
+        return 'A', anahtar_oku(yazi[9:])
+    if re.fullmatch('MISOLA:B:[A-Z2-7]{64}', yazi):
+        b = base64.b32decode(yazi[9:])
+        return 'B', b[:8], b[8:]
+    raise AnahtarYanlis('Kod okunamadı.')
+
+
+def cevapla(yer, kasa, ham, sid, k):
+    if not KASA.fullmatch(kasa) or len(ham) != 16 or len(sid) != 8 or len(k) != 32:
+        raise ValueError('kod')
+    n = secrets.token_bytes(12)
+    b = ChaCha20Poly1305(k).encrypt(n, ham, ('misola eslesme|' + kasa).encode())
+    yer.yaz(f'es-{sid.hex()}.json', json.dumps(dict(surum=1, kasa=kasa, n=n.hex(), b=b.hex())).encode())
+
+
+class KodB:
+    def __init__(s):
+        s.sid, s.k = secrets.token_bytes(8), secrets.token_bytes(32)
+        s.yazi = 'MISOLA:B:' + base64.b32encode(s.sid + s.k).decode()
+        s.son = time.monotonic() + 300
+        s.dosya = None
+
+    def dene(s, yer):
+        if time.monotonic() >= s.son:
+            return None
+        for d in yer.liste():
+            if d.ad != f'es-{s.sid.hex()}.json':
+                continue
+            try:
+                o = json.loads(yer.oku(d, 4096))
+                if o['surum'] != 1 or not KASA.fullmatch(o['kasa']):
+                    continue
+                ham = ChaCha20Poly1305(s.k).decrypt(bytes.fromhex(o['n']), bytes.fromhex(o['b']),
+                                                    ('misola eslesme|' + o['kasa']).encode())
+                if len(ham) == 16 and time.monotonic() < s.son:
+                    s.dosya = d                         # katıl başarılı olunca çağıran siler
+                    return ham
+            except BOZUK:
+                continue
+
+    def bekle(s, yer, esit, iptal, nesil=None):
+        """Kod ekrandayken arka planda çalışır. Süre biterse yeni kod gerekir."""
+        nesil = esit.nesil if nesil is None else nesil
+        while not iptal.is_set() and time.monotonic() < s.son:
+            esit._bak(nesil)
+            ham = s.dene(yer)
+            if ham and not iptal.is_set():
+                esit._bak(nesil)
+                if not esit._katil(yer, ham, nesil, lambda: iptal.is_set() or time.monotonic() >= s.son):
+                    return False
+                try:
+                    yer.sil(s.dosya)
+                except OSError:                         # bağlandı bile; kalan yanıtı eşitleme bir saat sonra temizler
+                    pass
+                return True
+            iptal.wait(min(2, max(0, s.son - time.monotonic())))
+        return False
+
+
+def _sifre(ham, kasa):
+    return ChaCha20Poly1305(HKDF(hashes.SHA256(), 32, kasa.encode(), b'misola notlar').derive(ham))
+
+
+def _kasalar(L):
+    return sorted((d for d in L if d.ad == 'kasa.json'), key=lambda d: (d.an, d.kimlik))
+
+
+def _dene(b, ham):
+    o = json.loads(b)
+    if o['surum'] != SURUM or not KASA.fullmatch(o['kasa']) or len(ham) != 16:
+        raise ValueError('kasa')
+    k, v = o['kasa'], bytes.fromhex(o['dene'])
+    if _sifre(ham, k).decrypt(v[:12], v[12:], k.encode()) != b'misola':
+        raise InvalidTag
+    return k
+
+
+def _acik(L):
+    return json.dumps(dict(surum=SURUM, notlar=L), ensure_ascii=False).encode()
+
+
+def _paket(ham, kasa, ad, L):
+    n = secrets.token_bytes(12)
+    ek = f'misola{SURUM}|{kasa}|{ad}'.encode()
+    return BAS + n + _sifre(ham, kasa).encrypt(n, zlib.compress(_acik(L), 6), ek)
+
+
+def _coz(ham, kasa, ad, b):
+    if b[:4] != BAS or not 32 <= len(b) <= EN_BOY:
+        raise ValueError('biçim')
+    ek = f'misola{SURUM}|{kasa}|{ad}'.encode()
+    z = zlib.decompressobj()
+    v = z.decompress(_sifre(ham, kasa).decrypt(b[4:16], b[16:], ek), EN_BOY)
+    if z.unconsumed_tail or not z.eof or z.unused_data:
+        raise ValueError('boy')
+    o = json.loads(v)
+    if o['surum'] != SURUM or not isinstance(o['notlar'], list) or not o['notlar']:
+        raise ValueError('sürüm')
+    return [_temiz(u) for u in o['notlar']]
+
+
+class _Bitti(OSError): pass
+
+
 class Esit:
-    def __init__(s, defter, ayar, haber=lambda: None, bekle=6):
-        s.d, s.ayar, s.haber, s.bekle = defter, ayar, haber, bekle
+    def __init__(s, defter, ayar, haber=lambda: None, bekle=6, drive=None):
+        s.d, s.ayar, s.haber, s.bekle, s.drive = defter, ayar, haber, bekle, drive
         s.kilit, s.uyan, s.bitti, s.ip = threading.RLock(), threading.Event(), False, None
         s.hal, s.son, s.bozuk, s.kasa, s.ham = 'kapalı', None, {}, None, None
-        s.tarandi = False
+        s.nesil, s.calisiyor, s.tekrar, s.tarandi = 0, False, False, False
+        s.sonra = s.degisim = 0
         with s.d.k:
             s.d.db.execute('create table if not exists esit(ad text primary key)')
-        s.dosya = Path(ayar.veri) / 'esit.anahtar'
-
-    # ---- açma, kapama
+        s.dosya, s.aday = (Path(ayar.veri) / a for a in ('esit.anahtar', 'esit.aday'))
+        if s.dosya.exists():
+            try:
+                s._yukle()
+            except (OSError, *BOZUK):
+                s.hal = 'anahtar'
 
     @property
     def kok(s):
-        return Path(s.ayar['esit']['klasor']) / ALT
+        return KlasorYeri(s.ayar['esit']['klasor']).kok
 
     @staticmethod
     def var_mi(klasor):
-        return (Path(klasor) / ALT / 'kasa.json').is_file()
+        return (KlasorYeri(klasor).kok / 'kasa.json').is_file()
 
-    def _sifre(s, ham, kasa):
-        return ChaCha20Poly1305(HKDF(hashes.SHA256(), 32, kasa.encode(), b'misola notlar').derive(ham))
-
-    def kur(s, klasor):
-        """Klasörde yeni kasa açar. Dönen: kurtarma anahtarı."""
-        with s.kilit:
-            if s.var_mi(klasor):
-                raise FileExistsError('Bu klasörde zaten bir kasa var.')
-            ham, kasa, n = secrets.token_bytes(16), secrets.token_hex(12), secrets.token_bytes(12)
-            dene = n + s._sifre(ham, kasa).encrypt(n, b'misola', kasa.encode())
-            s._bagla(klasor, ham, kasa)
-            yaz(Path(klasor) / ALT / 'kasa.json', json.dumps(dict(surum=SURUM, kasa=kasa, dene=dene.hex())))
-        return anahtar_yaz(ham)
+    def kur(s, klasor, n=None):
+        Path(klasor).mkdir(parents=True, exist_ok=True)
+        return s.kur_yer(KlasorYeri(klasor), n)
 
     def katil(s, klasor, yazi):
-        """Başka cihazın açtığı kasaya anahtarla girer."""
-        ham = anahtar_oku(yazi)
-        s._bagla(klasor, ham, s._dene(Path(klasor) / ALT, ham))
+        s.katil_yer(KlasorYeri(klasor), anahtar_oku(yazi))
 
-    def _dene(s, kok, ham):
-        o = json.loads((kok / 'kasa.json').read_text('utf-8'))
-        if o.get('surum') != SURUM:
-            raise ValueError('sürüm')
-        b = bytes.fromhex(o['dene'])
+    def _bak(s, nesil):
+        if s.bitti or nesil != s.nesil:
+            raise _Bitti
+
+    def _adaylar(s):
+        """Kasası yazılmış ama bağlanamadan kapanılmış olabilecek anahtarlar."""
         try:
-            s._sifre(ham, o['kasa']).decrypt(b[:12], b[12:], o['kasa'].encode())
-        except InvalidTag:
-            raise AnahtarYanlis('Bu anahtar bu klasörün değil.') from None
-        return o['kasa']
+            return json.loads(ac(s.aday.read_bytes()))
+        except (OSError, *BOZUK):
+            return []
 
-    def _bagla(s, klasor, ham, kasa):
+    def _aday_yaz(s, L):
+        if L:
+            yaz(s.aday, koru(json.dumps(L).encode()))
+        else:
+            s.aday.unlink(missing_ok=True)
+
+    def kur_yer(s, yer, n=None):
+        """n: işin başladığı nesil. O arada başka yoldan bağlanıldıysa bu iş _Bitti ile düşer."""
+        n = s.nesil if n is None else n
+        s._bak(n)
+        if L := _kasalar(yer.liste()):
+            b = yer.oku(L[0], 4096)
+            for o in s._adaylar():
+                try:
+                    ham = bytes.fromhex(o['ham'])
+                    kasa = _dene(b, ham)
+                except BOZUK:
+                    continue
+                s._bagla(n, yer, ham, kasa)
+                return anahtar_yaz(ham)
+            raise FileExistsError('Zaten bir kasa var.')
+        ham, kasa, iv = secrets.token_bytes(16), secrets.token_hex(12), secrets.token_bytes(12)
+        dene = iv + _sifre(ham, kasa).encrypt(iv, b'misola', kasa.encode())
+        b = json.dumps(dict(surum=SURUM, kasa=kasa, dene=dene.hex())).encode()
+        s._bak(n)
+        once = s._adaylar()
+        s._aday_yaz([*once, dict(kasa=kasa, ham=ham.hex())])      # anahtarı saklanamayan kasa hiç açılmaz
+        try:
+            d = yer.yaz('kasa.json', b)
+        except YanitKayip:
+            # Sunucu yazmış, yalnız yanıt kaybolmuş olabilir.
+            s._bak(n)
+            d = None
+        for _ in range(3):
+            s._bak(n)
+            L = _kasalar(yer.liste())
+            if d is None:
+                for x in L:
+                    s._bak(n)
+                    if yer.oku(x, 4096) == b:
+                        d = x
+                        break
+            if d and any(x.kimlik == d.kimlik for x in L):
+                break
+        else:
+            raise OSError('Kasa listede yok.')
+        s._bak(n)
+        if L[0].kimlik != d.kimlik:
+            yer.sil(d)
+            s._aday_yaz(once)
+            raise FileExistsError('Zaten bir kasa var.')
+        if yer.oku(d, 4096) != b:
+            raise OSError('Kasa doğrulanamadı.')
+        s._bagla(n, yer, ham, kasa)
+        return anahtar_yaz(ham)
+
+    def katil_yer(s, yer, ham, n=None, iptal=lambda: False, ilk=False):
+        """ilk: anahtar yalnız ilk kasanınsa bağlanır. İki kasa kalmışsa cihazlar ilkinde buluşur."""
+        return s._katil(yer, ham, s.nesil if n is None else n, iptal, ilk)
+
+    def _katil(s, yer, ham, n, iptal, ilk=False):
+        s._bak(n)
+        for d in _kasalar(yer.liste())[:1 if ilk else None]:
+            s._bak(n)
+            try:
+                kasa = _dene(yer.oku(d, 4096), ham)
+            except BOZUK:
+                continue
+            if iptal():
+                return False
+            s._bagla(n, yer, ham, kasa)
+            return True
+        raise AnahtarYanlis('Bu anahtar bu kasanın değil.')
+
+    def _bagla(s, n, yer, ham, kasa):
+        klasor = isinstance(yer, KlasorYeri)
+        e = dict(acik=True, klasor=str(yer.klasor) if klasor else '', tur='klasor' if klasor else 'drive')
         with s.kilit:
-            yaz(s.dosya, koru(json.dumps(dict(kasa=kasa, ham=ham.hex())).encode()))
+            s._bak(n)
+            # Ayar da yazılana dek anahtarda hedefi tut. Açılışta aynı işlem tekrarlanabilir.
+            yaz(s.dosya, koru(json.dumps(dict(kasa=kasa, ham=ham.hex(), esit=e)).encode()))
+            s.nesil += 1
+            s.ayar.koy(esit=dict(s.ayar['esit'], kapandi=False))
+            s.ham, s.kasa, s.bozuk, s.sonra, s.son = None, None, {}, 0, None
+            s._yukle()
+            try:
+                s._aday_yaz([o for o in s._adaylar() if o['kasa'] != kasa])
+            except OSError:                             # bağlandı bile
+                pass
+            s.hal = 'tamam'
+        s.uyan.set()
+
+    def _yukle(s):
+        if s.ham is not None:
+            return
+        o = json.loads(ac(s.dosya.read_bytes()))
+        ham, kasa = bytes.fromhex(o['ham']), o['kasa']
+        if len(ham) != 16 or not KASA.fullmatch(kasa):
+            raise ValueError('anahtar')
+        if s.ayar['esit'].get('kapandi'):               # yarım kalmış bağlantı kapatılmış, o sırada bu dosyaya yazılamamış
+            o.pop('esit', None)
+        if 'esit' in o or s.ayar['esit']['acik']:
             with s.d._t():
                 if s.d.bilgi('kasa') != kasa:
                     s.d.bilgi('esit_sil', '')
@@ -152,219 +347,345 @@ class Esit:
                     # Önceki kasada silinenler tam kopyaya da girmesin. Bu kasaya geri dönülüyorsa onun bildiği notların silindiği haber verilir.
                     bilen = set(json.loads(s.d.bilgi('kasa:' + kasa) or '[]'))
                     s.d.bilgi('esit_haric', json.dumps([i for i, sil in L.items() if sil and i not in bilen]))
-                    s.d.bilgi('esit_sade', json.dumps([i for i, sil in L.items() if sil and i in bilen]))
+                    s.d.yazisiz_yap([i for i, sil in L.items() if sil and i in bilen])
                     for i, sil in L.items():
                         if not sil or i in bilen:
                             s.d._sirala(i)
                     s.d.bilgi('kasa', kasa)
-            s.ham, s.kasa, s.bozuk = ham, kasa, {}
-            s.ayar.koy(esit=dict(acik=True, klasor=str(klasor)))
-        s.uyan.set()
+        if 'esit' in o:
+            s.ayar.koy(esit=o.pop('esit'))
+            yaz(s.dosya, koru(json.dumps(o).encode()))
+        s.ham, s.kasa = ham, kasa
 
     def birak(s):
-        """Eşitlemeyi durdurur. Notlar ve klasördeki dosyalar yerinde kalır."""
         with s.kilit:
-            s.ayar.koy(esit=dict(s.ayar['esit'], acik=False))
-            s.hal = 'kapalı'
+            s.nesil += 1
+            try:                                        # yarım kalmış bağlantı sonraki açılışta sürdürülmesin
+                o = json.loads(ac(s.dosya.read_bytes()))
+                if o.pop('esit', None):
+                    yaz(s.dosya, koru(json.dumps(o).encode()))
+            except (OSError, *BOZUK):
+                pass
+            s.ayar.koy(esit=dict(s.ayar['esit'], acik=False, kapandi=True))
+            s.hal, s.sonra = 'kapalı', 0
         s.haber()
 
-    def anahtar(s):
-        s._yukle()
-        return anahtar_yaz(s.ham)
+    def sakli(s):
+        """Bu bilgisayarda duran anahtar. Eşitleme kapalıyken de bilinir."""
+        try:
+            return bytes.fromhex(json.loads(ac(s.dosya.read_bytes()))['ham'])
+        except (OSError, *BOZUK):
+            return None
 
-    def _yukle(s):
-        if s.ham is None:
-            o = json.loads(ac(s.dosya.read_bytes()))
-            s.ham, s.kasa = bytes.fromhex(o['ham']), o['kasa']
+    def anahtar(s):
+        with s.kilit:
+            s._yukle()
+            return anahtar_yaz(s.ham)
 
     def bekleyen(s):
-        with s.d.k:
-            return s.d.db.execute('select count(*) from sira').fetchone()[0]
-
-    # ---- tur
+        with s.kilit:
+            if s.bitti:
+                return 0
+            with s.d.k:
+                return s.d.db.execute('select count(*) from sira').fetchone()[0]
 
     def tur(s):
-        """Gelenleri alır, bekleyenleri bırakır. Dönen: durum."""
         with s.kilit:
-            if not s.ayar['esit']['acik']:
-                s.hal = 'kapalı'
-                return s.hal
-            eski, kok = (s.hal, s.bekleyen()), s.kok
-            try:
-                s._yukle()
-                if s._dene(kok, s.ham) != s.kasa:
-                    raise AnahtarYanlis
-                if not s.tarandi:                       # dizin yeni kuruluyorsa önce klasördeki yazılar okunsun, buluttaki eski hâl öne geçmesin
-                    s.d.tara()
-                    s.tarandi = True
-                s._al(kok)
-                s._ver(kok)
-                s._topla(kok)
-                s.hal, s.son = 'bozuk' if any(time.time() - t > 120 for t in s.bozuk.values()) else 'tamam', time.time()
-            except AnahtarYanlis:
-                s.hal = 'anahtar'
-            except ValueError:
-                s.hal = 'kasa'
-            except OSError:                             # klasör yok, disk çıkmış, bulut programı kapalı: sıra bekler
-                s.hal = 'yok'
-            if eski != (s.hal, s.bekleyen()):
-                s.haber()
-            return s.hal
-
-    def _ek(s, ad):
-        return f'misola{SURUM}|{s.kasa}|{ad}'.encode()
-
-    def _yaz(s, kok, L):
-        """Bir parti notu tek, değişmez dosyaya koyar."""
-        no = int(s.d.bilgi('esit_no') or 0) + 1
-        ad, n = f'{s.d.cihaz}/{no:08d}-{secrets.token_hex(6)}', secrets.token_bytes(12)
-        b = BAS + n + s._sifre(s.ham, s.kasa).encrypt(n, zlib.compress(json.dumps(dict(surum=SURUM, notlar=L), ensure_ascii=False).encode(), 6), s._ek(ad))
-        with s.d._t():                                  # önce adı ayrılır: arada kesilirse kendi dosyasını yabancı sanmaz
-            s.d.bilgi('esit_no', str(no))
-            s.d.db.execute('insert into esit values(?)', (f'{s.kasa}/{ad}',))
-        y = kok / f'{ad}.mis'
-        yaz(y, b)
-        if y.read_bytes() != b or len(s._coz(y, ad)) != len(L):      # öteki cihazın okuyacağı yoldan denenir
-            raise OSError('dosya yazılamadı')
-        return ad
-
-    def _paketle(s, idler):
-        """Notları, okuyanın sınırını aşmayacak partilere böler. Tek başına sığmayan not gönderilmez, sırada görünür."""
-        L, boy = [], 0
-        for i in idler:
-            with s.d.k:
-                u = s.d.durum(i)
-            n = len(json.dumps(u, ensure_ascii=False).encode())
-            if n > PARTI_BOY:
-                continue
-            if L and (len(L) >= PARTI or boy + n > PARTI_BOY):
-                yield L
-                L, boy = [], 0
-            L.append(u)
-            boy += n
-        if L:
-            yield L
-
-    def _coz(s, y, ad):
-        if y.stat().st_size > EN_BOY:
-            raise ValueError('boy')
-        b = y.read_bytes()
-        if b[:4] != BAS or len(b) < 32:
-            raise ValueError('biçim')
-        z = zlib.decompressobj()
-        v = z.decompress(s._sifre(s.ham, s.kasa).decrypt(b[4:16], b[16:], s._ek(ad)), EN_BOY)
-        if z.unconsumed_tail:
-            raise ValueError('boy')
-        o = json.loads(v)
-        if o['surum'] != SURUM:
-            raise ValueError('sürüm')
-        return [_temiz(u) for u in o['notlar']]
-
-    def _al(s, kok):
-        with s.d.k:
-            islenen = {r['ad'] for r in s.d.db.execute('select ad from esit').fetchall()}
-        yeni, gorulen = [], set()
-        for k in kok.iterdir():
-            if k.is_dir() and CIHAZ.fullmatch(k.name):
-                for y in k.iterdir():
-                    if DOSYA.fullmatch(y.name):
-                        ad = f'{k.name}/{y.stem}'
-                        gorulen.add(ad)
-                        if f'{s.kasa}/{ad}' not in islenen:
-                            yeni.append((y.name, ad, y))
-        degisen = 0
-        for _, ad, y in sorted(yeni):
-            try:
-                L = s._coz(y, ad)
-            except (InvalidTag, ValueError, KeyError, TypeError, zlib.error, OSError):     # yarım inmiş ya da bozulmuş: atlanır, sonra yeniden denenir
-                s.bozuk.setdefault(ad, time.time())
-                continue
-            benim = ad.split('/')[0] in s.d.kimlikler
-            if ad.split('/')[0] == s.d.cihaz:
-                s.d.yeni_cihaz()                        # yazdığımızı hatırlamıyoruz: veri eski bir yedekten dönmüş
-            for u in L:
-                if benim:
-                    s.d.ayir(u)
-                degisen += s.d.birles(u)
-                if s.bitti:
-                    return
-            with s.d.k:
-                s.d.db.execute('insert or ignore into esit values(?)', (f'{s.kasa}/{ad}',))
-            s.bozuk.pop(ad, None)
-        for ad in set(s.bozuk) - gorulen:
-            s.bozuk.pop(ad)
-        if degisen:
-            s.d._haber(tur='esit', sayi=degisen)
-
-    def _ver(s, kok):
-        with s.d.k:
-            no = {r['id']: r['no'] for r in s.d.db.execute('select id, no from sira order by no').fetchall()}
-        for L in s._paketle(no):
             if s.bitti:
-                return
-            s._yaz(kok, L)
-            with s.d._t():                              # sıraya alındıktan sonra yeniden değişen not sırada kalır, bir daha gider
-                s.d.db.executemany('delete from sira where id=? and no=?', [(u['id'], no[u['id']]) for u in L])
-                eski = set(json.loads(s.d.bilgi('esit_haric') or '[]'))
-                if eski.intersection(u['id'] for u in L):
-                    s.d.bilgi('esit_haric', json.dumps(sorted(eski.difference(u['id'] for u in L))))
+                return 'kapalı'
+            if s.calisiyor:
+                s.tekrar = True
+                return s.hal
+            s.calisiyor = True
+        try:
+            while True:
+                s._tur()
+                with s.kilit:
+                    if s.bitti or not s.tekrar:
+                        s.calisiyor = False
+                        return s.hal
+                    s.tekrar = False
+        except BaseException:
+            with s.kilit:
+                s.calisiyor = False
+            raise
 
-    def _topla(s, kok, simdi=None):
-        """Dosyalar birikince hepsi yeni bir tam kopyada toplanır. Eskiler ancak bir gün sonra, tam kopya buluta çıkmışken silinir."""
-        simdi, ben = simdi or time.time(), kok / s.d.cihaz
-        var = {y.stem for y in ben.iterdir() if DOSYA.fullmatch(y.name)} if ben.is_dir() else set()
-        bek = json.loads(s.d.bilgi('esit_sil') or 'null')
-        if bek and bek['cihaz'] == s.d.cihaz:
-            if simdi - bek['an'] > SILME:
-                try:
-                    saglam = all(s._coz(ben / f'{ad}.mis', f'{s.d.cihaz}/{ad}') for ad in bek['yeni'])
-                except (InvalidTag, ValueError, KeyError, TypeError, zlib.error, OSError):
-                    saglam = False
-                if saglam:
-                    for ad in bek['eski']:
-                        (ben / f'{ad}.mis').unlink(missing_ok=True)
-                s.d.bilgi('esit_sil', '')               # tam kopya okunamıyorsa eskiler durur, sonra yeniden toplanır
-        elif len(var) > TOPLA:
-            with s.d.k:
-                eski = set(json.loads(s.d.bilgi('esit_haric') or '[]'))
-                idler = [r['id'] for r in s.d.db.execute('select id from nt where dis=0') if r['id'] not in eski]
-            paketler = list(s._paketle(idler))
-            if sum(map(len, paketler)) < len(idler):    # sığmayan not var: onun eski hâli silinmesin
+    def _tur(s):
+        with s.kilit:
+            e = s.ayar['esit']
+            if s.bitti or not e['acik']:
+                s.hal = 'kapalı'
                 return
-            yeni = [s._yaz(kok, L).split('/')[1] for L in paketler]
-            s.d.bilgi('esit_sil', json.dumps(dict(cihaz=s.d.cihaz, an=simdi, yeni=yeni, eski=sorted(var))))
-
-    # ---- arka plan
+            if time.monotonic() < s.sonra:
+                return
+            n, eski = s.nesil, (s.hal, s.bekleyen())
+        sonra = 0
+        try:
+            with s.kilit:
+                s._bak(n)
+                s._yukle()
+                t = _Tur(s, s.ayar['esit'])
+            hal = t.calistir()
+        except _Bitti:
+            return
+        except Bekle as hata:
+            hal, sonra = 'bekle', time.monotonic() + hata.sn
+        except Dolu:
+            hal = 'dolu'
+        except Giris:
+            hal = 'giris'
+        except AnahtarYanlis:
+            hal = 'anahtar'
+        except BOZUK:
+            hal = 'kasa'
+        except OSError:
+            hal = 'yok'
+        with s.kilit:
+            if n != s.nesil or s.bitti:
+                return
+            s.hal, s.sonra = hal, sonra
+            if hal in ('tamam', 'iki'):
+                s.son = time.time()
+            if eski != (hal, s.bekleyen()):
+                s.haber()
 
     def basla(s):
+        if s.ip:
+            return
         s.d.dinleyen.append(s._degisti)
         s.ip = threading.Thread(target=s._don, daemon=True, name='esit')
         s.ip.start()
 
     def _degisti(s, o):
         if o.get('tur') != 'esit':
+            s.degisim = time.monotonic() + 1.5
             s.uyan.set()
 
     def _don(s):
         while not s.bitti:
             try:
                 s.tur()
-            except Exception as e:                      # not içeriği yazılmaz, yalnız hatanın türü
-                import sys
-                print(f'{datetime.now():%Y-%m-%d %H:%M:%S} eşitleme: {type(e).__name__}', file=sys.stderr)
-            if s.uyan.wait(s.bekle):
+            except Exception as e:
+                gunluk(f'{datetime.now():%Y-%m-%d %H:%M:%S} eşitleme: {type(e).__name__}')
+            sure = s.sonra - time.monotonic()
+            s.uyan.wait(sure if sure > 0 else 60 if s.ayar['esit'].get('tur') == 'drive' else s.bekle)
+            while not s.bitti:
                 s.uyan.clear()
-                if not s.bitti:
-                    time.sleep(1.5)                     # art arda gelen değişiklikler tek dosyada toplansın
+                kalan = s.degisim - time.monotonic()
+                if kalan <= 0 or not s.uyan.wait(kalan):
+                    break
 
     def dur(s):
-        s.bitti = True
-        s.uyan.set()
-        if s.ip:
-            s.ip.join(5)
+        with s.kilit:
+            s.bitti = True
+            s.nesil += 1
+            if s._degisti in s.d.dinleyen:
+                s.d.dinleyen.remove(s._degisti)
+            s.uyan.set()
 
     def yazi(s):
-        """Ayarlarda görünen durum."""
-        n = s.bekleyen()
-        return {'kapalı': 'Kapalı', 'yok': 'Klasöre ulaşılamıyor' + (f', {n} not sırada' if n else ''), 'anahtar': 'Anahtar bu klasörün değil', 'kasa': 'Kasa dosyası okunamıyor',
-                'bozuk': f'{len(s.bozuk)} dosya okunamıyor'}.get(s.hal) or (f'{n} not sırada' if n else f'{datetime.fromtimestamp(s.son):%H.%M} itibarıyla tamam' if s.son else 'Başlıyor')
+        n, drive = s.bekleyen(), s.ayar['esit'].get('tur') == 'drive'
+        yer = 'Drive’a' if drive else 'Klasöre'
+        return {'kapalı': 'Kapalı', 'yok': yer + ' ulaşılamıyor' + (f', {n} not sırada' if n else ''),
+                'anahtar': 'Anahtar bu kasanın değil', 'kasa': 'Bu Google hesabında notların yok' if drive else 'Kasa dosyası okunamıyor',
+                'iki': 'İki kasa var, bağlı kasayla eşitleniyor', 'giris': 'Drive’a yeniden giriş yap',
+                'dolu': 'Drive’da yer yok', 'bekle': 'Drive bekletiyor, yeniden denenecek',
+                'bozuk': 'Bazı notlar alınamadı, yeniden denenecek'}.get(s.hal) or (
+                    f'{n} not sırada' if n else f'{datetime.fromtimestamp(s.son):%H.%M} itibarıyla tamam' if s.son else 'Başlıyor')
+
+
+class _Tur:
+    """Ağdan dönünce yalnız başladığımız bağlantı hâlâ açıksa yerel işlem yapabiliriz."""
+    def __init__(s, e, ayar):
+        s.e, s.d, s.n, s.ayar = e, e.d, e.nesil, ayar
+        s.ham, s.kasa, s.bozuk = e.ham, e.kasa, e.bozuk
+        s.drive = ayar.get('tur', 'klasor') == 'drive'
+
+    @contextmanager
+    def _yerel(s):
+        with s.e.kilit:
+            s.e._bak(s.n)
+            with s.d.k:
+                yield
+
+    def _ag(s, f, *a):
+        s.e._bak(s.n)
+        v = f(*a)
+        s.e._bak(s.n)
+        return v
+
+    def calistir(s):
+        if s.drive and not s.e.drive:
+            raise Giris
+        s.yer = s.e.drive().oturum() if s.drive else KlasorYeri(s.ayar['klasor'])
+        L = s._ag(s.yer.liste)
+        kasalar = _kasalar(L)
+        for i, d in enumerate(kasalar):
+            try:
+                b = s._ag(s.yer.oku, d, 4096)
+                if json.loads(b)['kasa'] != s.kasa:
+                    continue
+                _dene(b, s.ham)
+                break
+            except InvalidTag:
+                raise AnahtarYanlis from None
+            except BOZUK:
+                continue
+        else:
+            return 'kasa'
+        with s._yerel():
+            if not s.e.tarandi:                         # dizin kaybında önce yerel Markdown okunmalı
+                s.d.tara()
+                s.e.tarandi = True
+        dosyalar = [d for d in L if PAKET.fullmatch(d.ad)]
+        ayri = s._al(dosyalar, len(kasalar) > 1)
+        s._ver()
+        if not s.bozuk and not ayri:
+            s._topla(dosyalar)
+            for d in L:
+                if YANIT.fullmatch(d.ad):
+                    try:
+                        an = datetime.fromisoformat(d.an.replace('Z', '+00:00')).timestamp()
+                    except (ValueError, OSError, OverflowError):
+                        continue
+                    if time.time() - an > 3600:
+                        s._ag(s.yer.sil, d)
+        if i:
+            return 'iki'
+        return 'bozuk' if any(time.time() - t > 120 for t in s.bozuk.values()) else 'tamam'
+
+    def _yaz(s, L):
+        with s._yerel(), s.d._t():
+            no = int(s.d.bilgi('esit_no') or 0) + 1
+            ad = f'{s.d.cihaz}/{no:08d}-{secrets.token_hex(6)}'
+            s.d.bilgi('esit_no', str(no))
+            s.d.db.execute('insert into esit values(?)', (f'{s.kasa}/{ad}',))
+        b = _paket(s.ham, s.kasa, ad, L)
+        _coz(s.ham, s.kasa, ad, b)
+        s._ag(s.yer.yaz, ad + '.mis', b)
+        return ad.split('/')[1]
+
+    def _paketle(s, idler):
+        sinir = 1 << 20 if s.drive else PARTI_BOY
+        tek = 4 << 20 if s.drive else PARTI_BOY
+        bos = len(_acik([]))
+        L, boy = [], bos
+        for i in idler:
+            with s._yerel():
+                u = s.d.durum(i)
+            n = len(json.dumps(u, ensure_ascii=False).encode())
+            if n + bos > tek:
+                continue
+            if L and (len(L) >= PARTI or boy + 2 + n > sinir):
+                yield L
+                L, boy = [], bos
+            boy += n + (2 if L else 0)
+            L.append(u)
+        if L:
+            yield L
+
+    def _oku(s, d):
+        return _coz(s.ham, s.kasa, d.ad[:-4], s._ag(s.yer.oku, d, EN_BOY))
+
+    def _al(s, dosyalar, cok):
+        ayri = False
+        with s._yerel():
+            islenen = {r['ad'] for r in s.d.db.execute('select ad from esit')}
+        degisen, gorulen = 0, set()
+        for d in sorted(dosyalar, key=lambda d: (d.ad.split('/')[1], d.ad, d.kimlik)):
+            cihaz, ad = d.ad.split('/')[0], d.ad[:-4]
+            ana = f'{s.kasa}/{ad}'
+            k = ana + '#' + d.kimlik if s.drive else ana
+            gorulen.add(k)
+            if k in islenen or ana in islenen:
+                continue
+            try:
+                L = s._oku(d)
+            except BOZUK as hata:
+                # MIS1 zarfında kasa adı yok. Öteki kasanın paketlerini bozuk sayma.
+                if cok and isinstance(hata, InvalidTag):
+                    ayri = True
+                    s.bozuk.pop(k, None)
+                    continue
+                s.bozuk.setdefault(k, time.time())
+                continue
+            with s._yerel():
+                benim, tamam = cihaz in s.d.kimlikler, True
+                if cihaz == s.d.cihaz:
+                    s.d.yeni_cihaz()                    # yedekten dönmüş cihaz
+                for u in L:
+                    try:
+                        with s.d._t():
+                            yeni = s._biliyor(u['id'])
+                            if benim:
+                                s.d.ayir(u)
+                            degisen += s.d.birles(u)
+                            if yeni and s.d._r(u['id'])['sil']:
+                                s.d._sirala(u['id'])
+                    except OSError:                     # dosyası yazılamayan not ötekileri bekletmez, paket yeniden denenir
+                        tamam = False
+                if not tamam:
+                    s.bozuk.setdefault(k, time.time())
+                    continue
+                s.d.db.execute('insert or ignore into esit values(?)', (k,))
+                s.bozuk.pop(k, None)
+        with s._yerel():
+            for k in set(s.bozuk) - gorulen:
+                s.bozuk.pop(k)
+            if degisen:
+                s.d._haber(tur='esit', sayi=degisen)
+        return ayri
+
+    def _biliyor(s, i):
+        """Dışlanan not bu kasada da varmış: artık dışlanmaz. Silindiği bildirilir ama başka kasada yazılanı gitmez."""
+        haric = json.loads(s.d.bilgi('esit_haric') or '[]')
+        if i not in haric:
+            return False
+        s.d.bilgi('esit_haric', json.dumps([x for x in haric if x != i]))
+        s.d.yazisiz_yap([i], ekle=True)
+        return True
+
+    def _ver(s):
+        with s._yerel():
+            no = {r['id']: r['no'] for r in s.d.db.execute('select id, no from sira order by no')}
+        for L in s._paketle(no):
+            s._yaz(L)
+            with s._yerel(), s.d._t():
+                s.d.db.executemany('delete from sira where id=? and no=?', [(u['id'], no[u['id']]) for u in L])
+                eski = set(json.loads(s.d.bilgi('esit_haric') or '[]'))
+                if eski.intersection(u['id'] for u in L):
+                    s.d.bilgi('esit_haric', json.dumps(sorted(eski.difference(u['id'] for u in L))))
+
+    def _topla(s, dosyalar):
+        with s._yerel():
+            ben, simdi = s.d.cihaz, time.time()
+            bek = json.loads(s.d.bilgi('esit_sil') or 'null')
+        var = {d.ad.split('/')[1][:-4]: d for d in dosyalar if d.ad.startswith(ben + '/')}
+        if bek and bek['cihaz'] == ben:
+            if simdi - bek['an'] <= SILME * (7 if s.drive else 1):
+                return
+            if not bek['yeni'] or not set(bek['yeni']) <= var.keys():
+                with s._yerel():
+                    s.d.bilgi('esit_sil', '')           # tam kopya eksilmiş, sonra yenisi yazılır
+                return
+            # Listede önceden işlenen ama sonradan bozulmuş paket de olabilir.
+            try:
+                for d in dosyalar:
+                    s._oku(d)
+            except BOZUK:
+                return
+            for ad in bek['eski']:
+                if ad in var:
+                    s._ag(s.yer.sil, var[ad])
+            with s._yerel():
+                s.d.bilgi('esit_sil', '')
+        elif len(var) > TOPLA:
+            with s._yerel():
+                eski = set(json.loads(s.d.bilgi('esit_haric') or '[]'))
+                idler = [r['id'] for r in s.d.db.execute('select id from nt where dis=0') if r['id'] not in eski]
+            paketler = list(s._paketle(idler))
+            if not idler or sum(map(len, paketler)) < len(idler):
+                return
+            yeni = [s._yaz(L) for L in paketler]
+            with s._yerel():
+                s.d.bilgi('esit_sil', json.dumps(dict(cihaz=ben, an=simdi, yeni=yeni, eski=sorted(var))))

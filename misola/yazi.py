@@ -1,9 +1,9 @@
 """Konuşmayı yazıya çevirir ve düzeltir. Motor `motor` klasöründe durur."""
-import collections, difflib, gc, importlib.util, os, re, sys, threading, time, traceback, types
+import collections, ctypes, difflib, gc, importlib.util, os, re, sys, threading, time, types
 from pathlib import Path
 import numpy as np
 
-from .ayar import KOK, KURULU, bellek
+from .ayar import KOK, KURULU, MAGAZA, bellek, hata_yaz
 from .defter import kat
 
 # faster_whisper av'yi içe aktarır, ancak yalnız dosya çözerken kullanır. Misola hep NumPy dizisi verir.
@@ -25,6 +25,20 @@ UYDURMA = re.compile(f'(?:{UYDURMA})(?: (?:{UYDURMA}))*')      # aynı cümle ar
 TEKRAR = re.compile(r'\b(\w[^.!?]{7,}?)(?:[\s,.;!?]+\1){2,}', re.I)
 
 
+KART = ('cublasLt64_12.dll', 'cublas64_12.dll')          # sırası önemli: ikincisi birincisini ister
+
+
+def kart_yukle(kutu):
+    """Mağaza paketinde Windows kitaplıkları PATH'te aramaz. Tam yoluyla yüklenince ctranslate2 onları hazır bulur.
+    Kitaplıklar pakette herkese gelir; NVIDIA sürücüsü olmayan bilgisayarda hiç yüklenmez."""
+    try:
+        for y in ('nvcuda.dll', *(str(kutu / ad) for ad in KART)):
+            ctypes.WinDLL(y)
+        return True
+    except OSError:
+        return False
+
+
 class Yazi:
     BEKLE = 600                                         # sn. Kullanılmayınca model bellekten iner
 
@@ -38,7 +52,7 @@ class Yazi:
             if s.d is None:
                 if str(MOTOR) not in sys.path:
                     sys.path.insert(0, str(MOTOR))
-                    for d in (MOTOR / 'nvidia' if KURULU else Path(sys.prefix) / 'Lib/site-packages/nvidia').glob('*/bin'):     # ekran kartı kitaplıkları
+                    for d in () if MAGAZA else (MOTOR / 'nvidia' if KURULU else Path(sys.prefix) / 'Lib/site-packages/nvidia').glob('*/bin'):     # ekran kartı kitaplıkları
                         os.add_dll_directory(str(d))
                         os.environ['PATH'] = str(d) + os.pathsep + os.environ['PATH']
                 import duy
@@ -48,7 +62,9 @@ class Yazi:
                 duy.KUCUK = duy.MODEL if buyuk and guclu else duy.MODELLER / 'whisper-small'
                 # Kurulumdan sonra takılan kart için model veya kitaplıklar inmemiş olabilir.
                 kutu = MOTOR / 'nvidia/cublas/bin'
-                kart = buyuk and (not KURULU or all((kutu / ad).is_file() for ad in ('cublas64_12.dll', 'cublasLt64_12.dll')))
+                kart = buyuk and (not KURULU or all((kutu / ad).is_file() for ad in KART))
+                if kart and MAGAZA:
+                    kart = kart_yukle(kutu)
                 s.d = duy.Duy(cihaz='auto' if kart else 'cpu', is_parcacigi=max(4, min(8, cekirdek // 2)))
             return s.d
 
@@ -141,7 +157,7 @@ class Yazi:
             try:
                 r.append(f())
             except Exception:
-                traceback.print_exc()
+                hata_yaz()
             bitti.set()
         threading.Thread(target=is_, daemon=True).start()
         s.takili = None if bitti.wait(3) else bitti

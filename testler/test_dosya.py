@@ -1,4 +1,4 @@
-import ctypes, os, time, unittest, uuid
+import os, time, unittest, uuid
 from pathlib import Path
 from unittest.mock import patch
 from ortak import GECICI
@@ -74,7 +74,7 @@ class T(unittest.TestCase):
                 s.assertFalse(s.y.exists())
                 raise PermissionError
             tasi(a, b)
-        with patch.object(ctypes.windll.kernel32, 'ReplaceFileW', return_value=0), patch('os.replace', kes):
+        with patch('misola.sistem.degistir', return_value=False), patch('os.replace', kes):
             s.assertRaises(PermissionError, s.d._yerine, s.y, 'son', g)
         s.assertIn('ilk', s.d._oku(s.y))
         s.assertFalse(g.exists())
@@ -128,7 +128,7 @@ class T(unittest.TestCase):
         with patch.object(esit, 'TOPLA', 0):
             s.assertEqual(s.e.tur(), 'tamam')
         for y in s.e.kok.rglob('*.mis'):
-            s.assertEqual([u['id'] for u in s.e._coz(y, y.relative_to(s.e.kok).with_suffix('').as_posix())], [j])
+            s.assertEqual([u['id'] for u in esit._coz(s.e.ham, s.e.kasa, y.relative_to(s.e.kok).with_suffix('').as_posix(), y.read_bytes())], [j])
 
     def test_silinmis(s):
         s.d.sil(s.i)
@@ -145,6 +145,106 @@ class T(unittest.TestCase):
         s.d.geri_al(no)
         s.assertIn('etiket: ev', s.d._oku(s.y))
         s.assertFalse(c.exists())
+
+    def test_eskiyen_silinmisin_yazisi_kalmaz(s):
+        """Geri alma süresi dolunca yazı veri klasöründe hiçbir yerde durmaz; öteki cihaz silindiğini yine bilir."""
+        s.d.duzenle(s.i, 'karabatak cümlesi', onceki='ilk')
+        s.d.sil(s.i)
+        s.d.bakim()
+        s.assertEqual(s.d.durum(s.i)['metin'], 'karabatak cümlesi')      # daha geri alınabilir
+        eski = s.d.durum(s.i)
+        an = time.time() - 31 * 86400
+        os.utime(s.d.veri / 'cop' / f'{s.i}.md', (an, an))
+        s.d.saat = lambda: time.time() + 31 * 86400
+        s.d.bakim()
+        u = s.d.durum(s.i)
+        s.assertEqual((u['metin'], u['sil'], u['mv']), ('Silindi', 1, {}))
+        s.d.db.execute('pragma wal_checkpoint(truncate)')
+        s.assertFalse([y for y in s.d.veri.rglob('*') if y.is_file() and b'karabatak' in y.read_bytes()])
+        b = Defter(s.k / 'not2', s.k / 'veri2', 'b')
+        s.addCleanup(b.kapat)
+        b.birles(dict(eski, sil=0, sg={}, yv={}, yz=0))
+        s.assertTrue(b.birles(esit._temiz(u)))
+        s.assertEqual((b.durum(s.i)['metin'], b.durum(s.i)['sil']), ('karabatak cümlesi', 1))      # orada kendi süresi dolunca gider
+        s.assertFalse(s.d.birles(b.durum(s.i)))         # yolda kalan eski paket yazıyı geri getirmez
+        s.assertFalse(s.d.birles(eski))
+        s.assertEqual((s.d.durum(s.i)['metin'], s.d.durum(s.i)['sil']), ('Silindi', 1))
+        s.assertTrue(s.d.birles(dict(eski, sil=0, sg={}, yv={}, yz=0, metin='çevrimdışı', mv=eski['mv'] | {'b': 1}, mz=eski['mz'] + 1)))      # silindiğini görmeden orada değiştirilmiş
+        s.assertEqual((s.d.not_(s.i)['metin'], len(s.d.notlar())), ('çevrimdışı', 1))
+
+    def test_temizlenmis_yazinin_kopyasi_olmaz(s):
+        """Silme süresi dolduktan sonra, silinen hâli hiç görmemiş bir cihazın düzeltmesi gelir."""
+        ilk = s.d.durum(s.i)
+        s.d.duzenle(s.i, 'karabatak cümlesi', onceki='ilk')
+        s.d.sil(s.i)
+        s.d.db.execute('delete from gecmis')
+        (s.d.veri / 'cop' / f'{s.i}.md').unlink()
+        s.d.saat = lambda: time.time() + 31 * 86400
+        s.d.bakim()
+        s.d.birles(dict(ilk, metin='öteki', mv=ilk['mv'] | {'b': 1}, mz=ilk['mz'] + 1, mc='b'))
+        s.assertEqual([n['metin'] for n in s.d.notlar()], ['öteki'])
+
+    def ikinci(s, ad):
+        b = Defter(s.k / f'not-{ad}', s.k / f'veri-{ad}', ad)
+        s.addCleanup(b.kapat)
+        return b
+
+    def temizle(s, d):
+        """Geri alma süresi dolar ve bakım yapılır."""
+        d.db.execute('delete from gecmis')
+        (d.veri / 'cop' / f'{s.i}.md').unlink(missing_ok=True)
+        d.saat = lambda: time.time() + 31 * 86400
+        d.bakim()
+        s.assertEqual(d.durum(s.i)['metin'], 'Silindi')
+
+    def test_gec_gelen_geri_alma_yaziyi_da_getirir(s):
+        """Bir bilgisayar silmeyi son gün geri alır, haberi ötekine bakım yapıldıktan sonra varır."""
+        b = s.ikinci('b')
+        no = s.d.sil(s.i)
+        b.birles(s.d.durum(s.i))
+        s.temizle(b)
+        s.d.geri_al(no)
+        s.assertTrue(b.birles(s.d.durum(s.i)))
+        s.assertEqual([n['metin'] for n in b.notlar()], ['ilk'])
+        s.assertFalse(s.d.birles(b.durum(s.i)))
+        s.assertEqual([n['metin'] for n in s.d.notlar()], ['ilk'])
+
+    def test_yeni_cihaz_silinen_yaziyi_eski_paketten_almaz(s):
+        b, eski = s.ikinci('b'), s.d.durum(s.i)
+        s.d.sil(s.i)
+        silik = s.d.durum(s.i)
+        s.temizle(s.d)
+        b.birles(esit._temiz(s.d.durum(s.i)))
+        for u in (eski, silik):
+            s.assertFalse(b.birles(u))
+        s.assertEqual((b.durum(s.i)['metin'], b.notlar()), ('Silindi', []))
+
+    def test_silinenle_cakisan_duzeltme_her_sirada_ayni(s):
+        """Silinen yazı, bakım yapılmış olsun olmasın, paketler hangi sırayla gelirse gelsin ayrı not olarak dönmez."""
+        ilk = s.d.durum(s.i)
+        s.d.duzenle(s.i, 'karabatak cümlesi', onceki='ilk')
+        s.d.sil(s.i)
+        silik, oteki = s.d.durum(s.i), dict(ilk, metin='öteki', mv=ilk['mv'] | {'b': 1}, mz=ilk['mz'] + 1, mc='b')
+        s.temizle(s.d)
+        temiz = s.d.durum(s.i)
+        for n, L in enumerate(([ilk, silik, oteki], [ilk, oteki, silik], [oteki, silik], [silik, oteki], [temiz, oteki], [oteki, temiz], [temiz, silik, oteki], [silik, temiz, oteki], [oteki, temiz, silik])):
+            b = s.ikinci(f'c{n}')
+            for u in L:
+                b.birles(dict(u))
+            s.assertEqual([q['metin'] for q in b.notlar()], ['öteki'], n)
+
+    def test_eski_tarihli_yedek_hemen_silinmez(s):
+        y = s.k / 'x'
+        y.write_text('kurtarılacak', 'utf-8')
+        os.utime(y, (1, 1))
+        s.d._yedek(y, 'Okunamayan yedek')
+        (s.d.veri / 'cop/baskasinin.txt').write_text('x')
+        os.utime(s.d.veri / 'cop/baskasinin.txt', (1, 1))
+        s.d.bakim()
+        s.assertEqual({y.suffix for y in (s.d.veri / 'cop').iterdir()}, {'.yedek', '.txt'})
+        (s.d.veri / f'cop/Okunamayan yedek 12345678 {int(time.time()) - 31 * 86400}.yedek').write_text('x')
+        s.d.bakim()
+        s.assertEqual(len([*(s.d.veri / 'cop').glob('*.yedek')]), 1)
 
     def test_kur(s):
         k = s.k / 'bulut'

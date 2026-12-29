@@ -1,10 +1,10 @@
 """Yazının anlamı: her yazı 384 sayılık bir yöne çevrilir, anlamca yakın yazıların yönü de yakındır. Bilgisayarda çalışır, internete çıkmaz.
 Model: multilingual-e5-small (MIT), `anlam/` klasöründe. Yoksa konu bulma yalnız kelimelerle sürer.
 Yönler `veri/anlam.db` içinde durur, yazının kendisi durmaz; silinen notun yönü açılışta atılır."""
-import hashlib, sqlite3, threading, time, traceback
+import hashlib, sqlite3, threading, time
 import numpy as np
 
-from .ayar import KOK
+from .ayar import KOK, hata_yaz
 
 KLASOR, EN, BOY = KOK / 'anlam', 256, 384              # EN: bakılan en çok parça
 OMUR = 120                                             # sn: bu kadar kullanılmayan model bellekten çıkar
@@ -25,6 +25,7 @@ class Anlam:
 
     def _yukle(s):
         import onnxruntime as ort
+        ort.disable_telemetry_events()
         from tokenizers import Tokenizer
         a = ort.SessionOptions()
         a.intra_op_num_threads, a.inter_op_num_threads = 2, 1
@@ -60,7 +61,7 @@ class Anlam:
         try:
             return s.yon([yazi])[0] if bekle or s.o is not None else None
         except Exception:                               # bozuk model dosyası not almayı durdurmasın
-            traceback.print_exc()
+            hata_yaz()
             s.var = False
             return None
         finally:
@@ -129,11 +130,11 @@ class Anlam:
                     try:
                         s.yol.unlink(missing_ok=True)
                     except OSError:
-                        traceback.print_exc()
+                        hata_yaz()
                 s.bitti.wait(.5)
                 continue
             except Exception:
-                traceback.print_exc()
+                hata_yaz()
                 s.var = False
             with s.k:
                 if s.o is not None and time.monotonic() - s.son > OMUR:

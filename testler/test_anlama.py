@@ -320,7 +320,7 @@ class SessizAygit(unittest.TestCase):
             def start(a): pass
             def close(a): pass
         import sounddevice as sd
-        with patch.object(sd, 'InputStream', Akis), patch.object(S.Mikrofon, 'liste', staticmethod(lambda t=False: [(1, 'Tek')])), patch.object(S.threading, 'Thread', lambda target, daemon: type('T', (), dict(start=lambda q: target()))()):
+        with patch.object(sd, 'InputStream', Akis), patch.object(S.sistem, 'mikrofon_izni', lambda: 'var'), patch.object(S.Mikrofon, 'liste', staticmethod(lambda t=False: [(1, 'Tek')])), patch.object(S.threading, 'Thread', lambda target, daemon: type('T', (), dict(start=lambda q: target()))()):
             m.ac(lambda p: None)
             for _ in range(200):
                 m._parca(np.zeros((S.BLOK, 1), 'f'), S.BLOK, None, None)
@@ -363,6 +363,10 @@ class Defterde(unittest.TestCase):
         os.utime(k / 'baskasinin.txt', (1, 1))
         aktar.paylasim_sil(k)
         s.assertEqual({y.name for y in k.iterdir()}, {'yeni.md', 'baskasinin.txt'})
+        i = s.d.ekle('yeni')
+        with patch('misola.sistem.paylas', return_value=True):
+            s.assertTrue(aktar.paylas(k, [s.d.not_(i)]))
+        s.assertEqual({y.name for y in k.iterdir()}, {'yeni.md', 'yeni 2.md', 'baskasinin.txt'})      # öncekini hâlâ okuyan olabilir
 
     def test_ses_kalsin(s):
         a, b, c = s.d.ekle(ANLAMADIM), s.d.ekle(ANLAMADIM), s.d.ekle('Süt al')
@@ -686,10 +690,10 @@ class Ekran(unittest.TestCase):
         s.ciz(w)
         s.u._haber('deneme', dict(hal='iyi', metin='Merhaba'))
         s.assertEqual(satir()['Mikrofonu dene'], 'Sesin iyi geliyor: “Merhaba”')
-        s.assertNotIn('Windows ses ayarını aç', satir())
+        s.assertNotIn(S.sistem.AD + ' ses ayarını aç', satir())
         s.u._haber('deneme', dict(hal='kisik', metin=''))
         s.assertEqual(satir()['Mikrofonu dene'], 'Sesin kısık geliyor, söylediğini anlayamadım')
-        s.assertIn('Windows ses ayarını aç', satir())
+        s.assertIn(S.sistem.AD + ' ses ayarını aç', satir())
         s.u._haber('basladi', dict(id='x', neden='tik'))
         s.u.cekirdek.mik_hal = 'gurultu'
         s.assertEqual(satir()['Mikrofonu dene'], MIK['gurultu'])

@@ -3,6 +3,8 @@ import importlib.util, math, struct, threading, time, wave
 from pathlib import Path
 import numpy as np
 
+from . import sistem
+
 HIZ, BLOK = 16000, 512                                  # 32 ms
 
 
@@ -18,7 +20,7 @@ class Mikrofon:
         if tazele:                                      # sonradan takılan aygıt ancak böyle görünür
             sd._terminate()
             sd._initialize()
-        api = next((i for i, a in enumerate(sd.query_hostapis()) if a['name'] == 'Windows WASAPI'), None)
+        api = next((i for i, a in enumerate(sd.query_hostapis()) if a['name'] == sistem.SES_YOLU), None)
         d = [(i, x['name']) for i, x in enumerate(sd.query_devices()) if x['max_input_channels'] and (api is None or x['hostapi'] == api)]
         ilk = sd.query_hostapis(api)['default_input_device'] if api is not None else sd.default.device[0]
         return sorted(d, key=lambda q: q[0] != ilk)
@@ -27,17 +29,28 @@ class Mikrofon:
         import sounddevice as sd
         with s.k:
             s.kapat()
-            s.ver = ver
+            izin = sistem.mikrofon_izni()
+            if izin == 'yok':
+                raise OSError('Mikrofon izni kapalı, ayarlardan aç')
+            s.ver = ver if izin == 'var' else None
             secili = s.ayar['mikrofon']
             sira = sorted(s.liste(tazele), key=lambda q: (q[1] in s.bozuk, q[1] != secili if secili else q[1] != s.ayar['son_mikrofon'] and bool(s.ayar['son_mikrofon'])))
             for i, ad in sira:
                 try:
                     s.sifir = None if ad in s.bozuk else 0      # hepsi susuyorsa ilkinde kalınır, açıp kapatmak sürmez
                     s.akis = sd.InputStream(device=i, samplerate=HIZ, channels=1, dtype='float32', blocksize=BLOK, latency='low',
-                                            extra_settings=sd.WasapiSettings(auto_convert=True), callback=s._parca)
+                                            extra_settings=sistem.ses_secenegi(sd), callback=s._parca)
                     s.akis.start()
                     s.ad = ad
-                    return ad
+                    if izin == 'var':
+                        return ad
+                    son = time.monotonic() + 120        # izin penceresi açık, yanıtı bekle
+                    while sistem.mikrofon_izni() == 'sorulacak' and time.monotonic() < son:
+                        time.sleep(.2)
+                    if sistem.mikrofon_izni() == 'sorulacak':
+                        s.kapat()
+                        raise OSError('Mikrofona izin verilmedi')
+                    return s.ac(ver, True)
                 except sd.PortAudioError:
                     s.akis = None
             if not tazele:
@@ -46,7 +59,7 @@ class Mikrofon:
 
     def _parca(s, veri, n, an, durum):
         p = veri[:, 0].copy()
-        if s.sifir is not None:                         # sessizlik değil, tam sıfır: aygıt bağlı ama ses vermiyor
+        if s.sifir is not None and s.ver:               # sessizlik değil, tam sıfır: aygıt bağlı ama ses vermiyor
             s.sifir = s.sifir + 1 if not p.any() else None
             if s.sifir and s.sifir > .6 * HIZ / BLOK:
                 s.sifir = None
@@ -81,6 +94,7 @@ class Algi:
 
     def __init__(s):
         import onnxruntime as ort
+        ort.disable_telemetry_events()                  # Windows derlemesinde açık gelir
         if Algi.oturum is None:
             o = ort.SessionOptions()
             o.inter_op_num_threads = o.intra_op_num_threads = 1
@@ -175,14 +189,6 @@ def mi_sol_la(yol, ters=False):
             w.setframerate(44100)
             w.writeframes((y * 32767).astype('<i2').tobytes())
     return yol
-
-
-def cal(yol):
-    import winsound
-    try:
-        winsound.PlaySound(str(yol), winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
-    except RuntimeError:
-        pass
 
 
 def sesleri_eskit(klasor, gun=30, mb=100, koru=()):

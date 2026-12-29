@@ -3,6 +3,7 @@ Kullanim: ozellik.py <oww klasoru> <parca> <kac parca> <kac cesit>   ->  <oww>/i
 import sys, json, glob, zlib
 import numpy as np
 import onnxruntime as ort
+ort.disable_telemetry_events()
 ORAN = 16000
 
 def ag(yol, n=1):

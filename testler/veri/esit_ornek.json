@@ -1,0 +1,106 @@
+{
+  "ham": "000102030405060708090a0b0c0d0e0f",
+  "kasa": "101112131415161718191a1b",
+  "kasa_json": "{\"surum\": 1, \"kasa\": \"101112131415161718191a1b\", \"dene\": \"6465666768696a6b6c6d6e6fe1acbfbd27f916b67a930383746d65514fa064b4d208\"}",
+  "paketler": [
+    {
+      "ad": "masa-1/00000001-000000000001.mis",
+      "hex": "4d4953314c4d4e4f5051525354555657e3ed1f4fabc9e9f53367d1df414cdb69974d8c6fbc1fa4c7bc7682c0e53b7cdfc82e1a1dfd692696503c61e7a98addc28a36b32d4d7a8c48f3e6136bfcd6338edadcf79570c52fa16023d4a9ddbb7df3597eb90f5dfd14705dccbf257ad96ce2a25ab434f75ec71ad622ed4cd4d70976d9e45fb3e750e4d3709b51f0cbbd8c1899ac0652a986f40ff7c3b8a4defacefaa6cde272ec176f1ca9b9eb7ca85950140f435601f4b72d4ad236b6361f718100c2395d423df47aedde608f2560107ac8e11aa04e17b2ec284763a83de9a891ec250dd25609d73ece2e152984dac93a6e308aa910dab23c7a0e1134d127525d88d1fe5a72b3b5eaffbfb16027719f19acdb969db1624d75e724c7b77012a967d3513a2e041470c80dd00987f8c760597d38a9e2a8f3a52cf43f69cc7026faa6d9f89ef4bf430b0da0b8b36f28a7fae067559ca677789f39790781a02faa0591",
+      "notlar": [
+        {
+          "id": "1234567890abcdef1234",
+          "tarih": "2026-12-29T10:11:12",
+          "cakisma": null,
+          "metin": "İğde ağacı 🌿\nÇayı unutma!",
+          "mv": {
+            "masa-1": 1
+          },
+          "mz": 1234567890123,
+          "mc": "masa-1",
+          "konu": "Bahçe",
+          "renk": "#7CE0B8",
+          "sil": 0,
+          "sg": {},
+          "yv": {
+            "masa-1": 1
+          },
+          "yz": 1234567890123,
+          "yc": "masa-1",
+          "dalga": [
+            0,
+            100,
+            12
+          ],
+          "sure": 2.5,
+          "kaynak": "ses"
+        },
+        {
+          "id": "bbbbbbbbbbbbbbbbbbbb",
+          "tarih": "2026-12-29T10:11:12",
+          "cakisma": null,
+          "metin": "Silindi",
+          "mv": {},
+          "mz": 1234567890123,
+          "mc": "masa-1",
+          "konu": "Gelen Kutusu",
+          "renk": null,
+          "sil": 1,
+          "sg": {
+            "masa-1": 1
+          },
+          "yv": {
+            "masa-1": 2
+          },
+          "yz": 1234567890124,
+          "yc": "masa-1",
+          "dalga": null,
+          "sure": null,
+          "kaynak": "ses",
+          "tv": {
+            "masa-1": 1
+          }
+        }
+      ]
+    },
+    {
+      "ad": "masa-1/00000002-000000000002.mis",
+      "hex": "4d49533158595a5b5c5d5e5f60616263c42718e2fc5ee20b8b763980556ee6170743dec05c169c1ec4f96f31985184977beceef5507ce5aa29bfa159731eb4d3a405dccd7bc057a1ab8a70bf85ab4bbb6862e43ccaa83140c99a9dfcf812d94798b7b627e81df5966f54a15644febdc4a4aef7702e4120a8587e856d6985ed59da6e6e6a3927bbe2f935beb7ea3727473083caa4e4fd675d788dba965f1822e467c6de17791063f5d20a50291dae50209c5561a37fffacaddc53bc534d7ae71b69982dbedfa4549a60456fb624fb80473b4b17affff597d8e9a6af0241f3db9764e4982326d193a5954f240692ab2a328e5c60e3c527aab4d17d652bfb42521f106bf1b9b38dafa376bf7b6223b6c65c",
+      "notlar": [
+        {
+          "id": "cccccccccccccccccccc",
+          "tarih": "2026-12-29T10:11:12",
+          "cakisma": "1234567890abcdef1234",
+          "metin": "Kahve al ☕",
+          "mv": {
+            "çakışma": 1
+          },
+          "mz": 1234567890123,
+          "mc": "masa-1",
+          "konu": "Bahçe",
+          "renk": "#7CE0B8",
+          "sil": 0,
+          "sg": {},
+          "yv": {
+            "çakışma": 1
+          },
+          "yz": 1234567890123,
+          "yc": "masa-1",
+          "dalga": [
+            0,
+            100,
+            12
+          ],
+          "sure": 2.5,
+          "kaynak": "ses"
+        }
+      ]
+    }
+  ],
+  "kod_a": "MISOLA:A:AAAQEAYEAUDAOCAJBIFQYDIOB7BZXSNW",
+  "kod_b": "MISOLA:B:AAAQEAYEAUDAOIBBEIRSIJJGE4UCSKRLFQWS4LZQGEZDGNBVGY3TQOJ2HM6D2PR7",
+  "sid": "0001020304050607",
+  "k": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+  "n": "404142434445464748494a4b",
+  "cevap_ad": "es-0001020304050607.json",
+  "cevap_json": "{\"surum\": 1, \"kasa\": \"101112131415161718191a1b\", \"n\": \"404142434445464748494a4b\", \"b\": \"903495d643d477dd95ff105ffca05d4bbf3960a13f16c2e914408248bf347265\"}"
+}

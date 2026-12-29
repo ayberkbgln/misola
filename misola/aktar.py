@@ -1,10 +1,9 @@
 """Notu dışarı verir: kopyala, var olan dosyaya ekle, yeni dosya aç, paylaş. Asıl not yerinde kalır."""
-import ctypes, msvcrt, os, time
-from contextlib import contextmanager
-from ctypes import wintypes
+import itertools, os, time
 from datetime import datetime
 from pathlib import Path
 
+from . import sistem
 from .ayar import yaz
 from .defter import temiz_ad
 
@@ -31,24 +30,12 @@ def metin(notlar):
     return '\n'.join(o)
 
 
-@contextmanager
-def _tek(yol):
-    """Dosyayı tek başına açar: biz yazarken başka program araya giremez."""
-    ac = ctypes.windll.kernel32.CreateFileW
-    ac.restype, ac.argtypes = wintypes.HANDLE, [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
-    h = ac(str(yol), 0xC0000000, 0, None, 3, 0x80, None)
-    if h in (None, wintypes.HANDLE(-1).value):
-        raise ValueError('Dosya şu an başka bir programda açık.' if Path(yol).exists() else 'Dosya artık yerinde yok.')
-    with os.fdopen(msvcrt.open_osfhandle(h, os.O_RDWR | os.O_BINARY), 'rb+') as f:
-        yield f
-
-
 def dosyaya_ekle(yol, notlar):
     """Dosyanın sonuna ekler, içindekine dokunmaz. Dönen: geri almak için eklenen bölüm."""
     yol = Path(yol)
     if yol.suffix.lower() not in UZANTI:
         raise ValueError('Yalnız .md ve .txt dosyalarına eklenebilir.')
-    with _tek(yol) as f:
+    with sistem.tek_basina(yol) as f:
         b = f.read()
         try:
             t = b.decode('utf-8')
@@ -66,7 +53,7 @@ def dosyaya_ekle(yol, notlar):
 
 def eklemeyi_geri_al(yol, ek):
     """Dosyanın sonu hâlâ eklenen bölümse çıkarır. Sonradan yazıldıysa dokunmaz."""
-    with _tek(yol) as f:
+    with sistem.tek_basina(yol) as f:
         b = f.read()
         if not b.endswith(ek):
             return False
@@ -82,11 +69,6 @@ def dosya_adi(notlar):
     return (temiz_ad(' '.join(notlar[0]['metin'].split()[:7]) if len(notlar) == 1 else notlar[0]['konu']) or 'Misola notu') + '.md'
 
 
-class _BILGI(ctypes.Structure):
-    _fields_ = [('cbSize', wintypes.DWORD), ('fMask', wintypes.ULONG), ('hwnd', wintypes.HWND), ('lpVerb', wintypes.LPCWSTR), ('lpFile', wintypes.LPCWSTR), ('lpParameters', wintypes.LPCWSTR), ('lpDirectory', wintypes.LPCWSTR), ('nShow', ctypes.c_int), ('hInstApp', wintypes.HINSTANCE),
-                ('lpIDList', ctypes.c_void_p), ('lpClass', wintypes.LPCWSTR), ('hkeyClass', wintypes.HKEY), ('dwHotKey', wintypes.DWORD), ('hIcon', wintypes.HANDLE), ('hProcess', wintypes.HANDLE)]
-
-
 def paylasim_sil(klasor, yas=86400):
     """Paylaşırken yazılan geçici kopyaları siler. Yenisini başka uygulama hâlâ okuyor olabilir, bir gün durur."""
     for y in Path(klasor).glob('*.md'):
@@ -98,15 +80,14 @@ def paylasim_sil(klasor, yas=86400):
 
 
 def paylas(klasor, notlar, pencere=0):
-    """Windows'un paylaş penceresini açar. Not, oraya geçici bir dosya olarak gider."""
+    """Sistemin paylaş penceresini açar. Not, oraya geçici bir dosya olarak gider."""
     k = Path(klasor)
     k.mkdir(parents=True, exist_ok=True)
-    paylasim_sil(k, 0)
-    y = k / dosya_adi(notlar)
+    paylasim_sil(k)
+    ad = Path(dosya_adi(notlar))
+    y = next(q for n in itertools.count(1) if not (q := k / (f'{ad.stem} {n}.md' if n > 1 else ad.name)).exists())      # öncekini başka uygulama hâlâ okuyor olabilir
     yaz(y, metin(notlar))
-    b = _BILGI(fMask=0xC, hwnd=pencere, lpVerb='Windows.ModernShare', lpFile=str(y), nShow=1)
-    b.cbSize = ctypes.sizeof(b)
-    acildi = bool(ctypes.windll.shell32.ShellExecuteExW(ctypes.byref(b)))
+    acildi = sistem.paylas(y, pencere)
     if not acildi:
         y.unlink(missing_ok=True)
     return acildi

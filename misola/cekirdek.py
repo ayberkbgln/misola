@@ -2,13 +2,13 @@
 
 Söz kaybolmasın diye ses, kayıt sürerken diske yazılır ve ancak not dosyası yazıldıktan sonra silinir.
 Program yarıda kapanırsa açılışta kalan ses yazıya çevrilir."""
-import collections, queue, sys, threading, time, traceback, uuid
+import collections, queue, sys, threading, time, uuid
 from datetime import datetime
 from types import SimpleNamespace
 import numpy as np
 
-from . import ses as S
-from .ayar import KOK, yaz
+from . import ses as S, sistem
+from .ayar import KOK, hata_yaz, yaz
 from .defter import ANLAMADIM, SESTE
 from .yazi import Yazi, ad_at, ad_kes
 
@@ -244,7 +244,7 @@ class Cekirdek:
                 if s.q.empty():                         # sık gelen komut bekçiyi geciktirmesin, sırada bekleyen ses de kopma sanılmasın
                     s._bekci()
             except Exception as e:
-                traceback.print_exc()
+                hata_yaz()
                 s.olay('hata', yazi=str(e) or 'Bir sorun çıktı')
 
     def _mikrofon(s, acik):
@@ -331,7 +331,7 @@ class Cekirdek:
         s._uyar(s.kayit)
         if s.ayar['nota']:
             try:
-                S.cal(S.mi_sol_la(s.ayar.veri / 'nota.wav'))
+                sistem.cal(S.mi_sol_la(s.ayar.veri / 'nota.wav'))
             except OSError:
                 if not s.kayit.uyardi:
                     s.olay('hata', yazi='Başlangıç sesi çalınamadı')
@@ -466,7 +466,7 @@ class Cekirdek:
                     son_n = k.n
                     s._ara_yolla(k, s.yazi.coz(k.kalan(), ara=True, adli=k.adli)['metin'])
             except Exception:
-                traceback.print_exc()
+                hata_yaz()
                 time.sleep(.5)
 
     def _kalani_coz(s, k, bit, on=False):
@@ -518,7 +518,7 @@ class Cekirdek:
             try:
                 getattr(s, '_i_' + x[0])(*x[1:])
             except Exception as e:
-                traceback.print_exc()
+                hata_yaz()
                 s.olay('hata', yazi='Yazıya çeviremedim, ses duruyor. Açılışta yeniden denerim.' if x[0] == 'coz' else str(e))
 
     def _i_hazirla(s):
@@ -543,7 +543,7 @@ class Cekirdek:
                 if s.yazi.ad_var(ses):
                     s.q.put(('supheden', no))
             except Exception:
-                traceback.print_exc()
+                hata_yaz()
             s.q.put(('incelendi', no))
 
     def _k_incelendi(s, no):
@@ -603,7 +603,7 @@ class Cekirdek:
             try:
                 S.opus_yaz(s.ayar.veri / 'ses' / f'{k.id}.opus', ses)
             except Exception:
-                traceback.print_exc()
+                hata_yaz()
                 sil = False
         try:
             sebep = None if anladi else S.yorum(*S.duzey(k.gur))
@@ -614,7 +614,7 @@ class Cekirdek:
                 y, yeni = dict(y, konu=None, neden=None, oner=[y['konu']]), False
             s.defter.ekle(y['metin'], y['konu'], k.an, k.id, dalga=S.dalga(ses), sure=round(len(ses) / S.HIZ, 1), neden=y['neden'], oner=y['oner'], kaynak=kaynak, kusku=emin[1] if anladi else None)
         except Exception:
-            traceback.print_exc()
+            hata_yaz()
             return s.olay('hata', yazi='Notu kaydedemedim, sesi duruyor. Açılışta yeniden denerim.')
         if getattr(k, 'bitis', None):
             s.olcu['kayit'] = time.monotonic() - k.bitis
@@ -633,7 +633,7 @@ class Cekirdek:
             try:
                 s._kurtar(y)
             except Exception:
-                traceback.print_exc()
+                hata_yaz()
                 s.olay('hata', yazi='Bir kaydı kurtaramadım, dosyası duruyor')
 
     def _kurtar(s, y):

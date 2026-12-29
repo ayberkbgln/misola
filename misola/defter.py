@@ -3,14 +3,16 @@ SQLite yalnız dizindir; silinirse dosyalardan yeniden kurulur. Obsidian'da yap�
 
 Eşitleme için her notun iki ayrı yazmacı var: 'metin' (yazı) ve 'yer' (konu, silinmişlik). İkisi ayrı ayrı sürümlenir,
 böylece bir cihazda konu, ötekinde yazı değişirse ikisi de korunur."""
-import ctypes, hashlib, json, os, re, shutil, sqlite3, threading, time, unicodedata, uuid
+import hashlib, json, os, re, shutil, sqlite3, threading, time, unicodedata, uuid
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
+from . import sistem
 from .ayar import yaz
 
 KUTU = 'Gelen Kutusu'
+SILINDI = 'Silindi'                                    # geri alma süresi dolan notun yazısı yerine durur
 NEDEN = "case when neden like '%\"tur\": \"anlasilmadi\"%' then neden end"      # konusu değişen notta neden o konuda olduğu silinir, neden anlaşılmadığı kalır
 ANLAMADIM = 'Anlayamadım, sesi dinle'
 SESTE = ('Yazıya çeviremedim, sesi dinle', ANLAMADIM)     # yazısı olmayan notlar: konu bulmada sayılmaz, sesleri silinmez. İlki 0.1.3'ten kalma
@@ -51,15 +53,50 @@ def kapsar(a, b):
     return all(a.get(k, 0) >= v for k, v in b.items())
 
 
+def _yazi(u):
+    """Bir hâldeki yazı. yv: yazıyı canlı taşıyan hâllerin yer sürümü; silinmiş hâldeki yazıda boştur."""
+    return dict(metin=u['metin'], mv=u['mv'], mz=u['mz'], mc=u['mc'], yv={} if u['sil'] else u['yv'])
+
+
+def _sira(*V):
+    return json.dumps([sorted(v.items()) for v in V], ensure_ascii=False, separators=(',', ':'))
+
+
+def _birik(L):
+    """Yan yana duran yazılar: başkasının eski hâli olan düşer, kazanan başta durur. Geliş sırası sonucu değiştirmez."""
+    son = []
+    for a in L:
+        if any(kapsar(b['mv'], a['mv']) and not kapsar(a['mv'], b['mv']) for b in L):
+            continue
+        for i, b in enumerate(son):
+            if b['metin'] == a['metin'] and kapsar(a['mv'], b['mv']) and kapsar(b['mv'], a['mv']):
+                son[i] = dict(max(a, b, key=lambda x: (x['mz'], x['mc'])), yv=birlesik(a['yv'], b['yv']))
+                break
+        else:
+            son.append(a)
+    return sorted(son, key=lambda a: (a['mz'], a['mc'], ozet(a['metin']), _sira(a['mv'])), reverse=True)
+
+
+def _olu(a, K):
+    """Bu yazı silinmiş ve silmeyi gören biri geri almamış."""
+    return any(kapsar(m, a['mv']) and not kapsar(a['yv'], v) for m, v in K)
+
+
+def _silme(K, L):
+    """Bilinen silmeler: (hangi yazı sürümüne kadar, hangi yer sürümünde). İki bakımdan da başkasının içinde kalan düşer; sildiği her şeyin
+    yerini yaşayan bir yazı almışsa artık bir şey söylemez, o da düşer."""
+    K = [k for i, k in enumerate(K) if k not in K[:i]]
+    K = [a for a in K if not any(a != b and kapsar(b[0], a[0]) and kapsar(b[1], a[1]) for b in K)]
+    return sorted((k for k in K if not any(kapsar(a['mv'], k[0]) and not _olu(a, [k]) for a in L)), key=lambda k: _sira(*k))
+
+
+def _kopya_kimligi(u):
+    return hashlib.sha256(f"{u['id']}|{u['metin']}".encode()).hexdigest()[:20]
+
+
 def makine(veri):
     """Bu bilgisayar ve bu veri klasörü. Veri başka bilgisayara kopyalanırsa değişir."""
-    import winreg
-    try:
-        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\Microsoft\Cryptography', 0, winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as k:
-            g = winreg.QueryValueEx(k, 'MachineGuid')[0]
-    except OSError:
-        g = ''
-    return ozet(f'{g}|{Path(veri).resolve()}'.casefold())
+    return ozet(f'{sistem.makine_no()}|{Path(veri).resolve()}'.casefold())
 
 
 SEMA = '''
@@ -75,6 +112,7 @@ create table if not exists konu(anahtar text primary key, ad text not null, renk
 create table if not exists sira(id text primary key, no integer not null);
 create table if not exists gecmis(no integer primary key autoincrement, an real not null, tur text not null, veri text not null);
 create table if not exists bilgi(a text primary key, b text);
+create table if not exists dal(id text primary key, veri text);
 create virtual table if not exists ara using fts5(id unindexed, k, tokenize='unicode61');
 '''
 
@@ -82,16 +120,23 @@ create virtual table if not exists ara using fts5(id unindexed, k, tokenize='uni
 class Defter:
     def __init__(s, kok, veri, cihaz, saat=time.time):
         s.kok, s.veri, s.cihaz, s.saat = Path(kok), Path(veri), cihaz, saat
-        s.kok.mkdir(parents=True, exist_ok=True)
         s.veri.mkdir(parents=True, exist_ok=True)
         s.k, s.dinleyen, s.yok = threading.RLock(), [], {}
         s.eksik, s.kapali = True, False                 # son taramada: okunamayan yeni dosya vardı, girilemeyen yer vardı
         s.db = sqlite3.connect(s.veri / 'misola.db', check_same_thread=False, isolation_level=None)
         s.db.row_factory = sqlite3.Row
-        s.db.executescript('pragma journal_mode=wal; pragma synchronous=full;' + SEMA)
+        s.db.executescript('pragma journal_mode=wal; pragma synchronous=full; pragma secure_delete=on;' + SEMA)
         if 'kusku' not in [r['name'] for r in s.db.execute('pragma table_info(nt)')]:      # 0.1.3 ve öncesinin dizini
             s.db.execute('alter table nt add column kusku text')
         s.surum = 0
+        try:
+            if not s.kok.is_dir():
+                if s.db.execute('select 1 from nt where sil=0 and yol is not null').fetchone():
+                    s.bilgi('kok_gitti', '1')           # klasör yeniden açılmadan önce yazılır: o an kapanılsa da notlar silinmiş sanılmasın
+                s.kok.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            s.db.close()
+            raise
         s.cihaz = s.bilgi('cihaz') or s.bilgi('cihaz', f'{cihaz}-{uuid.uuid4().hex[:6]}')      # dizin yeniden kurulursa yeni kimlik: eski sürüm sayıları yeni yazıyı ezmesin
         s.kimlikler = json.loads(s.bilgi('kimlikler') or 'null') or [s.cihaz]
         s.kayip = json.loads(s.bilgi('kayip') or '[]')  # karar bekleyen toplu kaybolma; kapanıp açılınca unutulmaz
@@ -188,8 +233,24 @@ class Defter:
         v = json.loads(r['mv' if yazmac == 'metin' else 'yv'])
         v[s.cihaz] = v.get(s.cihaz, 0) + 1
         s.db.execute(f"update nt set {'mv=?, mz=?, mc=?' if yazmac == 'metin' else 'yv=?, yz=?, yc=?'} where id=?", (json.dumps(v), a, s.cihaz, i))
+        s._dal_kes(i, yazmac)
         if not r['dis']:
             s._sirala(i)
+
+    def _dal_kes(s, i, yazmac):
+        """Burada yazılan yazı bildiğimiz bütün yazıların, yapılan taşıma da bildiğimiz silmelerin yerini alır."""
+        r = s.db.execute('select veri from dal where id=?', (i,)).fetchone()
+        if r:
+            x = json.loads(r['veri'])
+            if yazmac == 'metin':
+                x.update(L=None, K=[])
+            else:
+                x['ys'], u = 0, s._r(i)
+                x['L'] = x['L'] and [dict(a, yv=birlesik(a['yv'], json.loads(u['yv']))) if a['metin'] == u['metin'] else a for a in x['L']]
+            if x['L'] is None and not x['ys']:
+                s.db.execute('delete from dal where id=?', (i,))
+            else:
+                s.db.execute('update dal set veri=? where id=?', (json.dumps(x, ensure_ascii=False), i))
 
     def _dizin(s, i):
         s.db.execute('delete from ara where id=?', (i,))
@@ -202,7 +263,7 @@ class Defter:
 
     # ---- konu
 
-    def konu_adi(s, ad, ac=True):
+    def konu_adi(s, ad, ac=True, renk=None):
         """Aynı konunun 'bahçe' ve 'Bahçe' diye iki kez açılmasını önler."""
         ad = temiz_ad(ad) or KUTU
         with s.k:
@@ -214,7 +275,7 @@ class Defter:
                 return r['ad']
             if ac:
                 say = {r['renk']: r['n'] for r in s.db.execute('select renk, count(*) n from konu group by renk')}
-                s.db.execute('insert into konu values(?,?,?,?)', (a, ad, min(RENKLER, key=lambda c: (say.get(c, 0), RENKLER.index(c))), s.saat()))
+                s.db.execute('insert into konu values(?,?,?,?)', (a, ad, renk or min(RENKLER, key=lambda c: (say.get(c, 0), RENKLER.index(c))), s.saat()))
             return ad
 
     def konu_ac(s, ad):
@@ -298,6 +359,8 @@ class Defter:
         r = s._r(i)
         y = s.kok / r['yol'] if r['yol'] else None
         cop = s.veri / 'cop' / f'{i}.md'
+        if not s.kok.is_dir():
+            s.bilgi('kok_gitti', '1')                   # yazınca klasör yeniden açılır, ötekiler silinmiş sanılmasın
         if r['sil']:
             if y and y.exists():
                 cop.parent.mkdir(exist_ok=True)
@@ -305,7 +368,7 @@ class Defter:
                 shutil.move(str(y), str(cop))
                 son = s._oku(cop)
                 if son is None:                         # içi görülemedi: geri alınırken üstüne yazılmasın
-                    os.replace(cop, cop.with_name(f'Okunamayan yedek {i} {uuid.uuid4().hex[:8]}.yedek'))
+                    s._yedek(cop, f'Okunamayan yedek {i}')
                 elif r['oz'] and ozet(son) != r['oz']:
                     s._ayrik(r, son)                    # silinirken dışarıda yazılmış
                 s._bos_klasor(y.parent)
@@ -343,8 +406,7 @@ class Defter:
                         raise
                 son = s._oku(g)
                 if son is None:
-                    cop.parent.mkdir(exist_ok=True)
-                    shutil.move(str(g), str(cop.parent / f'Okunamayan yedek {i} {g.stem[1:]}.yedek'))
+                    s._yedek(g, f'Okunamayan yedek {i}')
                 else:
                     if son != eski:
                         s._ayrik(r, son)
@@ -359,13 +421,19 @@ class Defter:
             if s._coz(ust)[2] == r['metin']:
                 cop.unlink(missing_ok=True)
             else:                                       # geri dönen yazı çöptekinden farklı: o da kaybolmasın
-                os.replace(cop, cop.with_name(f'Önceki yazı {i} {uuid.uuid4().hex[:8]}.yedek'))
+                s._yedek(cop, f'Önceki yazı {i}')
+
+    def _yedek(s, y, ad):
+        """Kaybolmaması gereken dosyayı çöpe kaldırır. Çöpe girdiği an adında durur: dosyanın kendi tarihi eskiyse ilk bakım silerdi."""
+        k = s.veri / 'cop'
+        k.mkdir(exist_ok=True)
+        shutil.move(str(y), str(k / f'{ad} {uuid.uuid4().hex[:8]} {int(time.time())}.yedek'))
 
     def _yerine(s, y, icerik, yedek):
         """Dosyayı tek adımda değiştirir, yerinden çıkan hâli yedekte bırakır."""
         g = y.with_name(f'.{uuid.uuid4().hex[:8]}.tmp')
         yaz(g, icerik)
-        if not ctypes.windll.kernel32.ReplaceFileW(str(y), str(g), str(yedek), 0, None, None):
+        if not sistem.degistir(y, g, yedek):
             if y.exists():
                 os.replace(y, yedek)
             try:
@@ -545,6 +613,7 @@ class Defter:
                     continue
                 giden.append(i)
                 s.db.execute('update nt set sil=1, sg=mv where id=?', (i,))
+                s.db.execute('delete from dal where id=?', (i,))
                 s._bas(i, 'yer')
                 s._dizin(i)
                 s._dosyaya(i)
@@ -659,6 +728,7 @@ class Defter:
                 for i in v['idler']:
                     if s._r(i)['sil']:
                         s.db.execute('update nt set sil=0 where id=?', (i,))
+                        s.db.execute('delete from dal where id=?', (i,))
                         s._bas(i, 'yer')
                         s._dizin(i)
                         s._dosyaya(i)
@@ -720,6 +790,7 @@ class Defter:
         """Klasöre bakar. Dönen: değişen not sayısı. Toplu kaybolma (disk çıkması, klasör taşınması) silme sayılmaz."""
         with s._t():
             if not s.kok.is_dir():
+                s.bilgi('kok_gitti', '1')
                 return 0
             s._adi_toparla()
             bilinen = {r['yol']: r for r in s.db.execute('select id, yol, oz, mt, boy, dis from nt where sil=0 and yol is not null').fetchall()}
@@ -806,7 +877,10 @@ class Defter:
             for i in [i for i in s.yok if not s.kapali and '/' not in i and i not in {r['id'] for r in eksik}]:
                 s.yok.pop(i)
             kesin = [r for r in eksik if simdi - s.yok.setdefault(r['id'], simdi) >= bekleme]
-            if s.kayip or len(kesin) > max(5, .3 * len(bilinen)):      # bir kez sorulduysa, dosyaların bir kısmı dönse de kalanı kendiliğinden silinmez
+            gitti = s.bilgi('kok_gitti')
+            if gitti and not eksik and not s.kapali:
+                s.bilgi('kok_gitti', '')                # hepsi yerinde
+            if s.kayip or gitti or len(kesin) > max(5, .3 * len(bilinen)) or 1 < len(kesin) == len(bilinen):      # bir kez sorulduysa, dosyaların bir kısmı dönse de kalanı kendiliğinden silinmez
                 yok = {r['id'] for r in eksik}
                 L = [i for i in s.kayip if i in yok]
                 L += [r['id'] for r in kesin if r['id'] not in L]
@@ -823,6 +897,7 @@ class Defter:
                     else:
                         s._cope(r['id'])
                         s.db.execute('update nt set sil=1, sg=mv, yol=null, oz=null where id=?', (r['id'],))
+                        s.db.execute('delete from dal where id=?', (r['id'],))
                         s._bas(r['id'], 'yer')
                         s._dizin(r['id'])
                         s._islem('sil', idler=[r['id']])
@@ -835,7 +910,7 @@ class Defter:
         """Dosyası dışarıda silinen notun yazısı 30 gün çöpte durur."""
         c, icerik = s.veri / 'cop' / f'{i}.md', s._govde(s._r(i))
         if c.exists() and s._oku(c) != icerik:          # yarım kalmış bir silmeden kalan yazı ezilmez
-            os.replace(c, c.with_name(f'Önceki yazı {i} {uuid.uuid4().hex[:8]}.yedek'))
+            s._yedek(c, f'Önceki yazı {i}')
         yaz(c, icerik)
 
     def kayip_karar(s, geri):
@@ -857,16 +932,30 @@ class Defter:
                     s.sil(i)
             s.kayip = []
             s.bilgi('kayip', '[]')
+            s.bilgi('kok_gitti', '')
         s._haber(tur='kayip', sayi=0)
 
     def bakim(s, gun=30):
-        """Çöpü ve geri alma geçmişini eskiyince boşaltır."""
+        """Çöpü ve geri alma geçmişini eskiyince boşaltır. Geri getirilemeyecek notun yazısı dizinden de silinir, yalnız silindiği bilinir."""
         sinir = time.time() - gun * 86400
-        with s.k:
-            for y in (s.veri / 'cop').glob('*.md'):
-                if y.stat().st_mtime < sinir:
+        with s._t():
+            for y in [*(s.veri / 'cop').glob('*.md'), *(s.veri / 'cop').glob('*.yedek')]:
+                an = re.search(r' (\d{10})$', y.stem) if y.suffix == '.yedek' else None
+                if (int(an[1]) if an else y.stat().st_mtime) < sinir:
                     y.unlink(missing_ok=True)
             s.db.execute('delete from gecmis where an<?', (s.saat() - gun * 86400,))
+            dursun = {y.stem for y in (s.veri / 'cop').glob('*.md')} | {i for r in s.db.execute("select veri from gecmis where tur='sil'") for i in json.loads(r['veri'])['idler']}
+            L = [r['id'] for r in s.db.execute("select id from nt where sil=1 and yz<? and metin<>?", ((s.saat() - gun * 86400) * 1000, SILINDI)) if r['id'] not in dursun]
+            for i in L:                                 # sürümü durur: eski bir paket yazıyı geri getiremez
+                s.db.execute("update nt set metin=?, konu=?, dalga=null, sure=null, neden=null, oner=null, kusku=null where id=?", (SILINDI, KUTU, i))
+                s.db.execute("update dal set veri=json_set(veri, '$.L', json('[]')) where id=?", (i,))
+            for r in s.db.execute('select id, veri from dal').fetchall():      # yaşayan notun yanında kalmış silinmiş yazılar
+                x = json.loads(r['veri'])
+                kalan = [a for a in x['L'] or [] if a['mz'] >= (s.saat() - gun * 86400) * 1000 or not _olu(a, x['K'])]
+                if x['L'] and kalan and len(kalan) < len(x['L']):
+                    s.db.execute('update dal set veri=? where id=?', (json.dumps(dict(x, L=kalan), ensure_ascii=False), r['id']))
+            if L:
+                s.db.execute("insert into ara(ara) values('optimize')")     # arama dizini silinen sözleri birleşene kadar tutar
 
     # ---- eşitleme yazmaçları
 
@@ -879,69 +968,108 @@ class Defter:
 
     def ayir(s, u):
         """Veri eski bir yedekten dönmüş; `u`, unuttuğumuz kendi geçmişimizden geliyor. Sürüm sayıları burada karşılaştırılamaz.
-        Buradaki yazı daha yeniyse yedekten sonra yazılmıştır: o kalır, `u` yazısı da ayrı not olur."""
+        Buradaki yazı daha yeniyse yedekten sonra yazılmıştır: o kalır, `u` yazısı da ayrı not olur.
+        Buradaki silinmişse `u` yalnız aynı sayıyı taşıyorsa ayrılır: silen onu hiç görmemiştir. Sayısı küçükse zaten bildiğimiz eski hâl olabilir."""
         with s._t():
             if not s.db.execute('select 1 from nt where id=?', (u['id'],)).fetchone():
                 return
             s._tazele(u['id'])
             r, yeni = s._r(u['id']), []
             if not r['sil'] and r['mz'] > u['mz'] and r['metin'] != u['metin']:
-                if u['mv']:
+                if u['mv'] and not u['sil']:
                     s._kopya(u, dict(konu=r['konu']))
                 yeni.append('mv')
+            elif r['sil'] and not u['sil'] and r['mz'] > u['mz'] and r['metin'] != u['metin'] and any(c in s.kimlikler and json.loads(r['mv']).get(c) == n for c, n in u['mv'].items()):
+                s._kopya(u, u)
             if r['yz'] > u['yz'] and (r['konu'], r['sil']) != (u['konu'], u['sil']):
                 yeni.append('yv')
             for a in yeni:
                 v = json.loads(r[a])
                 v[s.cihaz] = v.get(s.cihaz, 0) + 1
                 s.db.execute(f'update nt set {a}=? where id=?', (json.dumps(v), r['id']))
+                if r['sil']:
+                    s.db.execute('delete from dal where id=?', (r['id'],))
+                else:
+                    s._dal_kes(r['id'], 'metin' if a == 'mv' else 'yer')
             if yeni:
                 s._sirala(r['id'])
 
     def durum(s, i):
         """Bir notun başka cihaza gidecek tam hâli."""
-        r = s._r(i)
-        u = dict(id=i, tarih=r['tarih'], cakisma=r['cakisma'], metin=r['metin'], mv=json.loads(r['mv']), mz=r['mz'], mc=r['mc'], konu=r['konu'], renk=s.renk(r['konu']), sil=r['sil'], sg=json.loads(r['sg']), yv=json.loads(r['yv']), yz=r['yz'], yc=r['yc'],
-                 dalga=json.loads(r['dalga'] or 'null'), sure=r['sure'], kaynak=r['kaynak'])
-        if u['sil'] and i in json.loads(s.bilgi('esit_sade') or '[]'):      # başka kasadayken silindi: silindiği bilinir, orada yazılmış olan bu kasaya girmez
-            u.update(metin='Silindi', mv={}, konu=KUTU, renk=None, dalga=None, sure=None)
+        u, r = s._hal(i), s.db.execute('select veri from dal where id=?', (i,)).fetchone()
+        x = json.loads(r['veri']) if r else {}
+        if s._yazisiz(u):                               # öteki cihaz yalnız silindiğini ve hangi sürüme kadar (tv) silindiğini öğrenir
+            u.update(metin=SILINDI, tv=u['mv'], mv={}, konu=KUTU, renk=None, dalga=None, sure=None)
+            if len(x.get('K') or []) > 1:               # ayrı ayrı silinmiş: tek silme sayılırsa birinin geri alınması boşa gider
+                u['dal'] = dict(L=[], K=x['K'])
+        else:
+            if x.get('L'):                              # yan yana duran yazılar ve bilinen silmeler de gider: alan da aynı kararı verir
+                u['dal'] = dict(L=x['L'], K=x['K'])
+            if x.get('ys') and not u['sil']:
+                u['ys'] = 1                             # yazısı yaşıyor ama yerin son sözü silmekti
         return u
+
+    def _hal(s, i):
+        r = s._r(i)
+        return dict(id=i, tarih=r['tarih'], cakisma=r['cakisma'], metin=r['metin'], mv=json.loads(r['mv']), mz=r['mz'], mc=r['mc'], konu=r['konu'], renk=s.renk(r['konu']), sil=r['sil'], sg=json.loads(r['sg']), yv=json.loads(r['yv']), yz=r['yz'], yc=r['yc'],
+                    dalga=json.loads(r['dalga'] or 'null'), sure=r['sure'], kaynak=r['kaynak'])
 
     def birles(s, u):
         """Başka cihazdan gelen hâli birleştirir. Sıradan bağımsızdır: her cihaz aynı sonuca varır. Dönen: değişti mi."""
         with s._t():
             s._gordum(max(u['mz'], u['yz']))
-            var = s.db.execute('select * from nt where id=?', (u['id'],)).fetchone()
-            if var:
+            renk = u.get('renk') if re.fullmatch(r'#[0-9A-Fa-f]{6}', str(u.get('renk'))) else None
+            if renk:                                    # iki cihaz aynı konuyu ayrı renkle açmışsa ikisi de aynı renge varır
+                s.konu_adi(u['konu'], renk=renk)
+                s.db.execute('update konu set renk=min(renk, ?) where anahtar=?', (renk, kat(temiz_ad(u['konu']))))
+            e = None
+            if s.db.execute('select 1 from nt where id=?', (u['id'],)).fetchone():
                 s._tazele(u['id'])
-                e = s.durum(u['id'])
-            else:
-                e = None
-            y = dict(u) if e is None else dict(e)
+                e = s._hal(u['id'])
+            bos, silik = e is not None and s._yazisiz(e), bool(u['sil']) and u['metin'] == SILINDI
+            L, K, ys = s._dal(e, bos) if e else ([], [], u['sil'])
+            once, bilinen, uy, x = L, K, int(u.get('ys') or u['sil']), u.get('dal')
+            gelen = [tuple(k) for k in x['K']] if x else [(u.get('tv') or u['mv'], u['yv'])] if u['sil'] else []
+            L = _birik([*L, *(x['L'] if x else [] if silik else [_yazi(u)])])
+            K = _silme([*K, *gelen], L)
+            y = dict(u if e is None else e)
+            for v in (u['mv'], *(a['mv'] for a in L), *(m for m, _ in gelen)):
+                y['mv'] = birlesik(y['mv'], v)
             if e is not None:
-                ileri, geri = kapsar(u['mv'], e['mv']), kapsar(e['mv'], u['mv'])
-                if ileri and not geri:
-                    y.update(metin=u['metin'], mz=u['mz'], mc=u['mc'])
-                elif ileri == geri and u['metin'] != e['metin']:       # iki cihaz aynı yazıyı ayrı ayrı değiştirmiş: ikisi de kalır
-                    once, sonra = sorted((e, u), key=lambda q: (q['mz'], q['mc'], ozet(q['metin'])))
-                    y.update(metin=sonra['metin'], mz=sonra['mz'], mc=sonra['mc'])
-                    s._kopya(once, y)
-                elif ileri == geri:
-                    y.update(mz=max(u['mz'], e['mz']), mc=max(u['mc'], e['mc']))
-                y['mv'] = birlesik(u['mv'], e['mv'])
                 ileri, geri = kapsar(u['yv'], e['yv']), kapsar(e['yv'], u['yv'])
-                if (ileri and not geri) or (ileri == geri and (u['yz'], u['yc'], u['konu'], u['sil']) > (e['yz'], e['yc'], e['konu'], e['sil'])):      # sürümler eşitken de: iki cihaz aynı kopyayı ayrı konularda açmış olabilir
-                    y.update({a: u[a] for a in ('konu', 'renk', 'sil', 'sg', 'yz', 'yc')})
+                if ileri and not geri or ileri == geri and (u['yz'], u['yc'], u['konu'], uy) > (e['yz'], e['yc'], e['konu'], ys):      # sürümler eşitken de: iki cihaz aynı kopyayı ayrı konularda açmış olabilir
+                    y.update({a: u[a] for a in ('konu', 'renk', 'sg', 'yz', 'yc')})
+                    ys = uy
                 y['yv'] = birlesik(u['yv'], e['yv'])
-                y.update({a: e[a] if e[a] is not None else u.get(a) for a in ('dalga', 'sure', 'kaynak')})
-            gorunen = int(bool(y['sil']) and kapsar(y['sg'], y['mv']))          # silindikten sonra yazısı değiştiyse not yaşar
+            else:
+                ys = uy
+            diri = [a for a in L if not _olu(a, K)]
+            ys = ys if L else 1
+            y['sil'] = int(bool(ys) and not diri)           # silmeyi görmeden değiştirilen yazı yaşar
+            if e is not None:
+                y.update({a: e[a] if e[a] is not None else u.get(a) for a in (('kaynak',) if bos and y['sil'] else ('dalga', 'sure', 'kaynak'))})
+            if y['sil']:
+                y['sg'] = y['mv']
+                if bos:                                 # yazısı burada temizlenmiş: silindiği bilinen eski yazı geri gelmez
+                    L = [a for a in L if a in once or not any(kapsar(k, a['mv']) for k, _ in bilinen)]
+                son = []
+            else:
+                son = diri or L[:1]
+                y['metin'], y['mz'], y['mc'] = (son[0][a] for a in ('metin', 'mz', 'mc'))
+            if L and y['sil'] and not bos:
+                y['metin'], y['mz'], y['mc'] = (L[0][a] for a in ('metin', 'mz', 'mc'))
+            if e is not None and kapsar(u['mv'], y['mv']) and kapsar(u['yv'], y['yv']) and all(u.get(a) == y[a] for a in ('metin', 'dalga', 'sure', 'kaynak')):
+                s.db.execute('delete from sira where id=?', (u['id'],))      # gelen, bizdekinin aynısı ya da yenisi: göndereceğimiz kalmadı
+            s._kopyalar(e or u, once, y, son)
+            tam = K == [(y['mv'], y['yv'])] and (not L if bos or e is None and silik else len(L) == 1 and L[0]['mv'] == y['mv']) if y['sil'] else len(L) == 1 and L[0]['mv'] == y['mv'] and bool(diri)
+            if tam and ys == y['sil']:                  # satırın kendisi her şeyi anlatıyor
+                s.db.execute('delete from dal where id=?', (y['id'],))
+            else:
+                s.db.execute('insert or replace into dal values(?,?)', (y['id'], json.dumps(dict(L=L, K=K, ys=ys), ensure_ascii=False)))
             if e is not None and {a: y[a] for a in e if a != 'renk'} == {a: e[a] for a in e if a != 'renk'}:
                 return False
-            yeni_konu = not s.db.execute('select 1 from konu where anahtar=?', (kat(y['konu']),)).fetchone()
             konu = s.konu_adi(y['konu'])
-            if yeni_konu and konu != KUTU and re.fullmatch(r'#[0-9A-Fa-f]{6}', str(y.get('renk'))):
-                s.db.execute('update konu set renk=? where anahtar=?', (y['renk'], kat(konu)))
-            deger = (konu, y['metin'], y['tarih'], json.dumps(y['mv']), y['mz'], y['mc'], json.dumps(y['yv']), y['yz'], y['yc'], gorunen, json.dumps(y['sg']), y.get('cakisma'), json.dumps(y.get('dalga')), y.get('sure'), y.get('kaynak'))
+            deger = (konu, y['metin'], y['tarih'], json.dumps(y['mv']), y['mz'], y['mc'], json.dumps(y['yv']), y['yz'], y['yc'], y['sil'], json.dumps(y['sg']), y.get('cakisma'), json.dumps(y.get('dalga')), y.get('sure'), y.get('kaynak'))
             if e is None:
                 s.db.execute('insert into nt(konu, metin, tarih, mv, mz, mc, yv, yz, yc, sil, sg, cakisma, dalga, sure, kaynak, id) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', (*deger, y['id']))
             else:
@@ -954,10 +1082,52 @@ class Defter:
             s._dosyaya(y['id'])
             return True
 
+    def _yazisiz(s, e):
+        """Silinmiş ve bu kasada yazısı yok: ya temizlenmiş ya da başka kasadayken silinmiş (orada yazılan burada geri gelmez)."""
+        return bool(e['sil']) and (e['metin'] == SILINDI or e['id'] in json.loads(s.bilgi('esit_sade') or '[]'))
+
+    def yazisiz_yap(s, idler, ekle=False):
+        """Başka kasadayken silinmiş notlar: bu kasaya yalnız silindikleri gider. Kasa değişince (ekle=False) öteki kasada notların yanında kalmış yazılar da unutulur."""
+        s.bilgi('esit_sade', json.dumps([*(json.loads(s.bilgi('esit_sade') or '[]') if ekle else []), *idler]))
+        if ekle:
+            s.db.executemany('delete from dal where id=?', [(i,) for i in idler])
+        else:
+            s.db.execute('delete from dal')
+
+    def _dal(s, e, bos):
+        """Bir notun birleştirme hâli: L yan yana duran yazılar, K bilinen silmeler, ys yerin son sözü silmek mi. Satırdaki sayaç hepsinin
+        toplamıdır; hangi yazının hangisini geçersiz kıldığını tek başına söylemez. Satır yetiyorsa `dal` tablosunda kaydı olmaz."""
+        r = s.db.execute('select veri from dal where id=?', (e['id'],)).fetchone()
+        x = json.loads(r['veri']) if r else {}
+        if x.get('L') is not None:
+            return x['L'], [tuple(k) for k in x['K']], x['ys']
+        return [] if bos else [_yazi(e)], [(e['mv'], e['yv'])] if e['sil'] else [], x.get('ys', e['sil'])
+
+    def _kopyalar(s, e, once, y, son):
+        """İki cihaz aynı yazıyı ayrı ayrı değiştirmişse ikisi de kalır: yenisi notta, öteki aynı konuda bir kopyada. Yerini yeni yazıya bırakan ve daha
+        hiçbir yere gönderilmemiş kopya kalkar."""
+        ayri = [a for a in son if a['metin'] != y['metin']]
+        for a in once:
+            if a['metin'] == e['metin'] or e['konu'] == y['konu'] and any(b['metin'] == a['metin'] for b in ayri):
+                continue
+            i = _kopya_kimligi(dict(a, id=e['id']))
+            k = s.db.execute('select * from nt where id=? and id in (select id from sira)', (i,)).fetchone()
+            if k and k['cakisma'] == e['id'] and k['metin'] == a['metin'] and json.loads(k['mv']) == json.loads(k['yv']) == {'çakışma': 1}:
+                s.db.execute('update nt set sil=1 where id=?', (i,))
+                s._dosyaya(i)
+                for t in ('sira', 'ara', 'nt'):
+                    s.db.execute(f'delete from {t} where id=?', (i,))
+        for a in ayri:
+            s._kopya(dict(a, id=e['id'], tarih=e['tarih']), y)
+
     def _kopya(s, eski, y):
         """Çakışmada geride kalan yazı ayrı bir not olur. Kimliği içeriğinden türediği için her cihazda aynı çıkar."""
-        i = hashlib.sha256(f"{eski['id']}|{eski['metin']}".encode()).hexdigest()[:20]
-        if s.db.execute('select 1 from nt where id=?', (i,)).fetchone():
+        i = _kopya_kimligi(eski)
+        r = s.db.execute('select sil, yz from nt where id=?', (i,)).fetchone()
+        if r and r['sil'] and eski['mz'] > r['yz']:     # kopyası silindikten sonra aynı yazı yeniden yazılmış
+            i = _kopya_kimligi(dict(eski, id=f"{eski['id']}|{eski['mz']}"))
+            r = s.db.execute('select 1 from nt where id=?', (i,)).fetchone()
+        if r:
             return
         v = {'çakışma': 1}
         s.birles(dict(id=i, tarih=eski['tarih'], cakisma=eski['id'], metin=eski['metin'], mv=v, mz=eski['mz'], mc=eski['mc'], konu=y['konu'], renk=y.get('renk'), sil=0, sg={}, yv=v, yz=eski['mz'], yc=eski['mc']))

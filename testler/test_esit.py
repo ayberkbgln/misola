@@ -1,11 +1,14 @@
 """Eşitleme: her cihazın kendi bulut kopyası var, dosyalar aralarında rastgele sırayla ve gecikerek taşınır."""
-import json, os, random, shutil, sys, unittest, uuid
+import atexit, gc, json, os, random, shutil, threading, unittest, uuid
 from pathlib import Path
+from unittest.mock import Mock, patch
 from ortak import GECICI
+from misola import yer as Y
 from misola import esit as E
 from misola.ayar import Ayar
 from misola.defter import Defter
 os.fsync = lambda f: None
+atexit.register(gc.collect)
 
 class Cihaz:
     def __init__(s, kok, ad):
@@ -32,7 +35,16 @@ def kur(n=2):
     for c in L[1:]: tasi(L[0], c); c.e.katil(c.bulut, an)
     return L, an
 
+def gelecek(a, an):
+    with patch.object(E.time, 'time', return_value=an):
+        a.e.tur()
+
 class T(unittest.TestCase):
+    def test_bulut_klasoru(s):
+        s.assertTrue(Path(E.bulut_klasoru()).is_dir())
+        with patch.object(E, 'bulutlar', lambda: [GECICI / 'yok', GECICI]):
+            s.assertEqual(E.bulut_klasoru(), str(GECICI))
+
     def test_gider_gelir(s):
         (a, b), _ = kur(); i = a.d.ekle('Boru al', 'Bahçe', dalga=[1, 50, 99], kaynak='ses'); yay([a, b]); n = b.d.not_(i); s.assertEqual((n['metin'], n['konu'], n['dalga'], n['renk']), ('Boru al', 'Bahçe', [1, 50, 99], a.d.renk('Bahçe'))); s.assertIn('Boru al', (b.d.kok / n['yol']).read_text('utf-8'))
         b.d.duzenle(i, 'Boru aldım'); a.d.tasi(i, 'Ev'); yay([a, b]); s.assertEqual(a.hal(), b.hal()); s.assertEqual((a.d.not_(i)['metin'], b.d.not_(i)['konu']), ('Boru aldım', 'Ev')); b.d.sil(i); yay([a, b]); s.assertEqual(a.metinler(), []); s.assertEqual(a.e.bekleyen(), 0)
@@ -89,11 +101,11 @@ class T(unittest.TestCase):
     def test_topla(s):
         (a, b), _ = kur(); E.TOPLA, t = 5, E.TOPLA; i = [a.d.ekle(f'n{k}', 'X') for k in range(3)]
         for k in range(8): a.d.duzenle(i[0], f'sürüm {k}'); a.e.tur()
-        k = a.bulut / E.ALT / a.d.cihaz; n = len(list(k.iterdir())); a.e._topla(a.e.kok); s.assertEqual(len(list(k.iterdir())), n); an = json.loads(a.d.bilgi('esit_sil'))['an']; a.e._topla(a.e.kok, an + E.SILME + 9); s.assertLess(len(list(k.iterdir())), 6); yay([a, b]); s.assertEqual(a.hal(), b.hal()); s.assertEqual(b.metinler(), ['n1', 'n2', 'sürüm 7']); E.TOPLA = t
+        k = a.bulut / E.ALT / a.d.cihaz; n = len(list(k.iterdir())); a.e.tur(); s.assertEqual(len(list(k.iterdir())), n); an = json.loads(a.d.bilgi('esit_sil'))['an']; gelecek(a, an + E.SILME + 9); s.assertLess(len(list(k.iterdir())), 6); yay([a, b]); s.assertEqual(a.hal(), b.hal()); s.assertEqual(b.metinler(), ['n1', 'n2', 'sürüm 7']); E.TOPLA = t
     def test_yarim_yazma(s):
-        (a, b), _ = kur(); a.d.ekle('x', 'X'); asil, k = E.yaz, a.d.cihaz
+        (a, b), _ = kur(); a.d.ekle('x', 'X'); asil, k = Y.yaz, a.d.cihaz
         def patla(y, v): asil(y, v); raise OSError('disk')
-        E.yaz = patla; s.assertEqual(a.e.tur(), 'yok'); E.yaz = asil; s.assertEqual(a.e.bekleyen(), 1); yay([a, b]); s.assertEqual(b.metinler(), ['x']); s.assertEqual(a.d.cihaz, k)
+        Y.yaz = patla; s.assertEqual(a.e.tur(), 'yok'); Y.yaz = asil; s.assertEqual(a.e.bekleyen(), 1); yay([a, b]); s.assertEqual(b.metinler(), ['x']); s.assertEqual(a.d.cihaz, k)
     def test_disaridakiler_gitmez(s):
         (a, b), _ = kur(); (a.d.kok / 'Günlük').mkdir(); (a.d.kok / 'Günlük' / 'özel.md').write_text('benim', 'utf-8'); a.d.tara(); yay([a, b]); s.assertEqual(b.metinler(), []); s.assertEqual(a.metinler(), ['benim'])
     # ---- incelemede bulunan açıklar
@@ -118,7 +130,7 @@ class T(unittest.TestCase):
     def test_bozuk_tam_kopya_eskileri_sildirmez(s):
         (a, b), _ = kur(); E.TOPLA, t = 5, E.TOPLA; i = a.d.ekle('x', 'X')
         for k in range(7): a.d.duzenle(i, f'sürüm {k}'); a.e.tur()
-        bek = json.loads(a.d.bilgi('esit_sil')); k = a.bulut / E.ALT / a.d.cihaz; y = k / f"{bek['yeni'][0]}.mis"; y.write_bytes(y.read_bytes()[:-3]); a.e._topla(a.e.kok, bek['an'] + E.SILME + 9); s.assertTrue(all((k / f'{e}.mis').exists() for e in bek['eski'])); E.TOPLA = t
+        bek = json.loads(a.d.bilgi('esit_sil')); k = a.bulut / E.ALT / a.d.cihaz; y = k / f"{bek['yeni'][0]}.mis"; y.write_bytes(y.read_bytes()[:-3]); gelecek(a, bek['an'] + E.SILME + 9); s.assertTrue(all((k / f'{e}.mis').exists() for e in bek['eski'])); E.TOPLA = t
     def test_dizin_kaybi_once_eslesme(s):
         (a, b), _ = kur(); i = a.d.ekle('eski', 'X'); yay([a, b]); a.d.kapat(); y = next(a.d.kok.rglob('*.md')); y.write_text(y.read_text('utf-8').replace('eski', 'yerelde yazılan'), 'utf-8')
         for q in (a.y / 'veri').glob('misola.db*'): q.unlink()
@@ -176,6 +188,256 @@ class T(unittest.TestCase):
         a.d.birles(u)
         s.assertEqual(a.metinler(), ['Yedekten sonra yazdım'])
 
+    def test_silinen_not_ayni_anda_tasinirsa(s):
+        """Başka klasördeyken değiştirilip silinen notu öteki cihaz sonradan taşımış: taşınan, kendi yazısıyla yaşar."""
+        (a, b), an = kur()
+        i = a.d.ekle('Boru al')
+        yay([a, b])
+        a.e.kur(a.y / 'baska')
+        a.d.duzenle(i, 'Yalnız ikinci klasöre yazdım')
+        a.d.sil(i)
+        b.d.saat = lambda x=b.d.saat: x() + 60
+        b.d.tasi(i, 'Ev')
+        b.e.tur()
+        tasi(b, a)
+        a.e.katil(a.bulut, an)
+        yay([a, b])
+        s.assertEqual((a.hal()[i], b.hal()[i]), (('Boru al', 'Ev', 0),) * 2)
+
+    def test_iki_klasorde_de_olan_not_silinirse(s):
+        """Notu ikinci klasöre başka cihaz taşımış. İkincide silinince birincidekiler de öğrenir, yazısı sızmaz."""
+        (a, b, c), an = kur(3)
+        yay([a, b, c])
+        an2 = a.e.kur(a.y / 'baska')
+        i = b.d.ekle('Boru al')
+        yay([b, c])
+        s.assertIn(i, c.hal())
+        shutil.copytree(a.y / 'baska', b.y / 'baska')
+        b.e.katil(b.y / 'baska', an2)
+        b.e.tur()
+        shutil.copytree(b.y / 'baska', a.y / 'baska', dirs_exist_ok=True)
+        a.e.tur()
+        a.d.duzenle(i, 'Yalnız ikinci klasöre yazdım')
+        a.d.sil(i)
+        tasi(c, a)
+        a.e.katil(a.bulut, an)
+        yay([a, c])
+        s.assertEqual(c.hal()[i], ('Boru al', 'Gelen Kutusu', 1))
+        s.assertFalse(json.loads(a.d.bilgi('esit_haric')))
+
+    def test_ilk_paketi_silinmisse(s):
+        """Birinci klasöre önce silinmiş, sonra geri alınmış hâli giden not ikincide silinince birincidekiler yine öğrenir."""
+        (a, b, c), an = kur(3)
+        yay([a, b, c])
+        an2 = a.e.kur(a.y / 'baska')
+        i = b.d.ekle('Boru al')
+        b.d.sil(i)
+        yay([b, c])
+        b.d.geri_al()
+        yay([b, c])
+        s.assertEqual(c.hal()[i][2], 0)
+        shutil.copytree(a.y / 'baska', b.y / 'baska')
+        b.e.katil(b.y / 'baska', an2)
+        b.e.tur()
+        shutil.copytree(b.y / 'baska', a.y / 'baska', dirs_exist_ok=True)
+        a.e.tur()
+        a.d.sil(i)
+        tasi(c, a)
+        a.e.katil(a.bulut, an)
+        yay([a, c])
+        s.assertEqual(c.hal()[i][2], 1)
+
+    def test_yazilamayan_not_digerlerini_tutmaz(s):
+        (a, b), _ = kur()
+        i, j = a.d.ekle('bir', 'Plan'), a.d.ekle('iki', 'Ev')
+        k = b.d.ekle('üç', 'Ev')
+        engel = b.d.kok / 'Plan'
+        engel.write_text('kullanıcının kendi dosyası', 'utf8')
+        yay([a, b])
+        s.assertEqual((b.metinler(), a.metinler()), (['iki', 'üç'], ['bir', 'iki', 'üç']))
+        s.assertEqual(engel.read_text('utf8'), 'kullanıcının kendi dosyası')
+        engel.unlink()
+        yay([a, b])
+        s.assertEqual(b.metinler(), ['bir', 'iki', 'üç'])
+        s.assertFalse(b.e.bozuk)
+
     def test_kasa_degisip_donerse(s):
         (a, b), an = kur(); i = a.d.ekle('bir', 'X'); yay([a, b]); b2 = a.y / 'baska'; b2.mkdir(); a.e.kur(b2); a.d.duzenle(i, 'iki'); a.e.tur(); k = a.d.cihaz; a.e.katil(a.bulut, an); yay([a, b]); s.assertEqual(a.d.cihaz, k); s.assertEqual((a.metinler(), b.metinler()), (['iki'], ['iki']))
+
+def ornek():
+    ham, kasa = bytes(range(16)), bytes(range(16, 28)).hex()
+    sid, k, n = bytes(range(8)), bytes(range(32, 64)), bytes(range(64, 76))
+    cihaz, i = 'masa-1', '1234567890abcdef1234'
+    a = dict(id=i, tarih='2026-12-29T10:11:12', cakisma=None, metin='İğde ağacı 🌿\nÇayı unutma!',
+             mv={cihaz: 1}, mz=1234567890123, mc=cihaz, konu='Bahçe', renk='#7CE0B8', sil=0, sg={},
+             yv={cihaz: 1}, yz=1234567890123, yc=cihaz, dalga=[0, 100, 12], sure=2.5, kaynak='ses')
+    b = dict(a, id='b' * 20, sil=1, sg={cihaz: 1}, metin='Silindi', mv={}, tv={cihaz: 1},
+             konu='Gelen Kutusu', renk=None, yv={cihaz: 2}, yz=a['yz'] + 1, dalga=None, sure=None)
+    c = dict(a, id='c' * 20, cakisma=i, metin='Kahve al ☕', mv={'çakışma': 1}, yv={'çakışma': 1})
+    with patch.object(E.secrets, 'token_bytes', side_effect=[sid, k, n, bytes(range(76, 88)), bytes(range(88, 100))]):
+        kod = E.KodB()
+        yer = Mock()
+        E.cevapla(yer, kasa, ham, sid, k)
+        ad, cevap = yer.yaz.call_args.args
+        paketler = []
+        for j, L in enumerate(([a, b], [c]), 1):
+            yol = f'{cihaz}/{j:08d}-{j:012x}'
+            paketler.append(dict(ad=yol + '.mis', hex=E._paket(ham, kasa, yol, L).hex(), notlar=L))
+    iv = bytes(range(100, 112))
+    v = iv + E._sifre(ham, kasa).encrypt(iv, b'misola', kasa.encode())
+    return dict(ham=ham.hex(), kasa=kasa, kasa_json=json.dumps(dict(surum=1, kasa=kasa, dene=v.hex())),
+                paketler=paketler, kod_a=E.kod_a(ham), kod_b=kod.yazi, sid=sid.hex(), k=k.hex(), n=n.hex(),
+                cevap_ad=ad, cevap_json=cevap.decode())
+
+
+class Ek(unittest.TestCase):
+    def test_ornek(s):
+        o = json.loads((Path(__file__).parent / 'veri/esit_ornek.json').read_text('utf8'))
+        s.assertEqual(ornek(), o)
+        _, ham = E.kod_oku(o['kod_a'])
+        s.assertEqual(E._dene(o['kasa_json'].encode(), ham), o['kasa'])
+        for d in o['paketler']:
+            s.assertEqual(E._coz(ham, o['kasa'], d['ad'][:-4], bytes.fromhex(d['hex'])), d['notlar'])
+        with patch.object(E.secrets, 'token_bytes', side_effect=E.kod_oku(o['kod_b'])[1:]):
+            b = E.KodB()
+        yer = Y.KlasorYeri(GECICI / uuid.uuid4().hex)
+        yer.yaz(o['cevap_ad'], o['cevap_json'].encode())
+        s.assertEqual(b.dene(yer), ham)
+
+    def test_kod(s):
+        (a, b), an = kur()
+        yer, kod = Y.KlasorYeri(a.bulut), E.KodB()
+        _, sid, k = E.kod_oku(kod.yazi)
+        s.assertEqual(E.kod_oku(E.kod_a(a.e.ham)), ('A', a.e.ham))
+        s.assertRaises(E.AnahtarYanlis, E.kod_oku, kod.yazi[:-1])
+        E.cevapla(yer, a.e.kasa, a.e.ham, sid, b'0' * 32)
+        s.assertIsNone(kod.dene(yer))
+        d = next(d for d in yer.liste() if d.ad.startswith('es-'))
+        yer.sil(d)
+        E.cevapla(yer, a.e.kasa, a.e.ham, sid, k)
+        s.assertEqual(kod.dene(yer), a.e.ham)
+        s.assertTrue(kod.bekle(yer, b.e, threading.Event()))
+        s.assertNotIn(kod.dosya, yer.liste())
+        E.cevapla(yer, a.e.kasa, a.e.ham, sid, k)
+        s.assertEqual(b.e.anahtar(), an)
+        kod.son = 0
+        s.assertIsNone(kod.dene(yer))
+        gelecek(a, E.time.time() + 3610)
+        s.assertEqual([d.ad for d in yer.liste()], ['kasa.json'])
+
+    def test_klasor(s):
+        (a, b), _ = kur()
+        yer = Y.KlasorYeri(a.bulut)
+        d, = yer.liste()
+        s.assertRaises(FileExistsError, yer.yaz, d.ad, b'')
+        s.assertRaises(ValueError, yer.oku, d, 1)
+        s.assertRaises(ValueError, yer.yaz, '../dis', b'')
+        a.a.koy(esit=dict(acik=True, klasor=str(a.bulut)))
+        s.assertEqual(a.e.tur(), 'tamam')
+
+    def test_zlib(s):
+        ham, k, ad, n = bytes(16), 'a' * 24, 'c/00000001-' + '0' * 12, bytes(12)
+        z = E.zlib.compress(E._acik(ornek()['paketler'][0]['notlar']))
+        for q in (z[:-1], z + b'fazla', z + z):
+            b = E.BAS + n + E._sifre(ham, k).encrypt(n, q, f'misola1|{k}|{ad}'.encode())
+            s.assertRaises(ValueError, E._coz, ham, k, ad, b)
+
+    def test_yarim_baglama(s):
+        for alan in ('ayar', 'dizin'):
+            a = Cihaz(GECICI / uuid.uuid4().hex, 'a')
+            a.d.ekle('Önceden var')
+            with patch.object(a.a if alan == 'ayar' else a.d, 'koy' if alan == 'ayar' else '_sirala', side_effect=OSError):
+                s.assertRaises(OSError, a.e.kur, a.bulut)
+            a.d.kapat()
+            a.ac()
+            s.assertEqual(a.e.kasa, a.d.bilgi('kasa'))
+            s.assertTrue(a.a['esit']['acik'])
+            s.assertEqual(a.e.bekleyen(), 1)
+            s.assertEqual(a.e.tur(), 'tamam')
+
+    def test_yarim_baglantiyi_kapatmak_kalici(s):
+        a, n, asil = Cihaz(GECICI / uuid.uuid4().hex, 'a'), [], E.yaz
+        def yaz(y, b):
+            n.append(y)
+            if len(n) == 3:                             # aday, anahtar, anahtarın son hâli
+                raise OSError
+            asil(y, b)
+        with patch.object(E, 'yaz', yaz):
+            s.assertRaises(OSError, a.e.kur, a.bulut)
+        s.assertEqual([y.name for y in n], ['esit.aday', 'esit.anahtar', 'esit.anahtar'])
+        a.e.birak()
+        a.d.kapat()
+        a.ac()
+        s.assertFalse(a.a['esit']['acik'])
+        s.assertEqual(a.e.tur(), 'kapalı')
+        s.assertTrue(a.e.anahtar())
+
+    def test_kapatirken_de_yazilamazsa(s):
+        """Anahtar dosyası hem bağlanırken hem kapatırken kilitli: kapatma kararı yine kalır."""
+        a, n, asil = Cihaz(GECICI / uuid.uuid4().hex, 'a'), [], E.yaz
+        def yaz(y, b):
+            n.append(y)
+            if len(n) >= 3:
+                raise OSError
+            asil(y, b)
+        with patch.object(E, 'yaz', yaz):
+            s.assertRaises(OSError, a.e.kur, a.bulut)
+            a.e.birak()
+        a.d.kapat()
+        a.ac()
+        s.assertEqual((a.a['esit']['acik'], a.e.tur()), (False, 'kapalı'))
+        a.e.kur(a.bulut)                                # yeniden açınca aynı kasaya bağlanır
+        s.assertEqual((a.a['esit']['acik'], a.e.tur()), (True, 'tamam'))
+        a.d.kapat()
+        a.ac()
+        s.assertEqual(a.e.tur(), 'tamam')
+
+    def test_yan_yana_yazilar_denetlenir(s):
+        (a, b), _ = kur()
+        i = a.d.ekle('ilk')
+        b.d.birles(a.d.durum(i))
+        b.d.duzenle(i, 'öteki')
+        a.d.duzenle(i, 'yeni')
+        b.d.birles(a.d.durum(i))
+        u = b.d.durum(i)
+        s.assertEqual(E._temiz(json.loads(json.dumps(u)))['dal']['L'], u['dal']['L'])
+        L = u['dal']['L']
+        E._temiz(dict(u, sil=1, metin='Silindi', mv={}, tv=u['mv'], dal=dict(L=[], K=u['dal']['K'])))      # yazısı gönderilmeyen silinmiş not
+        for x in (None, [], {'L': [], 'K': []}, {'L': L}, {'L': [dict(L[0], metin=' ')], 'K': []}, {'L': [dict(L[0], mv={'a': 0})], 'K': []}, {'L': L, 'K': [[{}]]}, {'L': L, 'K': [[{}, 1]]}):
+            s.assertRaises(E.BOZUK, E._temiz, dict(u, dal=x))
+
+    def test_gecis_yarida_kalip_kapatilirsa(s):
+        """İkinci klasöre geçiş yarıda kaldı, sonraki açılışta anahtar okunamadı ve kapatıldı: anahtar yeniden okununca kendi kendine açılmaz."""
+        a = Cihaz(GECICI / uuid.uuid4().hex, 'a')
+        a.e.kur(a.bulut)
+        with patch.object(type(a.a), 'koy', side_effect=OSError):
+            s.assertRaises(OSError, a.e.kur, a.y / 'baska')
+        a.d.kapat()
+        with patch.object(E, 'ac', side_effect=OSError):
+            a.ac()
+            a.e.birak()
+        a.d.kapat()
+        a.ac()
+        s.assertEqual((a.a['esit']['acik'], a.e.tur()), (False, 'kapalı'))
+
+    def test_her_kasanin_adayi_kalir(s):
+        a = Cihaz(GECICI / uuid.uuid4().hex, 'a')
+        with patch.object(a.e, '_bagla', side_effect=OSError):
+            s.assertRaises(OSError, a.e.kur, a.bulut)
+        a.e.kur(a.y / 'baska')
+        s.assertEqual(a.e.kur(a.bulut), a.e.anahtar())
+        s.assertFalse(a.e.aday.exists())
+
+    def test_dogrulamadan_baglamaz(s):
+        a = Cihaz(GECICI / uuid.uuid4().hex, 'a')
+        yer = Mock()
+        yer.liste.side_effect = [[], [Y.Dosya('x', 'kasa.json', 12, '')]]
+        yer.yaz.return_value = Y.Dosya('x', 'kasa.json', 12, '')
+        yer.oku.return_value = b'{}'
+        s.assertRaises(OSError, a.e.kur_yer, yer)
+        s.assertFalse(a.e.dosya.exists())
+        s.assertFalse(a.a['esit']['acik'])
+        s.assertFalse(a.d.bilgi('kasa'))
+
+
 if __name__ == '__main__': unittest.main()

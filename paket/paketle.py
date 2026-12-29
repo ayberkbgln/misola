@@ -1,7 +1,7 @@
 """Kurulum dosyasını üretir. İnternete çıkmaz, bilgisayarda duran parçaları toplar.
 Kullanım: ortam\\Scripts\\python.exe -X utf8 paket\\paketle.py <geçici klasör> uygulama|kurulum|resim [çıktı]
 uygulama: Python istemeyen klasör ve indirme listesi. kurulum: tek Misola-Kurulum.exe."""
-import hashlib, os, re, shutil, struct, subprocess, sys, time, zipfile
+import hashlib, json, os, re, shutil, struct, subprocess, sys, time, zipfile
 from importlib import metadata
 from pathlib import Path
 
@@ -15,7 +15,7 @@ MOTOR = Path(os.environ.get('MISOLA_MOTOR') or KOK / 'motor')
 
 GECICI = Path(sys.argv[1]).resolve() if __name__ == '__main__' else KOK / 'tmp'
 CIKAN = GECICI / 'dist' / 'Misola'
-CSC = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+CSC = Path(os.environ.get('WINDIR', '')) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 AT = ['tkinter', 'sympy', 'mpmath', 'hf_xet', 'PIL', 'matplotlib', 'scipy', 'torch', 'pandas', 'IPython', 'setuptools', 'pkg_resources', 'pip', 'pytest', 'transformers', 'tensorflow',
       'mcp', 'aiohttp', 'uvicorn', 'starlette', 'fastapi', 'flask', 'werkzeug', 'pydantic', 'pydantic_core', 'websockets', 'watchfiles', 'jsonschema', 'clr', 'clr_loader', 'pythonnet',
       'winloop', 'httptools', 'jinja2', 'markupsafe', 'rpds', 'multidict', 'yarl', 'fsspec', 'gradio', 'numba', 'cv2', 'sklearn', 'PyQt5', 'PyQt6', 'PySide2', 'win32com', 'pythoncom', 'onnxruntime.quantization', 'onnxruntime.transformers', 'onnxruntime.tools', 'numpy.f2py', 'av', 'nvidia']
@@ -107,6 +107,24 @@ def denetle(klasor):
            liste.read_text('utf-8'))
 
 
+KAYNAKLAR = ('misola/**/*.py', 'motor/duy.py', 'ad-duyma/*.py', 'ad-duyma/misola.npz', 'anlam/konular.npz', 'yazitipi/*', 'requirements.txt', 'indir.py', 'LICENSE', 'LISANSLAR.md', 'paket/paketle.py', 'paket/lisanslar/**/*')
+
+
+def ozetler(kok, desenler=('**/*',)):
+    return {y.relative_to(kok).as_posix(): hashlib.sha256(y.read_bytes()).hexdigest() for d in desenler for y in kok.glob(d) if y.is_file() and '__pycache__' not in y.parts}
+
+
+def google(hedef):
+    """Google Cloud'daki masaüstü istemcisini programın yanına yazar. MISOLA_GOOGLE_KIMLIK verilmediyse yazmaz, o pakette Drive seçeneği görünmez."""
+    k = os.environ.get('MISOLA_GOOGLE_KIMLIK', '')
+    print('Google Drive ile eşitleme:', 'var' if k else 'yok')
+    if k:
+        if not re.fullmatch(r'[\w-]+\.apps\.googleusercontent\.com', k):
+            raise ValueError('MISOLA_GOOGLE_KIMLIK bir istemci kimliği değil')
+        (hedef / 'google.json').write_text(json.dumps(dict(kimlik=k, sir=os.environ.get('MISOLA_GOOGLE_SIR', ''))), 'utf-8')
+    return k
+
+
 def lisanslar(hedef):
     from packaging.requirements import Requirement
     from packaging.utils import canonicalize_name
@@ -115,7 +133,8 @@ def lisanslar(hedef):
     for ad in ('LICENSE', 'LISANSLAR.md'):
         shutil.copy2(KOK / ad, hedef)
     (hedef / 'python').mkdir()
-    shutil.copy2(Path(sys.base_prefix) / 'LICENSE.txt', hedef / 'python')
+    y = next(y for y in (Path(sys.base_prefix) / 'LICENSE.txt', Path(os.__file__).parent / 'LICENSE.txt') if y.is_file())      # ikincisi Mac'te
+    shutil.copy2(y, hedef / 'python')
     onnx = Path(metadata.distribution('onnxruntime').locate_file('onnxruntime'))
     (hedef / 'onnxruntime').mkdir()
     for ad in ('LICENSE', 'ThirdPartyNotices.txt'):
@@ -143,7 +162,7 @@ def lisanslar(hedef):
 
 
 def uygulama():
-    q = qt()
+    q, kaynak = qt(), ozetler(KOK, KAYNAKLAR)
     GECICI.mkdir(parents=True, exist_ok=True)
     simge(GECICI / 'misola.ico')
     surum_dosyasi(GECICI / 'surum.txt')
@@ -151,7 +170,8 @@ def uygulama():
          '--distpath', GECICI / 'dist', '--workpath', GECICI / 'is', '--specpath', GECICI, '--paths', KOK, '--log-level', 'WARN', '--noupx',
          '--collect-data', 'faster_whisper', '--collect-binaries', 'ctranslate2', '--collect-binaries', '_soundfile_data',
          '--copy-metadata', 'onnxruntime', '--copy-metadata', 'tokenizers']
-    for m in ('misola.sina', 'misola.arayuz.pencere', 'faster_whisper', 'ctranslate2', 'onnxruntime', 'tokenizers', 'soundfile', 'sounddevice', 'glob', 'zlib', 'winsound'):
+    for m in ('misola.sina', 'misola.arayuz.pencere', 'faster_whisper', 'ctranslate2', 'onnxruntime', 'tokenizers', 'soundfile', 'sounddevice', 'glob', 'zlib', 'winsound',
+              'winrt.windows.applicationmodel.activation', 'winrt.windows.foundation.collections'):      # winrt parçaları birbirini koddan çağırır, PyInstaller göremez
         a += ['--hidden-import', m]
     for m in AT:
         a += ['--exclude-module', m]
@@ -171,10 +191,14 @@ def uygulama():
             y.unlink()
     m = ic / 'motor'
     m.mkdir(exist_ok=True)
-    shutil.copy2(MOTOR / 'duy.py', m)
+    shutil.copy2(KOK / 'motor/duy.py', m)
     lisanslar(ic / 'lisanslar')
+    google(ic)
     (GECICI / 'indirilecek.txt').write_bytes(indirme_listesi().encode())
     denetle(CIKAN)
+    if kaynak != ozetler(KOK, KAYNAKLAR):
+        raise ValueError('Derleme sürerken kaynak değişti, yeniden çalıştır')
+    (GECICI / 'derleme.json').write_text(json.dumps(dict(kaynak=kaynak, cikan=ozetler(CIKAN)), indent=1), 'utf-8')
     L = [(y.stat().st_size, y.relative_to(CIKAN).as_posix()) for y in CIKAN.rglob('*') if y.is_file()]
     print(len(L), 'dosya', round(sum(n for n, _ in L) / 2 ** 20), 'MB')
     for n, y in sorted(L, reverse=True)[:22]:

@@ -5,6 +5,7 @@ from PySide6.QtCore import QEvent, QPoint, QRect, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFontMetricsF, QGuiApplication, QLinearGradient, QPainter, QPixmap
 from PySide6.QtWidgets import QWidget
 
+from .. import sistem
 from ..defter import KUTU
 from .ortak import BELIRSIZ, KUSKU, UC, YAZI, IKINCI, ek, gec, isik, karis, kutu, renk, tip, yay
 from .tel import gecis, tel
@@ -25,6 +26,7 @@ class Tik(QWidget):
         s.s = serit
         s.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         s.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        s.setAttribute(Qt.WidgetAttribute.WA_MacAlwaysShowToolWindow)
         s.setMouseTracking(True)
         s.setCursor(Qt.CursorShape.PointingHandCursor)
         s.setAccessibleName('Misola: tıkla ve söyle')
@@ -52,6 +54,7 @@ class Serit(QWidget):
         super().__init__(None, BAYRAK | Qt.WindowType.WindowTransparentForInput)
         s.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         s.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        s.setAttribute(Qt.WidgetAttribute.WA_MacAlwaysShowToolWindow)
         s.seviye, s.sakin = seviye, sakin                # sakin: Windows'ta canlandırma kapalıysa
         s.hal, s.t0, s.onceki, s.notlar, s.uz, s.dug = 'dur', -9., 'dur', [], None, []
         s.sozler, s.kay, s.konu, s.konu_an, s.renk0, s.yeni_an, s.bilgi, s.git = [], 0., None, 0., BELIRSIZ, -9., {}, None
@@ -108,7 +111,9 @@ class Serit(QWidget):
         if hedef:
             if not s.isVisible():
                 s.setVisible(True)
+                sistem.serit_kur(int(s.winId()))
             s.tik.setVisible(True)
+            sistem.serit_kur(int(s.tik.winId()))
             s.tik.raise_()
         else:
             s.uz = None

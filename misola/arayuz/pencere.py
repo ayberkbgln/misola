@@ -1,13 +1,15 @@
 """Ana pencere: Akış (bugünün notları tellerle konularına bağlanır), Konular, tek konu, arama, Ayarlar."""
-import ctypes, math, time
+import math, time
 from datetime import date, datetime
 import numpy as np
 from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QFontMetricsF, QKeySequence, QPainter, QPainterPath, QPen, QRadialGradient, QShortcut
 from PySide6.QtWidgets import QLineEdit, QMenu, QStackedWidget, QWidget
 
+from .. import sistem
 from ..aktar import AYLAR, GUNLER
 from ..defter import KUTU, SESTE
+from ..sistem import kisayol
 from .ayarlar import Ayarlar
 from .ayrinti import Ayrinti
 from .kasa import Kasa
@@ -192,7 +194,7 @@ class Akis(Sayfa):
         W, H = s.width(), max(s.height(), 420)
         t = np.linspace(0, 1, 121)
         tel(p, KENAR + (W - 2 * KENAR) * t, np.full(121, H * .36), 6 + 60 * np.exp(-((t - .5) / .2) ** 2), 3.1, BELIRSIZ, UC, n=34, tur=2.2, ince=2.4, son=yay(min(1, (time.perf_counter() - s.an0) / 1.1)))
-        for y, a, f, c in ((H * .62, '“Misola” de ve söyle' if s.u.ayar['dinle'] else 'Kısayola bas ve söyle', tip(34, 300, True), YAZI), (H * .62 + 40, s.u.ayar['kisayol'], tip(16), SOLUK)):
+        for y, a, f, c in ((H * .62, '“Misola” de ve söyle' if s.u.ayar['dinle'] else 'Kısayola bas ve söyle', tip(34, 300, True), YAZI), (H * .62 + 40, kisayol.goster(s.u.ayar['kisayol']), tip(16), SOLUK)):
             s.yazi(p, (W - QFontMetricsF(f).horizontalAdvance(a)) / 2, y, a, f, c)
 
 
@@ -354,14 +356,9 @@ class Pencere(QWidget):
             s.yigin.addWidget(kaydir(sf))
         s.secim, s.bildir = Secim(s), Bildir(s)
         s.ayrinti, s.kasa = Ayrinti(s), Kasa(s)
-        for t, f in (('Ctrl+K', lambda: (s.ara.setFocus(), s.ara.selectAll())), ('Ctrl+Z', s.geri_al), ('Escape', s._kac)):
+        for t, f in (('Ctrl+K', lambda: (s.ara.setFocus(), s.ara.selectAll())), ('Ctrl+Z', s.geri_al), ('Escape', s._kac), ('Ctrl+W', s.close), ('Ctrl+,', lambda: s.sayfa('ayarlar'))):
             QShortcut(QKeySequence(t), s, activated=f)
-        try:                                            # başlık çubuğu pencereyle aynı renkte
-            h = int(s.winId())
-            for k, v in ((20, 1), (35, 0x000D0908), (34, 0x00221A17)):
-                ctypes.windll.dwmapi.DwmSetWindowAttribute(h, k, ctypes.byref(ctypes.c_int(v)), 4)
-        except OSError:
-            pass
+        sistem.pencere_boya(int(s.winId()))
         s.sayfa('akis')
 
     # ---- yerleşim
@@ -399,6 +396,7 @@ class Pencere(QWidget):
         if not s.ayrinti.kaydet():
             return e.ignore()
         s.ayrinti.sus()
+        sistem.calisma_yeri(False)
 
     # ---- sayfalar
 

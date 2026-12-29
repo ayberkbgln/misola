@@ -1,11 +1,10 @@
 """Paketi dener: mikrofon yerine hazır sesi verir, sesten nota kadar bütün yolu gerçekten çalıştırır.
 Kullanım: MISOLA_VERI=<geçici klasör> Misola.exe --sina <16 kHz ses.wav> <sonuç.json>"""
-import collections, ctypes, json, os, queue, threading, time, wave
-from ctypes import wintypes
+import collections, json, os, queue, threading, time, wave
 from pathlib import Path
 import numpy as np
 
-from . import SURUM, ses as S
+from . import SURUM, ses as S, sistem
 
 
 class Kaynak:
@@ -28,31 +27,19 @@ class Kaynak:
             time.sleep(max(0, t + n * S.BLOK / S.HIZ - time.monotonic()))
 
 
-def disaridan(kok):
-    """Windows'un ve paketin dışından yüklenen kitaplıklar. Boş değilse paket başka bilgisayarda çalışmaz."""
-    k, p = ctypes.WinDLL('kernel32'), ctypes.WinDLL('psapi')
-    k.GetCurrentProcess.restype = wintypes.HANDLE
-    m, g, b = (wintypes.HMODULE * 2048)(), wintypes.DWORD(), ctypes.create_unicode_buffer(1024)
-    p.EnumProcessModules(wintypes.HANDLE(k.GetCurrentProcess()), m, ctypes.sizeof(m), ctypes.byref(g))
-    o = []
-    for h in m[:g.value // ctypes.sizeof(wintypes.HMODULE)]:
-        k.GetModuleFileNameW(wintypes.HMODULE(h), b, 1024)
-        if not b.value.lower().startswith((str(kok).lower(), os.environ['WINDIR'].lower())):
-            o.append(b.value)
-    return o
-
-
 def sina(yol, cikti):
-    if not os.environ.get('MISOLA_VERI'):               # gerçek notların yanında deneme yapılmaz
-        return 2
     from .anlam import Anlam
     from .ayar import KOK, Ayar, belgeler
+    if not os.environ.get('MISOLA_VERI'):               # gerçek notların yanında deneme yapılmaz. ayar.py mağaza sürümünde bu adı siler, orada hiç yapılmaz
+        return 2
     from .cekirdek import Cekirdek
     from .defter import Defter
     from .esit import Esit
     from .konu import Yer
     r, olay, K = dict(surum=SURUM, kok=str(KOK), belgeler=str(belgeler())), queue.Queue(), Kaynak()
     try:
+        if sistem.MAC:                                  # kullanıcının Anahtarlık'taki anahtarına dokunulmaz
+            sistem.mac.HESAP = 'deneme'
         a = Ayar()
         a.koy(notlar=str(a.veri / 'notlar'), nota=False)
         d = Defter(a['notlar'], a.veri, a['cihaz'])
@@ -96,10 +83,12 @@ def sina(yol, cikti):
         e = Esit(d, a)
         (a.veri / 'bulut').mkdir()
         r['esit'] = bool(e.kur(str(a.veri / 'bulut')))
-        r['disaridan'] = disaridan(KOK.parent)
+        if sistem.MAC:
+            r['anahtar'] = sistem.mac._anahtarlik(sil=True)      # 0: silindi
+        r['disaridan'] = sistem.disaridan(KOK.parent)
         c.kapat()
         d.kapat()
-        r['tamam'] = all('metin' in r[q] for q in ('ad', 'tik'))
+        r['tamam'] = all('metin' in r[q] for q in ('ad', 'tik')) and r['esit'] and not r.get('anahtar')
     except Exception:
         import traceback
         r['hata'] = traceback.format_exc()

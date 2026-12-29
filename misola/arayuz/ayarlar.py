@@ -1,11 +1,13 @@
 """Ayarlar sayfası: her satırda solda ad, sağda değer."""
-import os
+import threading
 from pathlib import Path
-from PySide6.QtCore import QPoint, QRectF, Qt, QTimer
+from PySide6.QtCore import QPoint, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFontMetricsF
 from PySide6.QtWidgets import QFileDialog
 
-from ..ayar import KURULU, acilista
+from .. import sistem
+from ..ayar import KURULU, MAGAZA, acilista
+from ..sistem import kisayol
 from .ortak import CIZGI, IKINCI, SOLUK, YAZI, kutu, renk, tip
 from .tuval import Secici, Tuval
 
@@ -18,39 +20,47 @@ OLCER = object()                                        # deneme sürerken değe
 
 
 class Ayarlar(Tuval):
+    acilis_geldi = Signal(object, object)                # istenen, Windows'un yanıtı
+
     def __init__(s, pencere):
         super().__init__()
-        s.p, s.bekle, s.acilis = pencere, False, False   # bekle: yeni kısayola basılmasını bekliyor
+        s.p, s.bekle, s.acilis, s.soruluyor = pencere, False, None, False      # bekle: yeni kısayola basılmasını bekliyor. acilis None: Windows daha yanıt vermedi
+        s.izin = 'var'
+        s.acilis_geldi.connect(s._acilis_oldu)
         s.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         s.saat = QTimer(s, interval=33, timeout=s.update)      # denemede ses çubukları canlı
 
     def tazele(s):
         s.mik = [ad for _, ad in s.p.u.cekirdek.kaynak.liste()] if hasattr(s.p.u.cekirdek.kaynak, 'liste') else []
-        s.acilis = KURULU and acilista()
+        s.izin = sistem.mikrofon_izni()
+        if KURULU:
+            s._acilis_sor(None)
         s.update()
 
     def satirlar(s):
         A, u = s.p.u.ayar, s.p.u
         yield 'Ses', None, None
         yield '“Misola” deyince başla', A['dinle'], lambda: u.dinle_ayari(not A['dinle'])
-        yield 'Kısayol', 'Yeni tuşlara bas' if s.bekle else A['kisayol'], s._kisayol
+        yield 'Kısayol', 'Yeni tuşlara bas' if s.bekle else kisayol.goster(A['kisayol']), s._kisayol
         yield 'Mikrofon', A['mikrofon'] or 'Kendi seçsin' + (f", {A['son_mikrofon']}" if A['son_mikrofon'] else ''), s._mikrofon
+        if s.izin == 'yok':
+            yield 'Mikrofon izni kapalı', 'Aç', sistem.mikrofon_ayari
         yield 'Mikrofonu dene', s._deneme(), s._dene
         if (u.deneme['hal'] or u.cekirdek.mik_hal) in ('kisik', 'sessiz', 'duymadim'):
-            yield 'Windows ses ayarını aç', '', lambda: os.startfile('ms-settings:sound')
+            yield f'{sistem.AD} ses ayarını aç', '', sistem.ses_ayari
         yield 'Konuştuğun dil', dict(DILLER)[A['dil']], s._dil
         yield 'Başlarken üç nota çal', A['nota'], lambda: s._koy(nota=not A['nota'])
         yield 'Şerit hep altta dursun', A['serit'], lambda: (u.serit_ayari(not A['serit']), s.update())
         yield 'Ses kayıtları', '30 gün dursun' if A['ses_sakla'] == '30gun' else 'Yazıya dönünce silinsin', s._sesler
         yield 'Notlar', None, None
         yield 'Klasör', A['notlar'], s._klasor
-        yield 'Klasörü göster', '', lambda: os.startfile(A['notlar'])
+        yield 'Klasörü göster', '', lambda: sistem.goster(A['notlar'])
         yield 'Kelimelerin', f"{len(A['sozluk'])} kelime" if A['sozluk'] else 'Ekle', s._kelimeler
         yield 'Eşitleme', None, None
         yield from u.esit_satirlari(s)
         if KURULU:
-            yield 'Windows', None, None
-            yield 'Bilgisayar açılınca başla', s.acilis, s._acilis
+            yield sistem.AD, None, None
+            yield 'Bilgisayar açılınca başla', 'Windows’a soruyorum' if s.acilis is None else s.acilis, lambda: s._acilis_sor(None if s.acilis is None else not s.acilis)
 
     def ciz(s, p):
         en, x, y = min(820, s.width() - 2 * KENAR), KENAR, 58
@@ -91,8 +101,24 @@ class Ayarlar(Tuval):
         s.p.u.ayar.koy(**k)
         s.update()
 
-    def _acilis(s):
-        s.acilis = acilista(not s.acilis)
+    def _acilis_sor(s, istenen):
+        """Mağaza sürümünde yanıt Windows'tan gelir, pencere onu beklemez."""
+        if s.soruluyor:                                 # iki yanıt birbirini ezmesin
+            return
+        if MAGAZA:
+            s.soruluyor, s.acilis = True, None
+            s.update()
+            threading.Thread(target=lambda: s.acilis_geldi.emit(istenen, acilista(istenen)), daemon=True).start()
+        else:
+            s._acilis_oldu(istenen, acilista(istenen))
+
+    def _acilis_oldu(s, istenen, son):
+        s.acilis, s.soruluyor = son, False
+        if son is None and istenen is not None:
+            s.p.bildir.goster('Windows yanıt vermedi, bir daha dene')
+        elif MAGAZA and istenen not in (None, son):     # kullanıcı Görev Yöneticisi'nden kapattıysa yalnız kendisi açabilir
+            s.p.bildir.goster('Windows izin vermedi, buradan değiştir')
+            sistem.acilis_ayari()
         s.update()
 
     def _sec(s, L, f, ipucu='Seç', yeni=''):
@@ -172,13 +198,9 @@ class Ayarlar(Tuval):
         k = e.key()
         if k in (Qt.Key.Key_Control, Qt.Key.Key_Shift, Qt.Key.Key_Alt, Qt.Key.Key_Meta, Qt.Key.Key_AltGr):
             return
-        m, u = e.modifiers(), s.p.u
-        ek = [a for a, b in (('Ctrl', Qt.KeyboardModifier.ControlModifier), ('Alt', Qt.KeyboardModifier.AltModifier), ('Shift', Qt.KeyboardModifier.ShiftModifier), ('Win', Qt.KeyboardModifier.MetaModifier)) if m & b]
-        v = e.nativeVirtualKey()
-        tus = 'Boşluk' if v == 0x20 else f'F{v - 0x6F}' if 0x70 <= v <= 0x87 else chr(v) if 0x30 <= v <= 0x5A else ''
+        u, yeni = s.p.u, kisayol.basilan(e)
         s._bekleme_bitti()
-        yeni = '+'.join([*ek, tus])
-        if k != Qt.Key.Key_Escape and tus and (ek or tus[0] == 'F' and len(tus) > 1) and u.kisayol.koy(yeni):
+        if k != Qt.Key.Key_Escape and yeni and u.kisayol.koy(yeni):
             u.ayar.koy(kisayol=yeni)
         else:
             u.kisayol.koy(u.ayar['kisayol'])

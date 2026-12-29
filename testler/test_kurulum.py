@@ -1,5 +1,9 @@
 """Yalnız DENEME kurucusu, yerel sunucu, geçici klasör ve ona ait HKCU anahtarı."""
-import hashlib, io, os, re, subprocess, tempfile, threading, time, unittest, winreg, zipfile
+import hashlib, io, os, re, subprocess, sys, tempfile, threading, time, unittest, zipfile
+if sys.platform != 'win32':
+    print('yalnız Windows')
+    sys.exit()
+import winreg
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch

@@ -1,4 +1,7 @@
-import hashlib, subprocess, unittest, zipfile
+import hashlib, subprocess, sys, unittest, zipfile
+if sys.platform != 'win32':
+    print('yalnız Windows')
+    sys.exit()
 from ortak import GECICI
 import kurucu
 from paket import paketle
