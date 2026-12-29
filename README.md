@@ -2,7 +2,7 @@
 
 [English below](#english)
 
-Adını söyle, notunu söyle. Misola söylediğini yazıya çevirir ve uygun konunun altına koyar. Windows 10 ve 11 için bir deneme sürümü.
+Adını söyle, notunu söyle. Misola söylediğini yazıya çevirir ve uygun konunun altına koyar. Windows 10 ve 11'de çalışır.
 
 ![Misola'nın ana ekranı. Solda bugünün notları, sağda gittikleri konular.](docs/ekran.png)
 
@@ -55,7 +55,7 @@ Misola'yı tek başıma yapıyorum, kodunu yapay zekâyla yazıyorum.
 
 ## Sırada ne var?
 
-Tam sürüm değil, eksikleri var. Telefon ve Mac sürümleri de gelecek, şimdilik yalnız Windows'ta çalışıyor.
+Telefon ve Mac sürümleri gelecek. Şimdilik yalnız Windows'ta çalışıyor.
 
 ## Sorun bildir ya da düzelt
 
@@ -73,7 +73,7 @@ Modellerin, yazı tiplerinin ve kütüphanelerin kendi lisansları var, listesi 
 
 ## English
 
-Say its name, then say your note. Misola writes it down and files it under the right topic. This is a trial version for Windows 10 and 11.
+Say its name, then say your note. Misola writes it down and files it under the right topic. It runs on Windows 10 and 11.
 
 If you say "Misola, add to garden, buy the drip hose", the note "Buy the drip hose" goes under your Garden topic. If you don't name a topic, Misola looks for one. When it isn't sure, the note waits in the inbox, and you can undo a wrong guess.
 
@@ -112,7 +112,7 @@ I build Misola on my own and write its code with AI.
 
 ### What's next
 
-This isn't the full version and things are missing. Phone and Mac versions are coming. For now it only runs on Windows.
+Phone and Mac versions are coming. For now it only runs on Windows.
 
 ### Report a problem or fix it
 
