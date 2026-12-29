@@ -1,10 +1,14 @@
 """Konuşmayı yazıya çevirir ve düzeltir. Motor `motor` klasöründe durur."""
-import collections, difflib, gc, os, re, sys, threading, time, traceback
+import collections, difflib, gc, importlib.util, os, re, sys, threading, time, traceback, types
 from pathlib import Path
 import numpy as np
 
 from .ayar import KOK, KURULU, bellek
 from .defter import kat
+
+# faster_whisper av'yi içe aktarır, ancak yalnız dosya çözerken kullanır. Misola hep NumPy dizisi verir.
+if 'av' not in sys.modules and importlib.util.find_spec('av') is None:
+    sys.modules['av'] = types.ModuleType('av')
 
 MOTOR = Path(os.environ.get('MISOLA_MOTOR') or KOK / 'motor')
 # Whisper'ın sessizlikte uydurduğu bilinen cümleler. Yalnız yazının tamamı buysa atılır: 'Abone olmayı unutma' gerçek bir not olabilir.
@@ -39,9 +43,13 @@ class Yazi:
                         os.environ['PATH'] = str(d) + os.pathsep + os.environ['PATH']
                 import duy
                 cekirdek = os.cpu_count() or 4
-                if bellek() >= 15 and cekirdek >= 8:    # kart yokken ya da doluyken küçük modele düşülüyordu: üç kelimeden biri yanlış. Güçlü model işlemcide yavaş ama aynı isabette
-                    duy.KUCUK = duy.MODEL
-                s.d = duy.Duy(is_parcacigi=max(4, min(8, cekirdek // 2)))
+                buyuk = (duy.MODEL / 'model.bin').is_file()
+                guclu = bellek() >= 15 and cekirdek >= 8
+                duy.KUCUK = duy.MODEL if buyuk and guclu else duy.MODELLER / 'whisper-small'
+                # Kurulumdan sonra takılan kart için model veya kitaplıklar inmemiş olabilir.
+                kutu = MOTOR / 'nvidia/cublas/bin'
+                kart = buyuk and (not KURULU or all((kutu / ad).is_file() for ad in ('cublas64_12.dll', 'cublasLt64_12.dll')))
+                s.d = duy.Duy(cihaz='auto' if kart else 'cpu', is_parcacigi=max(4, min(8, cekirdek // 2)))
             return s.d
 
     @property
@@ -120,7 +128,7 @@ class Yazi:
         with s.hk:
             if s.kucuk is None:
                 from faster_whisper import WhisperModel
-                s.kucuk = WhisperModel(str(MOTOR / 'modeller' / 'whisper-small'), device='cpu', compute_type='int8', cpu_threads=min(6, max(2, (os.cpu_count() or 4) // 2)), local_files_only=True)
+                s.kucuk = WhisperModel(str(Path(os.environ.get('MISOLA_MODELLER') or MOTOR / 'modeller') / 'whisper-small'), device='cpu', compute_type='int8', cpu_threads=min(6, max(2, (os.cpu_count() or 4) // 2)), local_files_only=True)
             return s.kucuk
 
     def _kartta(s, f):

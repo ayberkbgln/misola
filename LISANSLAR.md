@@ -14,5 +14,12 @@ Misola's own code is covered by [LICENSE](LICENSE). The parts below keep their o
 | faster-whisper, CTranslate2, ONNX Runtime, sounddevice | MIT | `requirements.txt` |
 | tokenizers | Apache-2.0 | `requirements.txt` |
 | cryptography | Apache-2.0 / BSD-3-Clause | `requirements.txt` |
-| NumPy, PyAV | BSD-3-Clause | `requirements.txt` |
-| cuBLAS, cuDNN | NVIDIA | `requirements.txt` |
+| NumPy | BSD-3-Clause | `requirements.txt` |
+| [SoundFile](https://github.com/bastibe/python-soundfile) | BSD-3-Clause | `requirements.txt` |
+| [libsndfile](https://github.com/libsndfile/libsndfile) | LGPL-2.1-or-later | SoundFile |
+| [Ogg](https://xiph.org/ogg/), [Opus](https://opus-codec.org/license/) | BSD | libsndfile |
+| [NVIDIA cuBLAS 12.9.2.10](https://pypi.org/project/nvidia-cublas-cu12/12.9.2.10/) | [NVIDIA CUDA Toolkit EULA](https://docs.nvidia.com/cuda/eula/index.html) | [nvidia_cublas_cu12-12.9.2.10-py3-none-win_amd64.whl](https://files.pythonhosted.org/packages/20/e2/fc9a0e985249d873150276d5afb02e39a66817fedbf1a385724393e505ed/nvidia_cublas_cu12-12.9.2.10-py3-none-win_amd64.whl) |
+
+CTranslate2'nin paketindeki küçük `cudnn64_9.dll` yükleyicisi de NVIDIA lisansıyla gelir. Kurucu cuBLAS arşivini yalnız NVIDIA kartı varsa indirir. Paketlerin sağladığı lisans dosyaları `_internal/lisanslar` içindedir. PyAV kaynak ortamında faster-whisper bağımlılığı olarak kurulabilir. Misola kurulumuna dahil edilmez.
+
+The small `cudnn64_9.dll` loader inside the CTranslate2 package is also under NVIDIA's license. The installer downloads cuBLAS only on NVIDIA systems. See `_internal/lisanslar` for license files provided by the packages. PyAV may be installed as a dependency of faster-whisper in the source environment. It is excluded from the Misola installer.

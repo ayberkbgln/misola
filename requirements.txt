@@ -1,5 +1,5 @@
 PySide6-Essentials==6.10.1
-av==17.1.0
+soundfile==0.14.0
 cryptography==50.0.1
 ctranslate2==4.9.4
 faster-whisper==1.2.1
@@ -9,4 +9,3 @@ sounddevice==0.5.6
 tokenizers==0.23.3
 # NVIDIA ekran kartı için / for NVIDIA cards
 nvidia-cublas-cu12==12.9.2.10
-nvidia-cudnn-cu12==9.6.0.74

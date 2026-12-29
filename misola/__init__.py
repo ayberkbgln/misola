@@ -1,2 +1,2 @@
 """Misola: söyle, yerini bulsun."""
-SURUM = '0.1.7'
+SURUM = '1.0.0'

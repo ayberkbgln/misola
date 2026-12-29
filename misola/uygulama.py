@@ -659,6 +659,12 @@ def hata_yakala(goster):
     sys.excepthook = yakala
 
 
+def kapan(q, u):
+    """Kurulum programı kapatmak istiyor. Not söylenirken kapanmaz, kurulum birkaç saniyede bir yeniden sorar."""
+    if u.cekirdek.kayit is None:
+        q.quit()
+
+
 def calistir():
     kilit = _kilit(VERI)
     ilk = '--kapat' not in sys.argv and kilit.tryLock(0)
@@ -700,7 +706,7 @@ def calistir():
         c.waitForReadyRead(300)
         m = bytes(c.readAll())
         c.close()
-        q.quit() if m == b'kapat' else u.ac()
+        kapan(q, u) if m == b'kapat' else u.ac()
     sunucu.newConnection.connect(gelen)
     hata_yakala(u.serit.hata)
     u.basla()

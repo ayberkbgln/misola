@@ -129,28 +129,34 @@ def dalga(ses, n=96):
 
 
 def opus_yaz(yol, ses):
-    import av
+    import soundfile as sf
     yol = Path(yol)
     yol.parent.mkdir(parents=True, exist_ok=True)
     g = yol.with_suffix('.tmp')
-    with av.open(str(g), 'w', format='ogg') as c:
-        a = c.add_stream('libopus', rate=HIZ, layout='mono', options={'application': 'voip'})
-        a.bit_rate = 24000
-        x = (np.clip(ses, -1, 1) * 32767).astype('<i2')
-        for b in range(0, len(x), HIZ):
-            k = av.AudioFrame.from_ndarray(x[b:b + HIZ][None], format='s16', layout='mono')
-            k.sample_rate, k.pts = HIZ, b
-            c.mux(a.encode(k))
-        c.mux(a.encode(None))
-    g.replace(yol)
+    try:
+        x = np.asarray(ses, dtype=np.float32).reshape(-1)
+        sf.write(g, np.clip(x, -1, 1), HIZ, format='OGG', subtype='OPUS')
+        g.replace(yol)
+    finally:
+        g.unlink(missing_ok=True)
 
 
 def opus_oku(yol):
-    import av
-    with av.open(str(yol)) as c:
-        r = av.AudioResampler('fltp', 'mono', HIZ)
-        p = [f.to_ndarray()[0] for k in c.decode(audio=0) for f in r.resample(k)]
-    return np.concatenate(p) if p else np.zeros(0, np.float32)
+    import soundfile as sf
+    try:
+        with Path(yol).open('rb') as f:
+            x, hiz = sf.read(f, dtype='float32', always_2d=True)
+    except sf.LibsndfileError as e:
+        raise ValueError('Geçersiz ses dosyası') from e
+    x = x.mean(axis=1)
+    if hiz == HIZ or not len(x):
+        return x
+    if hiz == 48000:
+        # Eski Opus kayıtlarında hız 48 kHz. Üçte bire indirirken yüksek frekansları süz.
+        t = np.arange(-48, 49)
+        h = np.sinc(t * .31) * np.hamming(len(t))
+        return np.convolve(np.pad(x, 48), (h / h.sum()).astype('f'), 'valid')[::3].copy()
+    raise ValueError(f'Beklenmeyen ses hızı: {hiz}')
 
 
 def mi_sol_la(yol, ters=False):

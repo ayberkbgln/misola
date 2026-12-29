@@ -12,6 +12,16 @@ q = QApplication.instance() or QApplication([])
 
 
 class T(unittest.TestCase):
+    def test_kurulum_notu_kesmez(s):
+        """Not söylenirken gelen kapatma isteği boşa düşer, sonradan da kapatmaz."""
+        q, u = Mock(), Mock()
+        u.cekirdek.kayit = object()
+        U.kapan(q, u)
+        q.quit.assert_not_called()
+        u.cekirdek.kayit = None
+        U.kapan(q, u)
+        q.quit.assert_called_once()
+
     def setUp(s):
         s.y = GECICI / uuid.uuid4().hex
         a = U.Ayar(s.y / 'veri')

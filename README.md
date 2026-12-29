@@ -19,11 +19,27 @@ Adını söyle, notunu söyle. Misola söylediğini yazıya çevirir ve uygun ko
 - **Notların:** Belgeler içindeki `Misola Notları` klasöründe, her biri ayrı bir `.md` dosyası. Belgeler klasörün bulutla eşitleniyorsa notların da oraya gider.
 - **Eşitleme:** Kapalı gelir. Açarsan notlar, seçtiğin bulut klasörüne şifreli yazılır.
 - **Dil:** Türkçe, İngilizce, Almanca, İspanyolca ve Fransızca konuşabilirsin. Ekrandaki yazılar yalnız Türkçe.
-- **Hız:** NVIDIA ekran kartı yoksa ya da kart doluysa yazı belirgin şekilde geç gelir.
+- **Hız ve doğruluk:** NVIDIA ekran kartı yoksa ya da kart doluysa yazı belirgin şekilde geç gelir. Kart yoksa, bellek 16 GB'tan ya da işlemci 8 iş parçacığından azsa küçük model kullanılır, o daha çok yanlış yazar.
 
-## Dene
+## Kur
 
-Hazır kurulum dosyası henüz burada değil, şimdilik kaynak koddan çalışıyor. 64 bit Python 3.10 ve yaklaşık 5 GB boş yer gerekir. **Code > Download ZIP** ile kodu indir, zip'ten çıkar, klasörü PowerShell'de aç ve sırayla çalıştır:
+1. **[Misola-Kurulum.exe](https://github.com/ayberkbgln/misola/releases/latest/download/Misola-Kurulum.exe)** dosyasını indir ve aç.
+2. **Kur**'a bas. Konuşma modelleri bu sırada iner, bilgisayarına göre 0,6 ile 2,6 GB arası. İnternet yalnız burada gerekir. Bağlantın koparsa kaldığı yerden sürer.
+3. Bitince **Aç**'a bas.
+
+Dosya henüz imzalı değil, Windows bu yüzden "Bilgisayarınızı korudu" diye uyarabilir. Dosyanın SHA-256 değeri [sürüm sayfasında](https://github.com/ayberkbgln/misola/releases/latest) yazıyor, indirdiğinle karşılaştırabilirsin. İçine sinmezse aşağıdaki gibi kaynak koddan çalıştır.
+
+Yalnız senin hesabına kurulur, yönetici izni istemez. Güncellemek için yeni dosyayı eskisinin üstüne kur, modeller yeniden inmez. Kaldırmak için Windows Ayarlar'da Uygulamalar'dan Misola'yı seç, notların silinmez. Ses kayıtlarını da silmeyi seçersen yazıya dönmemiş ses notları da gider.
+
+İlk denemen:
+
+1. Ayarlar'da **Mikrofonu dene**'ye bas ve bir cümle söyle. Misola ne duyduğunu yazar, bu deneme nota dönüşmez.
+2. `Ctrl+Alt+M`'ye bas, "Bahçeye ekle, damlama borusunu al" de ve sus. Kayıt kendi biter.
+3. Adıyla çağırmak için sağ üstteki **"Misola" kapalı** düğmesine bas, sonra adını söyle.
+
+### Kaynak koddan çalıştır
+
+64 bit Python 3.10 ve yaklaşık 5 GB boş yer gerekir. **Code > Download ZIP** ile kodu indir, zip'ten çıkar, klasörü PowerShell'de aç ve sırayla çalıştır:
 
 ```powershell
 py -3.10 -m venv ortam
@@ -32,13 +48,7 @@ ortam\Scripts\python indir.py
 ortam\Scripts\python -m misola
 ```
 
-`indir.py` modelleri indirir (2,1 GB) ve her dosyanın doğru dosya olduğunu denetler. Yarıda kalırsa yeniden çalıştır. İnternet yalnız bu kurulum için gerekir.
-
-İlk denemen:
-
-1. Ayarlar'da **Mikrofonu dene**'ye bas ve bir cümle söyle. Misola ne duyduğunu yazar, bu deneme nota dönüşmez.
-2. `Ctrl+Alt+M`'ye bas, "Bahçeye ekle, damlama borusunu al" de ve sus. Kayıt kendi biter.
-3. Adıyla çağırmak için sağ üstteki **"Misola" kapalı** düğmesine bas, sonra adını söyle.
+`indir.py` modelleri indirir (2,1 GB) ve her dosyanın doğru dosya olduğunu denetler. Yarıda kalırsa yeniden çalıştır.
 
 ## Kod nerede?
 
@@ -48,7 +58,7 @@ ortam\Scripts\python -m misola
 | `ad-duyma` | "Misola" sözünü duyan küçük model |
 | `motor` | Sesi yazıya çeviren bölüm |
 | `anlam` | Notun konusunu bulan model |
-| `paket` | Kurulum dosyasını üreten betik. Bu depodaki hâliyle henüz denenmedi |
+| `paket` | Kurulum programı ve onu üreten betik |
 | `testler` | Testler. Örnek: `ortam\Scripts\python -X utf8 testler\test_defter.py` |
 
 Misola'yı tek başıma yapıyorum, kodunu yapay zekâyla yazıyorum.
@@ -67,7 +77,7 @@ Issues bölümü herkese açık, o yüzden gerçek notunu yazma. Sorunu önce uy
 
 Misola'nın kodu açık kaynak, [MIT lisansıyla](LICENSE). Kullanabilir, değiştirebilir, paylaşabilir ve satabilirsin, yeter ki lisans yazısı içinde kalsın.
 
-Modellerin, yazı tiplerinin ve kütüphanelerin kendi lisansları var, listesi [LISANSLAR.md](LISANSLAR.md) dosyasında. Birine dikkat et: `indir.py`'nin indirdiği iki openWakeWord ses dosyası ticari kullanıma kapalı.
+Modellerin, yazı tiplerinin ve kütüphanelerin kendi lisansları var, listesi [LISANSLAR.md](LISANSLAR.md) dosyasında. Birine dikkat et: kurulumun ve `indir.py`'nin indirdiği iki openWakeWord ses dosyası ticari kullanıma kapalı.
 
 ---
 
@@ -87,11 +97,27 @@ The screenshot above is the real app with made-up notes. **The interface is only
 - **Speech it couldn't understand:** That recording stays even if you chose to delete right away, and the 30-day and 100 MB limits don't apply to it. There is no text, so the recording is the note. If you delete the note, the recording stays for about 30 more days so you can undo.
 - **Your notes:** Each note is a separate `.md` file in `Misola Notları`, inside your Documents folder. If that folder syncs to a cloud service, your notes go there too.
 - **Sync:** Off by default. If you turn it on, notes are written encrypted to a cloud folder you choose.
-- **Speed:** Without an NVIDIA card, or when the card is busy, the text takes noticeably longer to appear.
+- **Speed and accuracy:** Without an NVIDIA card, or when the card is busy, the text takes noticeably longer to appear. With no card and less than 16 GB of memory or fewer than 8 CPU threads, Misola uses the small model, which makes more mistakes.
 
-### Try it
+### Install
 
-There's no installer here yet, so you run it from source. You need 64-bit Python 3.10 and about 5 GB of free space. Download the code with **Code > Download ZIP**, unzip it, open the folder in PowerShell and run:
+1. Download **[Misola-Kurulum.exe](https://github.com/ayberkbgln/misola/releases/latest/download/Misola-Kurulum.exe)** and open it.
+2. Click **Kur** (install). It downloads the speech models, between 0.6 and 2.6 GB depending on your computer. That's the only time you need the internet, and it picks up where it left off if your connection drops.
+3. When it says *Hazır* (ready), click **Aç** (open).
+
+The file isn't signed yet, so Windows may warn that it "protected your PC". Its SHA-256 is on the [release page](https://github.com/ayberkbgln/misola/releases/latest) if you want to check your download. If you'd rather not run it, use the source steps below.
+
+It installs only for your account and doesn't ask for admin rights. To update, run the new file over the old version; the models aren't downloaded again. To remove it, open Apps in Windows Settings and choose Misola. Your notes stay. If you also choose to delete the recordings, voice notes that haven't been turned into text go with them.
+
+Then try it:
+
+1. Open *Ayarlar*, click *Mikrofonu dene* and say something. Misola shows what it heard and doesn't save it.
+2. Press `Ctrl+Alt+M`, say a note and stop talking. Recording ends by itself.
+3. To call it by name, click *"Misola" kapalı* at the top right, then say "Misola".
+
+### Run from source
+
+You need 64-bit Python 3.10 and about 5 GB of free space. Download the code with **Code > Download ZIP**, unzip it, open the folder in PowerShell and run:
 
 ```powershell
 py -3.10 -m venv ortam
@@ -100,13 +126,7 @@ ortam\Scripts\python indir.py
 ortam\Scripts\python -m misola
 ```
 
-`indir.py` downloads the models (2.1 GB) and checks every file. If it stops halfway, run it again. You only need the internet for this setup.
-
-Then try it:
-
-1. Open *Ayarlar*, click *Mikrofonu dene* and say something. Misola shows what it heard and doesn't save it.
-2. Press `Ctrl+Alt+M`, say a note and stop talking. Recording ends by itself.
-3. To call it by name, click *"Misola" kapalı* at the top right, then say "Misola".
+`indir.py` downloads the models (2.1 GB) and checks every file. If it stops halfway, run it again.
 
 I build Misola on my own and write its code with AI.
 
@@ -124,4 +144,4 @@ Issues are public, so don't post a real note. First repeat the problem with a ma
 
 Misola's code is open source under the [MIT license](LICENSE). You can use, change, share and sell it as long as you keep the license text.
 
-Models, fonts and libraries keep their own licenses, listed in [LISANSLAR.md](LISANSLAR.md). Watch out for one: the two openWakeWord audio models that `indir.py` downloads are not licensed for commercial use.
+Models, fonts and libraries keep their own licenses, listed in [LISANSLAR.md](LISANSLAR.md). Watch out for one: the two openWakeWord audio models that the installer and `indir.py` download are not licensed for commercial use.
