@@ -58,7 +58,9 @@ ortam\Scripts\python -m misola
 | `ad-duyma` | "Misola" sözünü duyan küçük model |
 | `motor` | Sesi yazıya çeviren bölüm |
 | `anlam` | Notun konusunu bulan model |
-| `paket` | Kurulum programı ve onu üreten betik |
+| `mobil` | iPhone ve Android uygulaması, tek kod. Kararlar: [MIMARI.md](mobil/MIMARI.md) |
+| `paket` | Windows, Microsoft Store ve Mac paketlerini üreten betikler |
+| `docs` | [Eşitlemenin nasıl çalıştığı](docs/esitleme.md) ve [gizlilik](docs/gizlilik.md) |
 | `testler` | Testler. Örnek: `ortam\Scripts\python -X utf8 testler\test_defter.py` |
 
 Misola'yı tek başıma yapıyorum, kodunu yapay zekâyla yazıyorum.
@@ -67,7 +69,12 @@ Kod, Claude ve GPT ile birlikte yazıldı.
 
 ## Sırada ne var?
 
-Telefon ve Mac sürümleri gelecek. Şimdilik yalnız Windows'ta çalışıyor.
+İndirebileceğin sürüm şimdilik yalnız Windows için. Sıradakilerin kodu burada, hiçbiri henüz yayınlanmadı:
+
+- **Mac:** Program ve kurulum dosyası Apple işlemcili bir Mac'te çalıştı. Şimdilik yalnız macOS 27'de açılıyor, o yüzden daha indirmeye konmadı.
+- **iPhone ve Android:** Kod `mobil` klasöründe. Uygulama daha derlenip telefonda denenmedi.
+- **Telefondan bilgisayara:** Telefonda söylediğin not bilgisayarında da görünecek. Notlar şifrelenip kendi Google Drive'ından geçecek. Gerçek bir Google hesabıyla daha denenmedi.
+- **Microsoft Store:** Paketi üreten betik hazır, mağazaya daha gönderilmedi.
 
 ## Sorun bildir ya da düzelt
 
@@ -136,7 +143,12 @@ The code was written together with Claude and GPT.
 
 ### What's next
 
-Phone and Mac versions are coming. For now it only runs on Windows.
+The version you can download is only for Windows for now. The code for what's next is here, but none of it is released yet:
+
+- **Mac:** The app and its installer have worked on a Mac with Apple silicon. For now it only opens on macOS 27, so there's no download yet.
+- **iPhone and Android:** The code is in `mobil`. It hasn't been built or tried on a phone yet.
+- **Phone to computer:** Notes you say on your phone will show up on your computer too. They'll be encrypted and go through your own Google Drive. This hasn't been tried with a real Google account yet.
+- **Microsoft Store:** The script that builds the package is ready, but nothing has been submitted.
 
 ### Report a problem or fix it
 
