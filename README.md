@@ -23,11 +23,11 @@ Adını söyle, notunu söyle. Misola söylediğini yazıya çevirir ve uygun ko
 
 ## Kur
 
-1. **[Misola-Kurulum.exe](https://github.com/ayberkbgln/misola/releases/latest/download/Misola-Kurulum.exe)** dosyasını indir ve aç.
+1. **[Misola-Kurulum.exe](https://github.com/yulewiz/misola/releases/latest/download/Misola-Kurulum.exe)** dosyasını indir ve aç.
 2. **Kur**'a bas. Konuşma modelleri bu sırada iner, bilgisayarına göre 0,6 ile 2,6 GB arası. İnternet yalnız burada gerekir. Bağlantın koparsa kaldığı yerden sürer.
 3. Bitince **Aç**'a bas.
 
-Dosya henüz imzalı değil, Windows bu yüzden "Bilgisayarınızı korudu" diye uyarabilir. Dosyanın SHA-256 değeri [sürüm sayfasında](https://github.com/ayberkbgln/misola/releases/latest) yazıyor, indirdiğinle karşılaştırabilirsin. İçine sinmezse aşağıdaki gibi kaynak koddan çalıştır.
+Dosya henüz imzalı değil, Windows bu yüzden "Bilgisayarınızı korudu" diye uyarabilir. Dosyanın SHA-256 değeri [sürüm sayfasında](https://github.com/yulewiz/misola/releases/latest) yazıyor, indirdiğinle karşılaştırabilirsin. İçine sinmezse aşağıdaki gibi kaynak koddan çalıştır.
 
 Yalnız senin hesabına kurulur, yönetici izni istemez. Güncellemek için yeni dosyayı eskisinin üstüne kur, modeller yeniden inmez. Kaldırmak için Windows Ayarlar'da Uygulamalar'dan Misola'yı seç, notların silinmez. Ses kayıtlarını da silmeyi seçersen yazıya dönmemiş ses notları da gider.
 
@@ -103,11 +103,11 @@ The screenshot above is the real app with made-up notes. **The interface is only
 
 ### Install
 
-1. Download **[Misola-Kurulum.exe](https://github.com/ayberkbgln/misola/releases/latest/download/Misola-Kurulum.exe)** and open it.
+1. Download **[Misola-Kurulum.exe](https://github.com/yulewiz/misola/releases/latest/download/Misola-Kurulum.exe)** and open it.
 2. Click **Kur** (install). It downloads the speech models, between 0.6 and 2.6 GB depending on your computer. That's the only time you need the internet, and it picks up where it left off if your connection drops.
 3. When it says *Hazır* (ready), click **Aç** (open).
 
-The file isn't signed yet, so Windows may warn that it "protected your PC". Its SHA-256 is on the [release page](https://github.com/ayberkbgln/misola/releases/latest) if you want to check your download. If you'd rather not run it, use the source steps below.
+The file isn't signed yet, so Windows may warn that it "protected your PC". Its SHA-256 is on the [release page](https://github.com/yulewiz/misola/releases/latest) if you want to check your download. If you'd rather not run it, use the source steps below.
 
 It installs only for your account and doesn't ask for admin rights. To update, run the new file over the old version; the models aren't downloaded again. To remove it, open Apps in Windows Settings and choose Misola. Your notes stay. If you also choose to delete the recordings, voice notes that haven't been turned into text go with them.
 
