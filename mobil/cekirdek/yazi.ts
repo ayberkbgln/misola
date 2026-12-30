@@ -1,3 +1,4 @@
+import { KONU } from './hazir.ts'
 import { kat, soz, bosluk, harfler } from './temel.ts'
 import type { Dil } from './temel.ts'
 
@@ -84,6 +85,38 @@ const tekrar = new RegExp('(^|[^' + soz.slice(1) + ')(' + soz + '[^.!?]{7,}?)(?:
 
 export function kalip(t: string): boolean {
   return uydurma.test((kat(t).match(kelime) ?? []).join(' '))
+}
+
+// Model kendi adını ancak böyle tanıyor, "bi" gibi sözleri de olduğu gibi yazıyor. 160 kayıtta ölçüldü (MIMARI.md).
+const IPUCU: Readonly<Record<Dil,string>> = {
+  tr: 'Misola. Misola, bi not al.',
+  en: 'Misola. Misola, take a note.',
+  de: 'Misola. Misola, mach mal eine Notiz.',
+  es: 'Misola. Misola, toma nota.',
+  fr: 'Misola. Misola, prends une note.',
+}
+
+/** Çözümden önce modele verilen söz: hazır konular, kullanıcının kelimeleri, Misola. Uzunsa model başını atar, en gereklisi sonda durur.
+ * Baştaki boşluk şart: modelin sözleri boşlukla başlar, onsuz adı parçalı duyuyor. */
+export function ipucu(dil: Dil, sozluk: readonly string[]): string {
+  return ' ' + [...Object.values(KONU).map((k) => k[dil]), ...sozluk].join(', ') + '. ' + IPUCU[dil]
+}
+
+/** Boş seste model ipucunun kendisini yazabiliyor: "Misola. Misola, bi not al." ya da bunun yarım kalmış tekrarları. */
+export function yanki(t: string, dil: Dil, sozluk: readonly string[]): boolean {
+  const ayir = (q: string): string[] => kat(q).match(kelime) ?? []
+  const [, ...son] = ayir(IPUCU[dil]), tam = ayir(ipucu(dil, sozluk)), biter = (a: string[], b: string[]) => a.slice(-b.length).join(' ') === b.join(' ')
+  let w = ayir(t), i = 0
+  while (w.length > tam.length && biter(w, tam)) w = w.slice(0, -tam.length)
+  if (w.length && w.every((q) => (i = q === son[i] ? i + 1 : q === 'misola' ? 1 : 0) > 0)) return true
+  return w.length > son.length && biter(tam, w)
+}
+
+/** Yankıyı çözümden çıkarır: bütünü yankıysa boş kalır, sözün önüne ya da arkasına eklendiyse yalnız o parçası gider. */
+export function yankisiz(c: Cozum, sozluk: readonly string[]): Cozum {
+  if (yanki(c.metin, c.dil, sozluk)) return { ...c, metin: '', bolumler: [] }
+  const bolumler = c.bolumler.filter((q) => !yanki(q.metin, c.dil, sozluk))
+  return bolumler.length === c.bolumler.length ? c : { ...c, metin: bolumler.map((q) => q.metin).join(' '), bolumler }
 }
 
 export function bas_harf(t: string, dil: Dil = 'tr'): string {
@@ -229,7 +262,7 @@ export function anlasildi(b: readonly (readonly [number, boolean])[], esik = .5)
 
 export function degerlendir(sonuc: Cozum, ayar: YaziAyari): Guven {
   const g = ayar.guven, dil = sonuc.dil
-  const tahmin = ad_at(duzelt(sonuc.metin, dil, ayar.duzeltme), dil)
+  const tahmin = yanki(sonuc.metin, dil, ayar.sozluk) ? '' : ad_at(duzelt(sonuc.metin, dil, ayar.duzeltme), dil)
   const kusku: Kusku[] = []
   const sureler = sonuc.bolumler.map(b => {
     const { avgLogprob: log, noSpeechProb: ses } = b
