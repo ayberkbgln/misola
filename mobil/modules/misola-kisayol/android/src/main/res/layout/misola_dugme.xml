@@ -1,0 +1,26 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/misola_not_al"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/misola_zemin"
+  android:gravity="center"
+  android:orientation="vertical">
+  <ImageView
+    android:layout_width="32dp"
+    android:layout_height="24dp"
+    android:importantForAccessibility="no"
+    android:scaleType="centerCrop"
+    android:src="@drawable/misola_isaret"
+    android:tint="@color/misola_vurgu" />
+  <TextView
+    android:layout_width="match_parent"
+    android:layout_height="16dp"
+    android:autoSizeTextType="uniform"
+    android:autoSizeMinTextSize="8sp"
+    android:autoSizeMaxTextSize="12sp"
+    android:gravity="center"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    android:text="@string/misola_not_al"
+    android:textColor="@color/misola_vurgu" />
+</LinearLayout>

@@ -17,6 +17,18 @@ class T(unittest.TestCase):
     def setUp(s):
         y = GECICI / uuid.uuid4().hex[:8]; s.a = Ayar(y / 'veri'); s.a.koy(notlar=str(y / 'notlar')); s.d = Defter(s.a['notlar'], s.a.veri, 'a'); C.Yazi, asil = SahteYazi, C.Yazi; s.olay = []; s.c = C.Cekirdek(s.a, s.d, lambda t, **v: s.olay.append(t), kaynak=object()); C.Yazi = asil
         s.k = s.a.veri / 'kayit'; s.k.mkdir(parents=True); s.ses = (np.sin(np.arange(32000) / 9) * 9000).astype('<i2'); s.i = uuid.uuid4().hex[:20]; (s.k / f'{s.i}.pcm').write_bytes(s.ses.tobytes()); s.o = s.a.veri / 'ses' / f'{s.i}.opus'
+    def test_izin_beklerken_vazgecme(s):
+        istek = []
+        class Kaynak:
+            def vazgec(a, evet=True): istek.append(evet)
+            def ac(a, ver): raise C.S.Vazgecildi('Vazgeçildi')
+        s.c.kaynak = Kaynak()
+        s.c.kayda_basla()
+        s.c.vazgec()
+        s.assertEqual(istek, [False, True])             # yeni istek eski vazgeçmeyi siler
+        s.assertFalse(s.c._mikrofon(True))
+        s.assertNotIn('hata', s.olay)                   # vazgeçen kullanıcıya izin hatası gösterilmez
+
     def test_not_var_ses_yok(s):
         s.d.ekle('Yazıya çeviremedim, sesi dinle', kimlik=s.i); s.c._i_kurtar(); s.assertTrue(s.o.exists()); s.assertGreater(len(S.opus_oku(s.o)), 30000); s.assertEqual(list(s.k.iterdir()), [])
     def test_ses_yazilamazsa_ham_ses_kalir(s):

@@ -3,7 +3,7 @@ import { MisolaHata } from './temel.ts'
 import type { Bitis, BitisAyari, Pcm, Vad, Ornekleyici, WavBilgi } from './ses.ts'
 import { algilayiciKur, BLOK, dalgaKur, db, duzey, gurluk, HIZ, ornekleyiciKur, wavOku, yorum } from './ses.ts'
 import type { Cozum, Whisper, YaziAyari } from './yazi.ts'
-import { anlasildi, degerlendir } from './yazi.ts'
+import { anlasildi, degerlendir, yankisiz } from './yazi.ts'
 import type { Defter } from './defter.ts'
 import { ANLAMADIM } from './defter.ts'
 import type { Yer, Yerlesim } from './konu.ts'
@@ -200,8 +200,9 @@ export function kayitKur(o: {
     let c:Cozum
     try { c=await is.sonuc } finally { k.dur=null }
     if(k.i.iptal) return
+    c=yankisiz(c,k.a.sozluk)
     i.cozumler=[...i.cozumler,c]
-    i.ornekler.push(p.length)
+    i.ornekler.push(c.metin ? p.length : 0)              // boş bölüm süreye girmez
     i.tamamlananOrnek=bit
     guncelle(i)
     if(aktif===k) bildir({tur:'ara',id:i.id,metin:i.cozumler.map(q=>q.metin).join(' ')})

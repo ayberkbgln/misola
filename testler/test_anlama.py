@@ -337,6 +337,49 @@ class SessizAygit(unittest.TestCase):
             with patch.object(sd, 'InputStream', acilmaz), patch.object(S.sistem, 'mikrofon_izni', lambda: izin), patch.object(S.Mikrofon, 'liste', staticmethod(lambda t=False: [(1, 'Tek')])), s.assertRaisesRegex(OSError, soz):
                 m.ac(lambda p: None)
 
+    def test_izin_sorulurken_bekler(s):
+        import sounddevice as sd
+
+        def dene(yanit, acilir=True, ses=False, vazgec=False, mac=False, liste=((1, 'Tek'),), once=False):
+            m, L, izinler = S.Mikrofon(Ayar(GECICI / uuid.uuid4().hex)), [], iter(['sorulacak'] * 3)
+            say = dict(acilan=0, uyku=0)
+
+            class Akis:
+                def __init__(a, **k):
+                    say['acilan'] += 1
+                    if not acilir and say['acilan'] == 1:
+                        raise sd.PortAudioError('x')
+
+                def start(a):
+                    m._parca(np.full((S.BLOK, 1), .1 if ses else 0, 'f'), S.BLOK, None, None)
+
+                def close(a): pass
+
+            class Vaz(type(m.vaz)):
+                def wait(a, _=None):
+                    say['uyku'] += 1
+                    if vazgec:
+                        m.vazgec()
+                    return a.is_set()
+            m.vaz = Vaz()
+            if once:                                    # mikrofon açılmadan hemen önce vazgeçildi
+                m.vazgec()
+            with patch.object(sd, 'InputStream', Akis), patch.object(S.sistem, 'mikrofon_izni', lambda: next(izinler, yanit)), patch.object(S.sistem, 'MAC', mac), patch.object(S.Mikrofon, 'liste', staticmethod(lambda t=False: list(liste))):
+                try:
+                    son = m.ac(L.append)
+                except OSError as e:
+                    son = str(e)
+            m._parca(np.ones((S.BLOK, 1), 'f'), S.BLOK, None, None)
+            return son, say['acilan'], say['uyku'] > 0, len(L), m.akis is not None
+        s.assertEqual(dene('var'), ('Tek', 2, True, 2, True))                   # izinden önceki sessizlik kayda girmez, sonra yeniden açılır
+        s.assertEqual(dene('var', acilir=False), ('Tek', 2, True, 2, True))     # izin çıkmadan açılamayan aygıt da bekler
+        s.assertEqual(dene('yok')[0], S.IZIN_YOK)
+        s.assertEqual(dene('yok')[4], False)
+        s.assertEqual(dene('sorulacak', ses=True), ('Tek', 1, False, 2, True))  # ses geliyorsa beklemez, ilk parça da kayda girer
+        s.assertEqual(dene('sorulacak', vazgec=True), ('Vazgeçildi', 1, True, 0, False))
+        s.assertEqual(dene('sorulacak', once=True)[0], 'Vazgeçildi')
+        s.assertEqual(dene('var', acilir=False, mac=True, liste=((1, 'Bir'), (2, 'İki')))[:2], ('Bir', 3))      # Mac'te açılmayan aygıt atlanır, izin ikincide beklenir
+
 
 class Defterde(unittest.TestCase):
     def setUp(s):

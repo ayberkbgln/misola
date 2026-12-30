@@ -9,11 +9,16 @@ HIZ, BLOK = 16000, 512                                  # 32 ms
 IZIN_YOK = 'Mikrofon izni kapalı, ayarlardan aç'
 
 
+class Vazgecildi(OSError):
+    pass
+
+
 class Mikrofon:
     """Sesi parça parça `ver`e yollar. Ayardaki aygıt yoksa ya da ses yerine sıfır yolluyorsa sıradakine geçer."""
     def __init__(s, ayar):
         s.ayar, s.akis, s.ad, s.k = ayar, None, '', threading.RLock()
         s.ver, s.bozuk = None, set()
+        s.geldi, s.kisa, s.vaz = [], threading.Lock(), threading.Event()       # izin sorulurken gelen ses, beklemekten vazgeçme
 
     @staticmethod
     def liste(tazele=False):
@@ -30,10 +35,12 @@ class Mikrofon:
         import sounddevice as sd
         with s.k:
             s.kapat()
-            izin = sistem.mikrofon_izni() if sistem.MAC else 'var'      # Windows'ta yalnız açılamayınca bakılır, kayda engel olmasın
+            izin = sistem.mikrofon_izni()
             if izin == 'yok':
-                raise OSError(IZIN_YOK)
-            s.ver = ver if izin == 'var' else None
+                if sistem.MAC:
+                    raise OSError(IZIN_YOK)
+                izin = 'var'                            # Windows'un kaydı yanılabilir, kayda engel olmasın: açılamazsa bakılır
+            s.ver, s.geldi = ver if izin == 'var' else None, []
             secili = s.ayar['mikrofon']
             sira = sorted(s.liste(tazele), key=lambda q: (q[1] in s.bozuk, q[1] != secili if secili else q[1] != s.ayar['son_mikrofon'] and bool(s.ayar['son_mikrofon'])))
             for i, ad in sira:
@@ -45,15 +52,29 @@ class Mikrofon:
                     s.ad = ad
                     if izin == 'var':
                         return ad
-                    son = time.monotonic() + 120        # izin penceresi açık, yanıtı bekle
-                    while sistem.mikrofon_izni() == 'sorulacak' and time.monotonic() < son:
-                        time.sleep(.2)
-                    if sistem.mikrofon_izni() == 'sorulacak':
-                        s.kapat()
-                        raise OSError('Mikrofona izin verilmedi')
-                    return s.ac(ver, True)
                 except sd.PortAudioError:
                     s.akis = None
+                    if izin == 'var' or sistem.MAC:
+                        continue
+                son = time.monotonic() + 120            # izin penceresi açık, yanıtı bekle. Ses geliyorsa izin zaten var
+                while sistem.mikrofon_izni() == 'sorulacak' and not s.geldi and time.monotonic() < son and not s.vaz.wait(.2):
+                    pass
+                if s.geldi and not s.vaz.is_set():
+                    while True:                         # biriken söz sırayla gider, arada gelen parça da kaybolmaz
+                        with s.kisa:
+                            biriken, s.geldi = s.geldi, []
+                            if not biriken:
+                                s.ver = ver
+                                return ad
+                        for p in biriken:
+                            ver(p)
+                s.kapat()
+                if s.vaz.is_set():
+                    raise Vazgecildi('Vazgeçildi')
+                y = sistem.mikrofon_izni()
+                if y != 'var':
+                    raise OSError(IZIN_YOK if y == 'yok' else 'Mikrofona izin verilmedi')
+                return s.ac(ver, True)
             if not tazele:
                 return s.ac(ver, True)
             raise OSError(IZIN_YOK if sistem.mikrofon_izni() == 'yok' else 'Mikrofon bulunamadı')
@@ -66,9 +87,16 @@ class Mikrofon:
                 s.sifir = None
                 s.bozuk.add(s.ad)
                 threading.Thread(target=s._siradaki, daemon=True).start()
-        v = s.ver
+        with s.kisa:
+            v = s.ver
+            if not v and (s.geldi or p.any()):
+                s.geldi.append(p)
         if v:
             v(p)
+
+    def vazgec(s, evet=True):
+        """İzin penceresini beklemeyi bırakır, yeni istekte `False` ile geri alınır. Kilit beklemez, her iş parçacığından çağrılır."""
+        s.vaz.set() if evet else s.vaz.clear()
 
     def _siradaki(s):
         with s.k:

@@ -229,15 +229,18 @@ def ses_secenegi(sd):
 
 
 def mikrofon_izni():
-    """'var' ya da 'yok'. Windows masaüstü programına sormaz; izin kapalıysa aygıt açılmaz ya da hiç ses vermez. Üç yerden kapatılabilir: bütün bilgisayar, bu kullanıcı, bu program."""
+    """'var', 'yok' ya da 'sorulacak'. İzin kapalıysa aygıt açılmaz ya da hiç ses vermez. Üç yerden kapatılabilir: bütün bilgisayar, bu kullanıcı, bu program.
+    Windows yalnız Store sürümüne sorar, mikrofon ilk açılınca."""
+    d = ''
     for kok, alt in ((winreg.HKEY_LOCAL_MACHINE, ''), (winreg.HKEY_CURRENT_USER, ''), (winreg.HKEY_CURRENT_USER, '\\' + (paket_ailesi() or 'NonPackaged'))):
         try:
             with winreg.OpenKey(kok, MIK_IZIN + alt) as k:
-                if winreg.QueryValueEx(k, 'Value')[0] == 'Deny':
-                    return 'yok'
+                d = winreg.QueryValueEx(k, 'Value')[0]
         except OSError:
-            pass
-    return 'var'
+            d = ''
+        if d == 'Deny':
+            return 'yok'
+    return 'sorulacak' if d == 'Prompt' and paket_ailesi() else 'var'
 
 
 def cal(yol):

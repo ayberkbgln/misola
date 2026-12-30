@@ -9,6 +9,7 @@ Claude ve GPT birlikte kararlaştırdı, 29 Aralık 2026. iOS ve Android için t
 | Çatı | Expo SDK 58, React Native 0.88, expo-router, Skia, Reanimated | Tek kod, iki telefon |
 | Konuşma | whisper.rn 0.8.0-rc.4 sabit sürüm, bir bağlayıcının arkasında | Kelime başına güven veriyor, "Anlayamadım" buna dayanıyor |
 | Konuşma modeli | Aday: `small-q5_1` (190 MB), `small-q8_0` (264 MB). Beş adaylı çözme (`beamSize: 5`) ile. Gerçek insan sesiyle ölçmeden kesinleşmez | Yayınlanmış sonuçlarda `base` Türkçede 100 kelimede 28 ile 39 yanlış yapıyor, `small` 16 ile 24 |
+| Modele verilen ipucu | Her çözümde hazır konu adları, kullanıcının kelimeleri, en sonda `Misola. Misola, bi not al.` (beş dilde karşılığı). Baştaki boşluk şart | Aşağıda, "Konuşma ölçümü" |
 | Konuşma algılama | Windows'takiyle aynı Silero v6 dosyası, kendi ONNX modülümüzde | 32 ms'de bir gerçek olasılık verir, bitiş kararı iki yerde aynı olur |
 | Anlam modeli | Windows'taki `multilingual-e5-small`, kendi ONNX modülümüzde | Hazır paket bu React Native sürümünde iPhone'da çalışmıyor |
 | Çekirdek | `cekirdek/`: bağımlılıksız TypeScript, dış dünya arayüzlerle | Node'da, telefon olmadan sınanır |
@@ -16,6 +17,7 @@ Claude ve GPT birlikte kararlaştırdı, 29 Aralık 2026. iOS ve Android için t
 | Eşitleme | Kullanıcının kendi Google Drive'ının gizli uygulama klasörü üzerinden, uçtan uca şifreli. Bilgisayarla aynı paket, aynı birleştirme kuralı. Uygulama öndeyken çalışır: not yazılınca 1,5 sn sonra, öne gelince, 60 sn'de bir | Sunucu yok, ücret yok, telefonda klasör seçtirmeye gerek kalmıyor |
 | Eşleme | Karekod: yeni cihaz kodu gösterir, kasadaki okutur ya da tersi. Kurtarma anahtarı elle de yazılır | Anahtar Google'a hiç gitmez |
 | Kayıt sonu | 1,6 sn sessizlik, hiç konuşulmazsa 6 sn, en uzun 5 dk; arama, kilit ve arka planda biter | |
+| Tek dokunuş | Android: hızlı ayar kutucuğu, ana ekran düğmesi, simgeye uzun basınca "Not al". Üçü de `misola:///dinle` açar | Adıyla çağırmanın yerini tutan en kısa yol |
 | Adıyla açılma | Yok | Telefon, arka planda sürekli dinlemeye izin vermiyor |
 
 ## Dosyalar ve yedek
@@ -34,6 +36,7 @@ Yedekten dönen telefonda kurulum kimliği yoktur, cihaz yeni kimlik alır. Yaln
 
 - `cekirdek/` (GPT): karar veren her şey. `harf.ts` üretilir, elle değişmez.
 - `modules/misola-onnx/` (Claude): Swift ve Kotlin. Anlam yönü, konuşma olasılığı, yedek dışı bırakma.
+- `modules/misola-kisayol/` (GPT, Claude): Android'in üç tek dokunuşluk girişi. JavaScript tarafı yok, yalnız adresi açar.
 - `src/` (Claude): ekranlar ve çekirdeğin arayüzlerini telefona bağlayan dosyalar.
 - `arac/referans.py` (Claude): Windows kodundan örnek ve ikili dosya üretir.
 - `veri/`: `parca.bin` (ayırıcı), `konular.bin` (günlük konular).
@@ -59,3 +62,20 @@ Yedekten dönen telefonda kurulum kimliği yoktur, cihaz yeni kimlik alır. Yaln
 
 `cekirdek/testler/` Node'da çalışır. Örnekler Windows kodundan üretilir; ayırıcı ve konu kararları birebir aynı çıkmalı. `referans/yonler.bin` büyük olduğu için depoda yok: yeni kopyada önce `mobil/arac/referans.py` çalışır, yoksa konu testleri atlanır.
 Ses doğruluğu gerçek insan sesiyle ölçülür. Hedef: 10 kişide 100 kelimede en çok 3 yanlış. Anlaşılmayan kayıtlar ölçümden çıkarılmaz.
+
+### Konuşma ölçümü, 30 Aralık 2026
+
+whisper.rn'in kendi motoru, `small-q5_1`, beş aday, Mac'in ekran kartı. 160 kayıt, 750 kelime: iki yapay Türkçe ses (düz yazı, günlük konuşma, ipucu seçilirken bakılmamış cümleler) ve dört dilde sekizer cümle. Yapay ses gerçek insanın yerini tutmaz, yalnız iki hâli karşılaştırır.
+
+| İpucu | Yanlış kelime | Adın kaçtığı kayıt | Türkçe günlük | Türkçe düz yazı |
+|---|---|---|---|---|
+| Yok (1.0.0) | 149 | 34'te 15 | 172'de 57 | 270'te 37 |
+| `Misola. Misola, bi not al.` | 129 | 34'te 6 | 45 | 44 |
+| Aynısı, başında boşlukla | 114 | 34'te 2 | 38 | 43 |
+| Aynısı, önünde hazır konu adları **(seçilen)** | 110 | 34'te 1 | 32 | 39 |
+| ` Selam Misola, bi şey söyleyeceğim.` | 127 | 34'te 2 | 50 | 39 |
+
+- Konu adlarının kazancı küçük (114'ten 110'a), görülmemiş cümlelerde 21'den 26'ya kötüleşti. Adı hiç kaçırmamaya daha yakın olduğu için seçildi, gerçek sesle yeniden bakılır.
+- Bilgisayarın motoru (CTranslate2) aynı ipucuyla başka sonuç veriyor, telefon kararı onunla verilmez. Ölçüm whisper.rn'in kaynağından derlenen küçük bir programla yapıldı.
+- "geliyom, bişey" gibi yazılmış ipucu (bilgisayarın motorunda) günlük konuşmada iyi, ama söylenen "geliyorum"u da "geliyom" yapıyor.
+- Boş seste model ipucunu geri yazabiliyor. `yazi.ts` içindeki `yanki` yalnız ipucunun kendisini ya da tekrarını atar.

@@ -78,6 +78,7 @@ class T(unittest.TestCase):
                 return w.mikrofon_izni()
         s.assertEqual([sor(), sor(makine='Allow', kisi='Allow'), sor(makine='Deny'), sor(kisi='Deny'), sor(kisi_NonPackaged='Deny')], ['var', 'var', 'yok', 'yok', 'yok'])
         s.assertEqual([sor('A_b', kisi_NonPackaged='Deny'), sor('A_b', kisi_A_b='Deny')], ['var', 'yok'])      # Store sürümünün izni ayrı
+        s.assertEqual([sor('A_b', kisi_A_b='Prompt'), sor('A_b', kisi_A_b='Prompt', makine='Deny'), sor(kisi_NonPackaged='Prompt'), sor('A_b', kisi='Prompt')], ['sorulacak', 'yok', 'var', 'var'])
 
     @unittest.skipUnless(sistem.MAC, 'yalnız Mac')
     def test_mac(s):

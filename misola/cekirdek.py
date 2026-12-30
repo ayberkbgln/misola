@@ -186,6 +186,7 @@ class Cekirdek:
             s.dinle(True)
 
     def kapat(s):
+        s._bekleme(True)
         s.bitir()
         s.q.put(('son',))
         for t, sn in zip(s.ipler, (5, 25, 5, 5)):          # önce ses döngüsü durur, sonra elindeki yazı biter
@@ -198,23 +199,32 @@ class Cekirdek:
             s._uyar(k)
 
     def dinle(s, acik):
+        s._bekleme(not acik)
         s.q.put(('dinle', bool(acik)))
 
     def dene(s):
         """Mikrofonu dinler, sesin nasıl geldiğini ve ne duyduğunu `deneme` olayıyla söyler."""
+        s._bekleme(False)
         s.q.put(('dene',))
 
     def dene_birak(s):
+        s._bekleme(True)
         s.q.put(('dene_birak',))
 
     def kayda_basla(s, neden='tik'):
+        s._bekleme(False)
         s.q.put(('basla', neden, None))
 
     def bitir(s):
         s.q.put(('bitir',))
 
     def vazgec(s):
+        s._bekleme(True)
         s.q.put(('vazgec',))
+
+    def _bekleme(s, birak):
+        if hasattr(s.kaynak, 'vazgec'):
+            s.kaynak.vazgec(birak)
 
     def dugme(s, neden):
         """Aynı tuş başlatır ve bitirir."""
@@ -252,6 +262,8 @@ class Cekirdek:
             try:
                 s.kaynak.ac(s.q.put)
                 s.mik, s.gelen = True, time.monotonic()
+            except S.Vazgecildi:
+                pass
             except OSError as e:
                 s.olay('hata', yazi=str(e))
         elif not acik and s.mik:

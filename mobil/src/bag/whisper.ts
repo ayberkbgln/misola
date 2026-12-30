@@ -1,6 +1,7 @@
 import { initWhisper, type WhisperContext } from 'whisper.rn'
 import type { Whisper } from '../../cekirdek/yazi.ts'
 import { MisolaHata } from '../../cekirdek/temel.ts'
+import { ipucu } from '../../cekirdek/yazi.ts'
 import { modelYolu } from './model.ts'
 import { cozumden } from './cozum.ts'
 
@@ -37,7 +38,7 @@ export const whisper: Whisper = {
       try {
         const c = await yukle()
         if (iptal) throw new MisolaHata('iptal', 'Vazgeçildi')
-        const is = c.transcribeData(pcm, { language: ayar.dil, prompt: ayar.sozluk.join(', ') || undefined, includeTokens: true, suppressNst: true, beamSize: ADAY })
+        const is = c.transcribeData(pcm, { language: ayar.dil, prompt: ipucu(ayar.dil, ayar.sozluk), includeTokens: true, suppressNst: true, beamSize: ADAY })
         dur = is.stop
         const r = await is.promise
         if (iptal || r.isAborted) throw new MisolaHata('iptal', 'Vazgeçildi')
