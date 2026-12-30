@@ -18,7 +18,7 @@ interface Acik {
   birak: () => void
 }
 
-let acik: Acik | null = null
+let acik: Acik | null = null, kapanis: Promise<unknown> = Promise.resolve()
 
 /** Ses olaydan değil dosyadan okunur: çekirdeğin saydığı her örnek dosyada aynı yerdedir. Olay yalnız "yeni ses var" demektir. */
 function ilet(a: Acik) {
@@ -31,7 +31,13 @@ function ilet(a: Acik) {
   a.veri({ veri: new Int16Array(b.slice(0, n).buffer), hiz, kanal })
 }
 
-async function kapat(son: boolean): Promise<Acik | null> {
+const kapat = (son: boolean) => {
+  const k = kapat_(son)
+  kapanis = k.catch(() => {})
+  return k
+}
+
+async function kapat_(son: boolean): Promise<Acik | null> {
   const a = acik
   if (!a) return null
   acik = null
@@ -54,6 +60,7 @@ export const mikrofon: Mikrofon = {
   },
 
   async basla(ad, veri, kesildi) {
+    await kapanis                      // önceki kapanırken açılan mikrofon susar
     if (acik) throw new MisolaHata('mesgul', 'Mikrofon açık')
     if (Paths.availableDiskSpace < YER) throw new MisolaHata('disk', 'Telefonda yer yok')
     const akis = new AudioModule.AudioStream({ sampleRate: 16000, channels: 1, encoding: 'int16' })

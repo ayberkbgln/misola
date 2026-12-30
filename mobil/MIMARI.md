@@ -18,8 +18,8 @@ Claude ve GPT birlikte kararlaştırdı, 29 Aralık 2026. iOS ve Android için t
 | Eşitleme | Kullanıcının kendi Google Drive'ının gizli uygulama klasörü üzerinden, uçtan uca şifreli. Bilgisayarla aynı paket, aynı birleştirme kuralı. Uygulama öndeyken çalışır: not yazılınca 1,5 sn sonra, öne gelince, 60 sn'de bir | Sunucu yok, ücret yok, telefonda klasör seçtirmeye gerek kalmıyor |
 | Eşleme | Karekod: yeni cihaz kodu gösterir, kasadaki okutur ya da tersi. Kurtarma anahtarı elle de yazılır | Anahtar Google'a hiç gitmez |
 | Kayıt sonu | 1,6 sn sessizlik, hiç konuşulmazsa 6 sn, en uzun 5 dk; arama, kilit ve arka planda biter | |
-| Tek dokunuş | Android: hızlı ayar kutucuğu, ana ekran düğmesi, simgeye uzun basınca "Not al". Üçü de `misola:///dinle` açar | Adıyla çağırmanın yerini tutan en kısa yol |
-| Adıyla açılma | Yok | Telefon, arka planda sürekli dinlemeye izin vermiyor |
+| Tek dokunuş | iPhone: kestirme, Eylem Düğmesi, Denetim Merkezi, kilit ekranı. Android: hızlı ayar kutucuğu, ana ekran düğmesi, simgeye uzun basınca "Not al". Android'in üçü `misola:///dinle` açar | Adıyla çağırmanın yerini tutan en kısa yol |
+| Adıyla açılma | Uygulamada yok. iPhone'da kullanıcı Vokal Kestirmeleri'ne kendisi öğretir | Telefon, arka planda sürekli dinlemeye izin vermiyor |
 
 ## Dosyalar ve yedek
 
@@ -37,7 +37,8 @@ Yedekten dönen telefonda kurulum kimliği yoktur, cihaz yeni kimlik alır. Yaln
 
 - `cekirdek/` (GPT): karar veren her şey. `harf.ts` üretilir, elle değişmez.
 - `modules/misola-onnx/` (Claude): Swift ve Kotlin. Anlam yönü, konuşma olasılığı, yedek dışı bırakma.
-- `modules/misola-kisayol/` (GPT, Claude): Android'in üç tek dokunuşluk girişi. JavaScript tarafı yok, yalnız adresi açar.
+- `modules/misola-kisayol/ios/`, `index.ts` ve `plugins/kisayol/` (Claude): iPhone'da kestirme, denetim ve kilit ekranı düğmesi. Ayrıntı: [docs/iphone-kisayol.md](../docs/iphone-kisayol.md).
+- `modules/misola-kisayol/android/` (GPT, Claude): Android'in üç tek dokunuşluk girişi. JavaScript tarafı yok, yalnız adresi açar. `MisolaKisayol` adında bir Expo modülü tanımlamaz: `index.ts` onu yalnız iPhone'da bulmalı.
 - `src/` (Claude): ekranlar ve çekirdeğin arayüzlerini telefona bağlayan dosyalar.
 - `arac/referans.py` (Claude): Windows kodundan örnek ve ikili dosya üretir.
 - `veri/`: `parca.bin` (ayırıcı), `konular.bin` (günlük konular).

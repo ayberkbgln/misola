@@ -2,6 +2,7 @@ import { BLOK, HIZ, db, duzey, gurluk, ornekleyiciKur, yorum } from '../../cekir
 import { MisolaHata } from '../../cekirdek/temel.ts'
 import type { Soz } from '../dil/index.ts'
 import { uygulama } from '../kur.ts'
+import { istek } from './istek.ts'
 import { mikrofon } from './mikrofon.ts'
 import { vad } from './vad.ts'
 
@@ -14,7 +15,7 @@ export async function mikrofonDene(seviye: (v: number) => void): Promise<Soz> {
   await vad.sifirla()
   const olcum: [number, number][] = []
   let kalan = new Int16Array(0), dolu = 0, orn: ReturnType<typeof ornekleyiciKur> | null = null, sira = Promise.resolve(), yeter = () => {}, acik = false
-  const bitti = new Promise<void>((r) => (yeter = r)), saat = setTimeout(yeter, 6000)
+  const bitti = new Promise<void>((r) => (yeter = r)), saat = setTimeout(yeter, 6000), birak = istek.dinle(() => yeter())      // bu sırada not istenirse deneme biter
   try {
     await mikrofon.basla('deneme.wav', (p) => {
       orn ??= ornekleyiciKur(p.hiz, p.kanal)
@@ -34,6 +35,7 @@ export async function mikrofonDene(seviye: (v: number) => void): Promise<Soz> {
     await bitti
   } finally {
     clearTimeout(saat)
+    birak()
     if (acik) await mikrofon.vazgec()      // açamadıysak mikrofon süren bir kaydındır
   }
   await sira

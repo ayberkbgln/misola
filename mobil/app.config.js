@@ -32,9 +32,11 @@ module.exports = {
   userInterfaceStyle: 'dark',
   backgroundColor: '#08090D',
   icon: './varlik/simge.png',
-  locales: Object.fromEntries(Object.entries(MIKROFON).map(([d, y]) => [d, { ios: { NSMicrophoneUsageDescription: y, ...(GOOGLE.ios && { NSCameraUsageDescription: KAMERA[d] }) } }])),
+  // Ad dil dosyalarında da yazılı: Apple'ın Kestirmeler düğmesi onu yalnız oradan okur, yoksa "Misola kestirmeleri" yerine "kestirmeleri" yazar.
+  locales: Object.fromEntries(Object.entries(MIKROFON).map(([d, y]) => [d, { ios: { CFBundleDisplayName: 'Misola', NSMicrophoneUsageDescription: y, ...(GOOGLE.ios && { NSCameraUsageDescription: KAMERA[d] }) } }])),
   ios: {
     bundleIdentifier: 'app.misola',
+    buildNumber: '2',
     supportsTablet: false,
     // Eşitleme yokken yalnız iOS'un kendi şifrelemesi kullanılır. Eşitleme açılınca bu yanıt yeniden düşünülür.
     infoPlist: { CFBundleDevelopmentRegion: 'en', ...(!GOOGLE.ios && { ITSAppUsesNonExemptEncryption: false }) },
@@ -49,6 +51,7 @@ module.exports = {
   },
   android: {
     package: 'app.misola',
+    versionCode: 2,
     adaptiveIcon: { foregroundImage: './varlik/simge-on.png', monochromeImage: './varlik/simge-tek.png', backgroundColor: '#08090D' },
     permissions: [...(GOOGLE.android ? ['android.permission.CAMERA'] : []), 'android.permission.RECORD_AUDIO', 'android.permission.INTERNET'],
     blockedPermissions: [
@@ -77,6 +80,7 @@ module.exports = {
     './plugins/yedek.js',
     './plugins/onnx.js',
     './plugins/imza.js',
+    './plugins/kisayol.js',
   ],
   // Google Cloud'daki istemci kimlikleri. Boşken eşitleme ekranı hiç görünmez.
   extra: { google: GOOGLE },

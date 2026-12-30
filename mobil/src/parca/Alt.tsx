@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native'
 import Animated, { SlideInDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { KUTU } from '../../cekirdek/defter.ts'
 import { CIZGI, KART, SOLUK, YAZI, ZEMIN } from '../cizim/renk.ts'
+import { istek } from '../bag/istek.ts'
 import { useSoz, useVeri } from '../bag/kanca.ts'
 import { Dugme, Yazi } from './temel.tsx'
 
@@ -13,6 +14,9 @@ export const kapaninca = (f: () => void) => void setTimeout(f, 350)
 /** Alttan açılan kart. */
 export function Alt({ acik, kapat, baslik, children }: { acik: boolean; kapat: () => void; baslik?: string; children: ReactNode }) {
   const { height: boy } = useWindowDimensions(), ic = useSafeAreaInsets(), { t } = useSoz()
+  useEffect(() => (acik ? istek.dinle(() => {
+    if (istek.al()) kapat()      // açık kart dinleme ekranını örterdi
+  }) : undefined), [acik, kapat])
   return (
     <Modal visible={acik} transparent animationType="fade" onRequestClose={kapat} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, justifyContent: 'flex-end' }}>
