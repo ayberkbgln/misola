@@ -1,11 +1,13 @@
-import { Stack } from 'expo-router'
+import { Stack, usePathname, useRouter } from 'expo-router'
 import * as Acilis from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useCallback, useEffect, useState } from 'react'
-import { View } from 'react-native'
+import { Keyboard, View } from 'react-native'
 import { KUTU } from '../../cekirdek/defter.ts'
 import { ayar } from '../bag/ayar.ts'
 import { bildir, izlenen } from '../bag/bildir.ts'
+import { hizliKur } from '../bag/hizli.ts'
+import { istek, istekAlindi, karsilik } from '../bag/istek.ts'
 import { useDepo, useSoz } from '../bag/kanca.ts'
 import { ZEMIN } from '../cizim/renk.ts'
 import { cumle, yerine } from '../dil/index.ts'
@@ -22,6 +24,22 @@ const arkada = () => kayitDinle((o) => {
   if (konu) bildir(!o.anladi ? cumle(dil, 'anlamadim') : konu === KUTU ? cumle(dil, 'kutuda') : yerine(dil, 'eklendi', konu), o.geriNo)
 })
 
+/** Dışarıdan gelen "not al". Dinleme ekranı açıksa isteği o alır. */
+function Istek() {
+  const n = useDepo(istek), { basladi } = useDepo(ayar), yol = usePathname(), git = useRouter()
+  useEffect(() => {
+    if (!n) return
+    const k = karsilik({ hazir: true, basladi, yol, dinliyor: false })
+    if (k === 'yeniden') return
+    if (k === 'ac') {
+      Keyboard.dismiss()
+      git.push('/dinle')
+    }
+    istekAlindi()      // kurulum bitmediyse eksik olan zaten ekranda
+  }, [n, basladi, yol, git])
+  return null
+}
+
 export default function Kok() {
   const { m } = useDepo(uygulama), { basladi } = useDepo(ayar), { t } = useSoz(), [acilamadi, koy] = useState(false)
   const dene = useCallback(() => {
@@ -30,6 +48,7 @@ export default function Kok() {
   }, [])
   useEffect(dene, [dene])
   useEffect(arkada, [])
+  useEffect(hizliKur, [])
 
   if (!m) {
     return (
@@ -50,6 +69,7 @@ export default function Kok() {
           <Stack.Screen name="not" />
           <Stack.Screen name="ara" options={{ animation: 'fade' }} />
           <Stack.Screen name="ayarlar" />
+          <Stack.Screen name="hizli" />
           <Stack.Screen name="cihazlar" />
           <Stack.Screen name="lisanslar" />
           <Stack.Screen name="dinle" options={{ animation: 'fade', gestureEnabled: false }} />
@@ -58,6 +78,7 @@ export default function Kok() {
           <Stack.Screen name="ilk" options={{ animation: 'fade' }} />
         </Stack.Protected>
       </Stack>
+      <Istek />
       <Bildir />
     </View>
   )

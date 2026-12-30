@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ayar, ayarla, kelimeCikar, kelimeEkle } from '../bag/ayar.ts'
 import { bildirSoz } from '../bag/bildir.ts'
 import { esitDurum } from '../bag/esit.ts'
+import { HIZLI } from '../bag/hizli.ts'
 import { esitSoz } from '../bag/esitSoz.ts'
 import { mikrofonDene } from '../bag/dene.ts'
 import { useDepo, useSoz } from '../bag/kanca.ts'
@@ -59,6 +60,7 @@ export default function Ayarlar() {
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: ic.bottom + 40, gap: 32 }}>
         <Yazi baslik px={44} satir={56} accessibilityRole="header">{t('ayarlar')}</Yazi>
         {e.hazir ? <Satir son yazi={t('cihazlarim')} sag={e.acik ? esitSoz(e, t, dil) : undefined} bas={() => git.push('/cihazlar')} /> : null}
+        {HIZLI ? <Satir son yazi={t('hizli')} bas={() => git.push('/hizli')} /> : null}
         <Bolum ad="dil"><Diller /></Bolum>
         <Bolum ad="kelimeler">
           <Yazilan zemin={KART} ipucu={t('kelimeEkle')} dugme={t('tamam')} ver={(y) => kelimeEkle(y)} />

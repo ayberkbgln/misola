@@ -32,7 +32,8 @@ module.exports = {
   userInterfaceStyle: 'dark',
   backgroundColor: '#08090D',
   icon: './varlik/simge.png',
-  locales: Object.fromEntries(Object.entries(MIKROFON).map(([d, y]) => [d, { ios: { NSMicrophoneUsageDescription: y, ...(GOOGLE.ios && { NSCameraUsageDescription: KAMERA[d] }) } }])),
+  // Ad dil dosyalarında da yazılı: Apple'ın Kestirmeler düğmesi onu yalnız oradan okur, yoksa "Misola kestirmeleri" yerine "kestirmeleri" yazar.
+  locales: Object.fromEntries(Object.entries(MIKROFON).map(([d, y]) => [d, { ios: { CFBundleDisplayName: 'Misola', NSMicrophoneUsageDescription: y, ...(GOOGLE.ios && { NSCameraUsageDescription: KAMERA[d] }) } }])),
   ios: {
     bundleIdentifier: 'app.misola',
     supportsTablet: false,
@@ -77,6 +78,7 @@ module.exports = {
     './plugins/yedek.js',
     './plugins/onnx.js',
     './plugins/imza.js',
+    './plugins/kisayol.js',
   ],
   // Google Cloud'daki istemci kimlikleri. Boşken eşitleme ekranı hiç görünmez.
   extra: { google: GOOGLE },

@@ -8,12 +8,14 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg'
 import { ANLAMADIM, KUTU } from '../../cekirdek/defter.ts'
 import { MisolaHata, type Id } from '../../cekirdek/temel.ts'
 import { bildir, izlenen } from '../bag/bildir.ts'
-import { useSoz, useVeri } from '../bag/kanca.ts'
+import { istek, istekAlindi, karsilik } from '../bag/istek.ts'
+import { useDepo, useSoz, useVeri } from '../bag/kanca.ts'
 import { BELIRSIZ, IKINCI, acik, karis } from '../cizim/renk.ts'
 import { dinleIzi } from '../cizim/yol.ts'
 import { sureAdi, yerine, type Soz } from '../dil/index.ts'
 import { kaydaBasla, kayitDinle, uygulama } from '../kur.ts'
 import { KonuSec } from '../parca/Alt.tsx'
+import { Inis } from '../parca/Inis.tsx'
 import { MikCizim, OnayCizim, Yuvar } from '../parca/Mik.tsx'
 import { Tel, type Seviye } from '../parca/Tel.tsx'
 import { BASLIK, Dugme, Yazi } from '../parca/temel.tsx'
@@ -172,6 +174,15 @@ export default function Dinle() {
     evreKoy({ ad: 'aciliyor' })
     turKoy((n) => n + 1)
   }
+  // Kestirme bu ekran açıkken de gelir: dinliyorsa sürer, bitmişse yeni not başlar
+  const n = useDepo(istek)
+  useEffect(() => {
+    if (!n) return
+    istekAlindi()
+    const dinliyor = evre.ad === 'aciliyor' || (evre.ad === 'dinliyor' && uygulama.al().m!.kayit.durum().asama === 'dinliyor')
+    if (karsilik({ hazir: true, basladi: true, yol: '/dinle', dinliyor }) === 'yeniden') tekrar()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnız istek gelince bakılır
+  }, [n])
   useEffect(() => {
     const d = BackHandler.addEventListener('hardwareBackPress', () => {
       if (evre.ad !== 'dinliyor' || !id.current) return false
@@ -199,6 +210,7 @@ export default function Dinle() {
             <Yazi baslik px={27} satir={36} renk={evre.ad === 'oldu' ? undefined : IKINCI}>{evre.ad === 'aciliyor' ? ' ' : t(evre.ad === 'dinliyor' ? 'dinliyorum' : evre.ad === 'yaziyor' ? 'ceviriyorum' : evre.soz)}</Yazi>
             {ara && evre.ad !== 'oldu' ? <Yazi px={20} satir={29} numberOfLines={7} ellipsizeMode="head">{ara}</Yazi> : null}
             {evre.ad === 'oldu' && evre.soz === 'izinKapali' ? <Dugme yazi={t('ayarlariAc')} cerceve="#7CE0B8" renk="#A9F0D3" bas={() => void Linking.openSettings()} /> : null}
+            {evre.ad === 'oldu' && evre.soz === 'modelBekliyor' ? <View style={{ alignSelf: 'stretch', marginLeft: -62, marginRight: -8 }}><Inis /></View> : null}
           </View>
           <Alttaki
             alt={alt}
