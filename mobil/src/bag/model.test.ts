@@ -17,7 +17,7 @@ class Dosya {
     assert.equal(alg, 'SHA-256')
     if (hata === 'oku') throw Error()
     await bekle
-    return hata === 'ozet' ? '' : this.uri === parca ? y.sha : a.sha
+    return hata === 'ozet' ? '' : [y, a, b.yazi].find(m => this.uri === m.dosya + '.parca')!.sha
   }
   moveSync(f: Dosya) {
     if (hata === 'tasi') throw Error()
@@ -51,7 +51,7 @@ class Gorev {
     if (bekle) await bekle
     if (this.state === 'paused') return null
     this.state = 'completed'
-    boy.set(this.ad, this.url === y.url ? y.boy : a.boy)
+    boy.set(this.ad, [y, a, b.yazi].find(m => this.url === m.url)!.boy)
     return new Dosya('', this.ad)
   }
   async pauseAsync() {
@@ -63,9 +63,10 @@ class Gorev {
   savable() { return { url: this.url, fileUri: this.ad, isDirectory: false, resumeData: 'ios-verisi' } }
 }
 
-let yuklenen = 0, durdu = 0
-const initWhisper = async () => {
+let yuklenen = 0, durdu = 0, yol = ''
+const initWhisper = async (a: { filePath: string }) => {
   yuklenen++
+  yol = a.filePath
   return {
     release: async () => { await bekle },
     transcribeData: () => ({
@@ -75,15 +76,19 @@ const initWhisper = async () => {
   }
 }
 
-Object.assign(globalThis, { taklit: { Platform, Paths, File: Dosya, DownloadTask: Gorev, initWhisper } })
+let buyuk = false
+const taklit = { guclu: () => buyuk, Platform, Paths, File: Dosya, DownloadTask: Gorev, initWhisper }
+Object.assign(globalThis, { taklit })
 register('data:text/javascript,' + encodeURIComponent(`
   export function resolve(ad, baglam, sonraki) {
     if (['expo-file-system', 'react-native', './dosya.ts', 'whisper.rn'].includes(ad))
-      return { shortCircuit: true, url: 'data:text/javascript,export const {Platform,Paths,File,DownloadTask,initWhisper}=globalThis.taklit, MODEL=""' }
+      return { shortCircuit: true, url: 'data:text/javascript,export const {Platform,Paths,File,DownloadTask,initWhisper,guclu}=globalThis.taklit, MODEL=""' }
     return sonraki(ad, baglam)
   }`))
 const { modelKur, MODELLER, indir, durdur, inis } = await import('./model.ts')
 const { whisper } = await import('./whisper.ts')
+buyuk = true
+const guclu: typeof import('./model.ts') = await import('./model.ts?guclu' as string), b = guclu.MODELLER
 const { yazi: y, anlam: a } = MODELLER, parca = y.dosya + '.parca'
 const vt = vtKur()
 function sifirla() {
@@ -165,6 +170,48 @@ test('Tam parça açılışta doğrulanır, doğrulamada durdurulabilir', async 
   assert.deepEqual(iz, [])
 })
 
+test('Belleği yeten telefona büyük model iner, o inene kadar küçüğü çalışır', async () => {
+  sifirla()
+  assert.notEqual(b.yazi.dosya, y.dosya)
+  boy.set(y.dosya, y.boy)
+  boy.set(a.dosya, a.boy)
+  guclu.modelKur(vt)
+  assert.deepEqual(guclu.inis.al(), { hal: 'yok', inen: 0, toplam: b.yazi.boy })
+  assert.equal(guclu.modelYolu('yazi')?.uri, y.dosya)
+  hata = 'ozet'
+  await guclu.indir()
+  assert.equal(guclu.modelYolu('yazi')?.uri, y.dosya)
+  hata = ''
+  await guclu.indir()
+  assert.equal(guclu.inis.al().hal, 'hazir')
+  assert.equal(guclu.modelYolu('yazi')?.uri, b.yazi.dosya)
+  assert.ok(boy.has(y.dosya))          // o sırada yükleniyor olabilir, açılışta silinir
+  boy.set(y.dosya + '.parca', 40)
+  guclu.modelKur(vt)
+  assert.ok(!boy.has(y.dosya) && !boy.has(y.dosya + '.parca'))
+})
+
+test('Durdurma bitmeden sürdür denirse iniş yeniden başlar', async () => {
+  sifirla()
+  boy.set(a.dosya, a.boy)
+  modelKur(vt)
+  beklet()
+  const is = indir()
+  await tur()
+  const dur = durdur(), yeni = indir()
+  bekle = null
+  await Promise.all([is, dur, yeni])
+  assert.equal(inis.al().hal, 'hazir')
+
+  sifirla()
+  beklet()
+  const ilk = indir()
+  await tur()
+  const bir = durdur(), bos = indir(), iki = durdur()      // son söz durdurma
+  await Promise.all([ilk, bir, bos, iki])
+  assert.equal(inis.al().hal, 'durdu')
+})
+
 test('Whisper bırakılmadan yüklenmez, durdurma hatası dışarı kaçmaz', async () => {
   sifirla()
   boy.set(y.dosya, y.boy)
@@ -184,6 +231,30 @@ test('Whisper bırakılmadan yüklenmez, durdurma hatası dışarı kaçmaz', as
   devam()
   await assert.rejects(is.sonuc, { kod: 'iptal' })
   assert.equal(durdu, 1)
+  await whisper.birak()
+  t.kapat()
+})
+
+test('Büyük model inince süren iş bölünmez, sonraki kayıt onunla yazılır', async () => {
+  sifirla()
+  boy.set(y.dosya, y.boy)
+  const t = sahte()
+  beklet()
+  const is = whisper.coz(new Int16Array(512), t.ayar)
+  await tur()
+  assert.equal(yol, y.dosya)
+  MODELLER.yazi = b.yazi
+  boy.set(b.yazi.dosya, b.yazi.boy)
+  await whisper.yukle('')
+  assert.equal(yol, y.dosya)
+  devam()
+  await is.sonuc
+  beklet()
+  const son = whisper.coz(new Int16Array(512), t.ayar)
+  devam()
+  await son.sonuc
+  assert.equal(yol, b.yazi.dosya)
+  MODELLER.yazi = y
   await whisper.birak()
   t.kapat()
 })

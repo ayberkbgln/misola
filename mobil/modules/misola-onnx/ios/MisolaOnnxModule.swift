@@ -112,6 +112,8 @@ public class MisolaOnnxModule: Module {
       return Double(try oku(r["speech_probs"]).first ?? 0)
     }
 
+    Function("bellek") { Double(ProcessInfo.processInfo.physicalMemory) }
+
     // Klasör iCloud yedeğine girmez, telefon onu yer açmak için de silmez
     Function("yedekDisi") { (adres: URL) in
       var u = adres

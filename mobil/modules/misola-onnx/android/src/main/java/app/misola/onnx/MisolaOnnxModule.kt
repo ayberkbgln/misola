@@ -6,6 +6,7 @@ import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.media.AudioManager
 import android.os.Build
+import android.system.Os
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -16,6 +17,9 @@ import kotlin.math.sqrt
 
 /** Windows'taki misola/anlam.py ve misola/ses.py Algi ile aynı hesap. */
 class MisolaOnnxModule : Module() {
+  // Kullanım ölçümü kapalı. Göndereni zaten manifest çıkarıyor, bu ikinci kilit; kitaplık yüklenmeden önce kapanmalı.
+  init { Os.setenv("ORT_DISABLE_TELEMETRY", "1", true) }
+
   private val anlamKilit = Any()
   private val vadKilit = Any()
   private val ortam: OrtEnvironment by lazy { OrtEnvironment.getEnvironment() }
