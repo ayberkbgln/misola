@@ -2,6 +2,7 @@ import { Asset } from 'expo-asset'
 import { Directory, File, FileMode, Paths } from 'expo-file-system'
 import type { SesDosyasi } from '../../cekirdek/kayit.ts'
 import Yerli from '../../modules/misola-onnx'
+import { Platform } from 'react-native'
 import { eskiyenler } from './eskit.ts'
 
 /** Telefonun yedeğine yalnız NOTLAR girer: plugins/yedek.js. Sesler ve modeller bu telefonda kalır. */
@@ -15,6 +16,9 @@ export function klasorler() {
   for (const k of [NOTLAR, YEREL, MODEL, SES, KAYIT]) k.create({ intermediates: true, idempotent: true })
   Yerli.yedekDisi(YEREL.uri)
 }
+
+/** Büyük konuşma modeli bu telefonda yürür mü? Yalnız belleği 6 GB ve üstü iPhone'da: orada işi ekran kartı yapıyor. Android'de iş işlemciye kalıyor, çok bekletir. */
+export const guclu = () => Platform.OS === 'ios' && Yerli.bellek() > 5e9
 
 /** Yerli modüllerin beklediği düz yol. */
 export const yolu = (f: { uri: string }) => decodeURIComponent(f.uri.replace(/^file:\/\//, ''))

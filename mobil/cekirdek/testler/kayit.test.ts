@@ -88,6 +88,21 @@ test('18 saniye sonrası durakta kalıcı bölüm',async()=>{
   t.kapat()
 })
 
+for(const once of [true,false]) test('Bölümlerden biri yankıysa '+(once?'ilki':'ikincisi')+' nota girmez',async()=>{
+  const t=sahte(),k=t.kayit,coz=t.whisper.coz
+  let n=0
+  t.whisper.coz=(p,a)=>++n===(once?1:2) ? {sonuc:Promise.resolve(cozum('Misola. Misola, bi not al.')),dur(){}} : coz(p,a)
+  const id=await k.basla()
+  t.besle(570)
+  t.besle(20,0)
+  await tur()
+  t.besle()
+  await k.kapat()
+  assert.equal(n,2)
+  assert.equal(t.defter.not(id)?.metin,'Boru al')
+  t.kapat()
+})
+
 test('Mikrofon bildirimi gelmeden arka plana geçiş, uzunluğu yazılmamış WAV',async()=>{
   const t=sahte()
   const id=await t.kayit.basla()

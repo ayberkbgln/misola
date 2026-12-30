@@ -106,7 +106,7 @@ const serbest = (kayit: Kayit) => new Promise<void>((r) => {
   const birak = kayit.dinle((o) => {
     if (o.tur !== 'durum' || o.durum.asama === 'kapatiliyor') return
     birak()
-    r()
+    setTimeout(r, 0)                                     // kayıt, bildirimin hemen ardından serbest kalıyor
   })
 })
 

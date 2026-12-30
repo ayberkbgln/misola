@@ -11,6 +11,8 @@ declare class MisolaOnnx extends NativeModule<Olaylar> {
   vadSifirla(hat: number): void
   /** 512 örnek, 16 kHz. Dönen: konuşma olasılığı. */
   vadVer(hat: number, p: Int16Array): number
+  /** Telefonun belleği, bayt. Yalnız iPhone'da var. */
+  bellek(): number
   /** iPhone'da klasörü iCloud yedeğinin dışında tutar. */
   yedekDisi(adres: string): void
 }

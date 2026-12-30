@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { kalip, duzelt, ad_at, bas_harf, kelime_farki, anlasildi, degerlendir } from '../yazi.ts'
-import type { Duzeltme, YaziAyari, Bolum } from '../yazi.ts'
+import { kalip, duzelt, ad_at, bas_harf, kelime_farki, anlasildi, degerlendir, ipucu, yanki, yankisiz } from '../yazi.ts'
+import type { Duzeltme, YaziAyari, Bolum, Cozum } from '../yazi.ts'
 import type { Dil } from '../temel.ts'
 import { ornekler } from './ortakA.ts'
 
@@ -31,4 +31,30 @@ test('güven ve eksik ölçümler', () => {
   for (const degis of [{noSpeechProb: null}, {noSpeechProb: .7, avgLogprob: -.7},
     {avgLogprob: NaN}, {tokenler: [{metin: 'süt', p: .1, plog: null}]}, {tokenler: []}, {tokenler: [{metin: 'süt', p: null, plog: null}]}])
     assert.equal(dene({...b,...degis}).anladi,false)
+})
+
+test('ipucu ve boş seste yankısı', () => {
+  const yaz = (metin: string, dil: Dil) => degerlendir({ metin, dil, bolumler: [{ metin, basMs: 0, sonMs: 900, avgLogprob: -.1, noSpeechProb: 0,
+    tokenler: [{ metin, p: .9, plog: null }] }] }, { dil, sozluk: [], duzeltme: [], guven: { minLog: -1, maxSessizlik: .6, sessizLog: -1, minToken: .5, minAnlasilanPay: .5 } })
+  for (const dil of ['tr','en','de','es','fr'] as const) {
+    const h = ipucu(dil,[])
+    const son = h.slice(h.indexOf('Misola'))
+    assert.match(h,/^ \p{L}.*, .+\. Misola\. Misola, [^.]+\.$/u)
+    assert.equal(ipucu(dil,['Kantela','Defne']),h.replace('. Misola.',', Kantela, Defne. Misola.'))
+    assert.ok(yanki('Kantela. ' + son, dil, ['Kantela']))
+    assert.equal(yanki('Kantela', dil, ['Kantela']), false)
+    for (const t of [son, h, son.slice(8), son.slice(8) + ' ' + son.slice(8), h + h, 'Misola. Misola. Misola.', 'Misola']) assert.deepEqual([yaz(t,dil).tahmin, yaz(t,dil).anladi],['',false],t)
+  }
+  for (const t of ['', 'Bi not al', 'Not al Misola', 'Misola al', 'Fikirler', 'Ev, araba', 'Misola naber', 'Misola bunu not al', 'Misola, bi not al süt bitmiş', 'Misola\'yı deniyorum'])
+    assert.equal(yanki(t,'tr',[]),false,t)
+  assert.equal(yaz('Misola, toma.','es').tahmin,'')
+  assert.deepEqual([yaz('naber','tr').tahmin, yaz('naber','tr').anladi],['Naber',true])
+  assert.equal(yaz('Misola\'yı deniyorum','tr').tahmin,'Misola\'yı deniyorum')
+})
+test('Yankı yalnız kendi parçasını götürür', () => {
+  const kur = (...m: string[]): Cozum => ({ dil: 'tr', metin: m.join(' '), bolumler: m.map((metin) => ({ metin, basMs: 0, sonMs: 900, avgLogprob: -.1, noSpeechProb: 0, tokenler: [] })) })
+  const e = 'Misola. Misola, bi not al.'
+  for (const [c, son] of [[kur('Süt al.', e), 'Süt al.'], [kur(e, 'Süt al.', 'Ekmek de.'), 'Süt al. Ekmek de.'], [kur(e, e), ''], [kur('Süt al.'), 'Süt al.']] as const)
+    assert.equal(yankisiz(c, []).metin, son)
+  assert.equal(yankisiz(kur('Süt al.', e), []).bolumler.length, 1)
 })
