@@ -17,6 +17,9 @@ subprojects { p ->
 `
 
 module.exports = (config) => withProjectBuildGradle(config, (c) => {
-  if (!c.modResults.contents.includes('// misola-yol')) c.modResults.contents += EK
+  const g = c.modResults.contents, yer = g.indexOf('\napply plugin:')
+  if (g.includes('// misola-yol')) return c
+  if (yer < 0) throw new Error('build.gradle değişmiş, yol temizliği eklenemedi')
+  c.modResults.contents = g.slice(0, yer) + EK + g.slice(yer)      // eklentiler app'i hemen okutuyor, sonraya yazılan ona yetişmez
   return c
 })

@@ -1,4 +1,4 @@
-import { AppState } from 'react-native'
+import { AppState, Platform } from 'react-native'
 import { defterAc } from '../cekirdek/defter.ts'
 import { hazirOku } from '../cekirdek/hazir.ts'
 import { kayitKur, type Kayit, type KayitOlay } from '../cekirdek/kayit.ts'
@@ -80,8 +80,13 @@ async function kur() {
     }
     if (!anlam && inis.al().hal === 'hazir') void anlamAc().then(() => m.anlamGeldi()).catch(() => {})
   })
+  // Android'de kutucuk açık ekrana gelirken uygulama bir an duraklar. Gerçekten arkaya gitmediyse kayıt sürer.
+  const arkaya = async () => {
+    if (Platform.OS === 'android' && (!(await Yerli.arkada().catch(() => true)) || AppState.currentState !== 'background')) return
+    await kayit.arkaPlan('arka_plan').finally(() => not.topla())
+  }
   AppState.addEventListener('change', (h) => {
-    if (h === 'background') void kayit.arkaPlan('arka_plan').finally(() => not.topla())
+    if (h === 'background') void arkaya()
     if (h === 'active') void kayit.onPlan()
     if (h === 'active' && bakildi && Date.now() - bakildi > 864e5) void bakim().catch(() => {})
   })

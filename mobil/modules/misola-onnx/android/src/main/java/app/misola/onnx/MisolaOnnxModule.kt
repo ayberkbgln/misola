@@ -7,12 +7,16 @@ import android.content.Context
 import android.media.AudioManager
 import android.os.Build
 import android.system.Os
+import androidx.lifecycle.Lifecycle.State
+import androidx.lifecycle.LifecycleOwner
 import expo.modules.kotlin.exception.CodedException
+import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.typedarray.Int16Array
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
+import kotlinx.coroutines.delay
 import kotlin.math.sqrt
 
 /** Windows'taki misola/anlam.py ve misola/ses.py Algi ile aynı hesap. */
@@ -118,6 +122,17 @@ class MisolaOnnxModule : Module() {
           girdi.values.forEach { it.close() }
         }
       }
+    }
+
+    AsyncFunction("arkada") Coroutine { ->
+      var sonuc = true
+      for (i in 1..30) {
+        delay(100)
+        val hal = (appContext.currentActivity as? LifecycleOwner)?.lifecycle?.currentState ?: break
+        if (hal == State.RESUMED) sonuc = false
+        if (hal != State.STARTED) break
+      }
+      sonuc
     }
 
     // Android'de yedek dışı klasörler plugins/yedek.js içindeki kurallarla belirlenir

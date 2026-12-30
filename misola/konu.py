@@ -49,13 +49,13 @@ def _iz(t):
 
 def acik_soz(t, konular, hazir=()):
     """'Bahçeye ekle: ...', 'Bahçe: ...', '... bunu Bahçe'ye yaz'. Dönen: (konu, komutu çıkmış yazı) ya da None.
-    'Bahçeyi ekle' ancak ardından duraklama gelirse komuttur.
+    'Bahçeyi ekle' ancak ardından duraklama gelirse ve başka açık söz yoksa komuttur.
     hazir: daha açılmamış konular. Bunlarda virgül yetmez, 'ekle' ya da iki nokta gerekir."""
     h, y = _iz(t)
     for ad in sorted([*konular, *hazir], key=len, reverse=True):
         a = re.escape(_iz(ad)[0])
         yer = rf"{a}(?:{SONEK}?{YERI}|{SONEK})"
-        m = re.match(rf"(?:(?:bunu |sunu )?{yer} {EKLE}(?!\w)|bunu {yer} yaz(?!\w)|{yer} yaz(?=\s*[:;,.])|{a}{BELIRT} ekle(?=\s*[:;,.])|{a}{YERI} (?:yaz|koy)(?!\w)"
+        m = re.match(rf"(?:(?:bunu |sunu )?{yer} {EKLE}(?!\w)|bunu {yer} yaz(?!\w)|{yer} yaz(?=\s*[:;,.])|{a}{YERI} (?:yaz|koy)(?!\w)"
                      rf"|(?:add|save|note|anade|apunta|guarda|ajoute) (?:this |it |esto |ceci )?(?:to|in|under|a|en|dans)(?: the| my| la| el| le| mi| mon| ma)? {a}(?!\w)"
                      rf"|(?:zu[mr]? |in )?{a} (?:hinzufugen|eintragen|notieren)(?=\s*[:;,.])"
                      rf"|{a}(?=\s*{':' if len(ad) < 4 or ad in hazir else '(?::|,(?!(?: [^ ,]+){1,2},))'}))\s*[:;,.!-]*\s*", h)
@@ -64,6 +64,10 @@ def acik_soz(t, konular, hazir=()):
         m = re.search(rf"[\s,.;:-]*(?:\b(?:bunu|bunlari|sunu|onu) {yer} (?:{EKLE}|yaz)|\b(?:add|save|note) (?:this|it|that) (?:to|in|under)(?: the| my)? {a}|\b(?:das|dies) (?:zu[mr]?|in|bei) {a} (?:hinzufugen|eintragen|notieren))\s*[.!]*$", h)
         if m and m.start() > 3:
             return ad, t[:y[m.start()]]
+    for ad in sorted([*konular, *hazir], key=len, reverse=True):
+        m = re.match(rf"{re.escape(_iz(ad)[0])}{BELIRT} ekle\s*[:;,.][:;,.!-]*\s*", h)
+        if m and len(h) - m.end() > 3:
+            return ad, t[y[m.end()]:]
     return None
 
 

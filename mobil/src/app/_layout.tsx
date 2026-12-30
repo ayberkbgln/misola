@@ -1,7 +1,7 @@
 import { Stack, usePathname, useRouter } from 'expo-router'
 import * as Acilis from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Keyboard, View } from 'react-native'
 import { KUTU } from '../../cekirdek/defter.ts'
 import { ayar } from '../bag/ayar.ts'
@@ -26,12 +26,13 @@ const arkada = () => kayitDinle((o) => {
 
 /** Dışarıdan gelen "not al". Dinleme ekranı açıksa isteği o alır. */
 function Istek() {
-  const n = useDepo(istek), { basladi } = useDepo(ayar), yol = usePathname(), git = useRouter()
+  const son = useRef(0), n = useDepo(istek), { basladi } = useDepo(ayar), yol = usePathname(), git = useRouter()
   useEffect(() => {
     if (!n) return
     const k = karsilik({ hazir: true, basladi, yol, dinliyor: false })
     if (k === 'yeniden') return
-    if (k === 'ac') {
+    if (k === 'ac' && Date.now() - son.current > 800) {      // hızlı çift basışta ikinci ekran açılmaz
+      son.current = Date.now()
       Keyboard.dismiss()
       git.push('/dinle')
     }

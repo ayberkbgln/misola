@@ -13,6 +13,8 @@ declare class MisolaOnnx extends NativeModule<Olaylar> {
   vadVer(hat: number, p: Int16Array): number
   /** Telefonun belleği, bayt. Yalnız iPhone'da var. */
   bellek(): number
+  /** Duraklayan uygulama arkaya mı gitti, yoksa hemen geri mi geldi? Yalnız Android'de var. */
+  arkada(): Promise<boolean>
   /** iPhone'da klasörü iCloud yedeğinin dışında tutar. */
   yedekDisi(adres: string): void
 }

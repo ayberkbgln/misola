@@ -59,7 +59,7 @@ const seste = new Set(['Anlayamadım, sesi dinle', 'Yazıya çeviremedim, sesi d
 const ekle = '(?:ekle(?:yin|sene|yelim|r misin|yebilir misin)?|kaydet|not (?:al|et))'
 const yeri = ' (?:konusuna|notlarina|listesine|klasorune)'
 const ek = "(?:'?[yn]?[ae])"
-const belirt = "(?:'?[yn]?[iu])"      // küçük model 'Bahçeye ekle' yerine 'Bahçeyi ekle' yazabiliyor, ancak ardından duraklama gelirse komuttur
+const belirt = "(?:'?[yn]?[iu])"      // küçük model 'Bahçeye ekle' yerine 'Bahçeyi ekle' yazabiliyor. Ancak ardından duraklama gelirse ve başka açık söz yoksa komuttur
 const son = '(?!' + soz + ')'
 const ara = bosluk + '*'
 const kenar = new RegExp('^' + bosluk + '+|' + bosluk + '+$', 'gu')
@@ -86,7 +86,6 @@ function komut(t: string, liste: ReturnType<typeof komutlar>): [string,string] |
         a + yeri + ' (?:yaz|koy)|(?:add|save|note|anade|apunta|guarda|ajoute) ' +
         '(?:this |it |esto |ceci )?(?:to|in|under|a|en|dans)(?: the| my| la| el| le| mi| mon| ma)? ' + a + ')' + son,
       yer + ' yaz' + nokta,
-      a + belirt + ' ekle' + nokta,
       '(?:zu[mr]? |in )?' + a + almanca + nokta,
       a + '(?=' + ara + isaret + ')'
     ]
@@ -104,6 +103,11 @@ function komut(t: string, liste: ReturnType<typeof komutlar>): [string,string] |
       const sol = h.slice(0,r.index + r[1]!.length).replace(ayir,'')
       if ([...sol].length > 3) return [ad,t.slice(0,y[sol.length])]
     }
+  }
+  for (const {ad,sade} of liste) {
+    if (!h.startsWith(sade)) continue
+    const m = new RegExp('^' + sade.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + belirt + ' ekle' + ara + '[:;,.][:;,.!-]*' + ara, 'u').exec(h)
+    if (m && [...h.slice(m[0].length)].length > 3) return [ad,t.slice(y[m[0].length])]
   }
   return null
 }
