@@ -79,14 +79,22 @@ private object EskiIstek : Application.ActivityLifecycleCallbacks {
   override fun onActivityDestroyed(activity: Activity) = Unit
 }
 
-class MisolaKisayolPackage : Package, ReactActivityLifecycleListener {
+class MisolaKisayolPackage : Package {
   override fun createApplicationLifecycleListeners(context: Context) = listOf(object : ApplicationLifecycleListener {
     override fun onCreate(application: Application) = application.registerActivityLifecycleCallbacks(EskiIstek)
   })
 
-  override fun createReactActivityLifecycleListeners(activityContext: Context) = listOf(this)
+  override fun createReactActivityLifecycleListeners(activityContext: Context) = listOf(object : ReactActivityLifecycleListener {
+    override fun onCreate(activity: Activity, savedInstanceState: Bundle?) = kur(activity)
 
-  override fun onCreate(activity: Activity, savedInstanceState: Bundle?) {
+    // Android uygulamayı arkada kapattıysa yeni istek JS uyanmadan gelir ve kaybolur. Ekranın isteği yapılır, JS açılınca oradan okur.
+    override fun onNewIntent(intent: Intent?): Boolean {
+      if (intent != null) (activityContext as? Activity)?.intent = intent
+      return false
+    }
+  })
+
+  private fun kur(activity: Activity) {
     val c = activity.applicationContext
     thread {
       // Uygulama zorla kapatılınca Android 15 düğmenin isteğini iptal ediyor, her açılışta yeniden bağlanır.
