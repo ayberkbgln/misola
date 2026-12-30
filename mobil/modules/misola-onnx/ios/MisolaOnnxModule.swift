@@ -6,7 +6,10 @@ import onnxruntime_objc
 public class MisolaOnnxModule: Module {
   private let anlamKilit = NSLock()
   private let vadKilit = NSLock()
-  private static let ortam = Result { try ORTEnv(loggingLevel: .error) }
+  private static let ortam = Result {
+    MisolaOlcumuKapat()
+    return try ORTEnv(loggingLevel: .error)
+  }
   private var anlam: ORTSession?
   private var anlamGirdi: Set<String> = []
   private var vad: ORTSession?
