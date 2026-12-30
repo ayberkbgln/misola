@@ -59,6 +59,7 @@ const seste = new Set(['Anlayamadım, sesi dinle', 'Yazıya çeviremedim, sesi d
 const ekle = '(?:ekle(?:yin|sene|yelim|r misin|yebilir misin)?|kaydet|not (?:al|et))'
 const yeri = ' (?:konusuna|notlarina|listesine|klasorune)'
 const ek = "(?:'?[yn]?[ae])"
+const belirt = "(?:'?[yn]?[iu])"      // küçük model 'Bahçeye ekle' yerine 'Bahçeyi ekle' yazabiliyor, ancak ardından duraklama gelirse komuttur
 const son = '(?!' + soz + ')'
 const ara = bosluk + '*'
 const kenar = new RegExp('^' + bosluk + '+|' + bosluk + '+$', 'gu')
@@ -85,6 +86,7 @@ function komut(t: string, liste: ReturnType<typeof komutlar>): [string,string] |
         a + yeri + ' (?:yaz|koy)|(?:add|save|note|anade|apunta|guarda|ajoute) ' +
         '(?:this |it |esto |ceci )?(?:to|in|under|a|en|dans)(?: the| my| la| el| le| mi| mon| ma)? ' + a + ')' + son,
       yer + ' yaz' + nokta,
+      a + belirt + ' ekle' + nokta,
       '(?:zu[mr]? |in )?' + a + almanca + nokta,
       a + '(?=' + ara + isaret + ')'
     ]

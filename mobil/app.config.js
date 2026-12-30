@@ -80,6 +80,7 @@ module.exports = {
     './plugins/yedek.js',
     './plugins/onnx.js',
     './plugins/imza.js',
+    './plugins/yol.js',
     './plugins/kisayol.js',
   ],
   // Google Cloud'daki istemci kimlikleri. Boşken eşitleme ekranı hiç görünmez.

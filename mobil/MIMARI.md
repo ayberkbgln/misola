@@ -89,4 +89,5 @@ whisper.rn'in kendi motoru, `small-q5_1`, beş aday, Mac'in ekran kartı. 160 ka
 
 - Büyük model günlük konuşmada geride: "valla"yı "vallahi", "bi"yi "bir" yapmaya daha yatkın. Kayıt başına 3-4 sn (M1'in ekran kartı, küçüğü 1-1,5 sn). Yalnız işlemciyle, yüklü makinede yan yana: küçüğü 19 sn, büyüğü 44 sn.
 - `audioCtx: 'auto'` büyük modelde kullanılmaz: süreyi üçte bir kısaltıyor ama yazıyı bozuyor, aynı cümleyi defalarca yazıyor.
+- Küçük model yapay seste "Naber"i "Nabeş" yazıyor. İpucuna "Naber Misola?" eklemek 20 kayıttan 4'ünü daha düzeltti ama alınmadı: `yanki`, gerçekten söylenmiş "Misola naber"i ipucunun tekrarı sanıp atabilir.
 - Boş seste model ipucunu geri yazabiliyor. `yazi.ts` içindeki `yanki` yalnız ipucunun kendisini ya da tekrarını atar.

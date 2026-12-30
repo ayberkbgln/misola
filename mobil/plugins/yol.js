@@ -1,0 +1,22 @@
+// Derleyen bilgisayarın klasör yolu (içinde kullanıcı adı da var) C++ kitaplıklarının içine yazılmaz.
+const { withProjectBuildGradle } = require('expo/config-plugins')
+
+const EK = `
+// misola-yol
+subprojects { p ->
+  ['com.android.application', 'com.android.library'].each { id ->
+    p.plugins.withId(id) {
+      def yol = "-ffile-prefix-map=\${System.getProperty('user.home')}=."
+      p.android.defaultConfig.externalNativeBuild.cmake {
+        cFlags yol
+        cppFlags yol
+      }
+    }
+  }
+}
+`
+
+module.exports = (config) => withProjectBuildGradle(config, (c) => {
+  if (!c.modResults.contents.includes('// misola-yol')) c.modResults.contents += EK
+  return c
+})

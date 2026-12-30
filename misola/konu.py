@@ -19,6 +19,7 @@ alors apres aussi autre avant avec bien cela ces cette chez comme dans des deux 
 EKLE = r'(?:ekle(?:yin|sene|yelim|r misin|yebilir misin)?|kaydet|not (?:al|et))'
 YERI = r" (?:konusuna|notlarina|listesine|klasorune)"
 SONEK = r"(?:'?[yn]?[ae])"
+BELIRT = r"(?:'?[yn]?[iu])"                           # küçük model 'Bahçeye ekle' yerine 'Bahçeyi ekle' yazabiliyor
 AD_AGIRLIK, KOK = 2., 4
 # Her konuda geçen işler ('alacağım', 'değiştireceğim') konuyu göstermez. Sayılsaydı bir araba notundaki 'alacağım', market notunu arabaya çekerdi.
 IS = re.compile(r'(?:al|yap|et|ed|ol|git|gid|gel|ver|bak|koy|at|kal|sor|bul|gor|yaz|ekle|dusun|unut|hatirla|degis|degistir|iste|basla|bit|bitir|hallet|halled|cikar|cikart|getir|gotur|goster|kullan|soyle|konus|gonder|birak|dene)'
@@ -48,12 +49,13 @@ def _iz(t):
 
 def acik_soz(t, konular, hazir=()):
     """'Bahçeye ekle: ...', 'Bahçe: ...', '... bunu Bahçe'ye yaz'. Dönen: (konu, komutu çıkmış yazı) ya da None.
+    'Bahçeyi ekle' ancak ardından duraklama gelirse komuttur.
     hazir: daha açılmamış konular. Bunlarda virgül yetmez, 'ekle' ya da iki nokta gerekir."""
     h, y = _iz(t)
     for ad in sorted([*konular, *hazir], key=len, reverse=True):
         a = re.escape(_iz(ad)[0])
         yer = rf"{a}(?:{SONEK}?{YERI}|{SONEK})"
-        m = re.match(rf"(?:(?:bunu |sunu )?{yer} {EKLE}(?!\w)|bunu {yer} yaz(?!\w)|{yer} yaz(?=\s*[:;,.])|{a}{YERI} (?:yaz|koy)(?!\w)"
+        m = re.match(rf"(?:(?:bunu |sunu )?{yer} {EKLE}(?!\w)|bunu {yer} yaz(?!\w)|{yer} yaz(?=\s*[:;,.])|{a}{BELIRT} ekle(?=\s*[:;,.])|{a}{YERI} (?:yaz|koy)(?!\w)"
                      rf"|(?:add|save|note|anade|apunta|guarda|ajoute) (?:this |it |esto |ceci )?(?:to|in|under|a|en|dans)(?: the| my| la| el| le| mi| mon| ma)? {a}(?!\w)"
                      rf"|(?:zu[mr]? |in )?{a} (?:hinzufugen|eintragen|notieren)(?=\s*[:;,.])"
                      rf"|{a}(?=\s*{':' if len(ad) < 4 or ad in hazir else '(?::|,(?!(?: [^ ,]+){1,2},))'}))\s*[:;,.!-]*\s*", h)

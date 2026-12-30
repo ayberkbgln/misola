@@ -191,12 +191,6 @@ export default function Dinle() {
     })
     return () => d.remove()
   }, [evre.ad])
-  useEffect(() => {                                      // kısayola bir daha basıldı, ekranda önceki not duruyor
-    const d = Linking.addEventListener('url', ({ url }) => {
-      if (/^misola:\/+dinle\/?$/.test(url) && evre.ad !== 'aciliyor' && uygulama.al().m!.kayit.durum().asama !== 'dinliyor') tekrar()
-    })
-    return () => d.remove()
-  }, [evre.ad])
 
   return (
     <View style={{ flex: 1, backgroundColor: '#07090B' }}>
