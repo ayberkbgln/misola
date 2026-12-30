@@ -44,8 +44,8 @@ def kimlik():
     if not KIMLIK.is_file():
         return DENEME, False
     k = json.loads(KIMLIK.read_text('utf-8'))
-    if sorted(k) != sorted(DENEME) or not re.fullmatch(r'[A-Za-z0-9.-]{3,50}', k['ad']) or not k['yayinci'].startswith('CN=') or not k['yayinci_adi'].strip():
-        raise ValueError('paket/magaza.json: ad, yayinci (CN=...) ve yayinci_adi Partner Center ile aynı olmalı')
+    if sorted(k) != sorted(DENEME) or not re.fullmatch(r'[A-Za-z0-9.-]*Misola[A-Za-z0-9.-]*', k['ad'], re.I) or len(k['ad']) > 50 or not k['yayinci'].startswith('CN=') or not k['yayinci_adi'].strip():
+        raise ValueError('paket/magaza.json: ad (içinde Misola geçer, öteki sürüm klasörü ondan bulur), yayinci (CN=...) ve yayinci_adi Partner Center ile aynı olmalı')
     if any(k[a] == DENEME[a] for a in k):
         raise ValueError('paket/magaza.json deneme kimliğini taşıyor')
     return k, True
@@ -66,7 +66,7 @@ def bildirim(k, surum=SURUM):
 
 def resim_adlari():
     """{ad: (en, boy, çizimin payı)}"""
-    L = {f'{ad}.scale-{k}.png': (round(en * k / 100), round(boy * k / 100), pay) for ad, (en, boy, pay) in RESIMLER.items() for k in KATLAR}
+    L = {f'{ad}.scale-{k}.png': ((en * k + 50) // 100, (boy * k + 50) // 100, pay) for ad, (en, boy, pay) in RESIMLER.items() for k in KATLAR}
     return L | {f'Kare44.targetsize-{n}{ek}.png': (n, n, 1) for n in HEDEFLER for ek in ('', '_altform-unplated', '_altform-lightunplated')}
 
 
@@ -123,6 +123,10 @@ def icerik(boylar):
             raise ValueError(f'Pakette yeri yok: {ad}')
         if ad.lower().endswith('.pri') and ad != 'resources.pri':
             raise ValueError(f'Simgeler tek dizinde olmalı: {ad}')
+        if ad == '_internal/google.json':
+            raise ValueError('Store sürümü internete bağlanmaz, MISOLA_GOOGLE_KIMLIK olmadan derle')
+        if not ad.isascii():
+            raise ValueError(f'Store bu dosya adını almaz: {ad}')
         if len(ad) > EN_YOL:
             raise ValueError(f'Yolu çok uzun: {ad}')
         if ad.lower().endswith(('kaldir.exe', 'indirilecek.txt', 'dosyalar.txt')):

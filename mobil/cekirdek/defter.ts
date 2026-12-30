@@ -570,7 +570,7 @@ export function defterAc(o:{vt:Vt,yerel:Vt,saat:Saat,kimlik:Kimlik}):Defter {
     const z=Math.max(u.mz,u.yz)
     if(z>Number(bilgi('an')||0)) koy('an',String(z))
     const x=e?dal(e,bos):{L:[],K:[],ys:uy}, once=x.L
-    const gelenK:Silme[]=yan?yan.K:u.sil?[[tv??u.mv,u.yv]]:[]
+    const gelenK:Silme[]=yan?yan.K:u.sil?[[[tv,u.mv].find(v=>v && Object.keys(v).length)??u.sg,u.yv]]:[]      // 1.0.0 yazısı olmayan silmede tv yerine yalnız sg gönderir
     let L=birik([...once,...(yan?yan.L:silik?[]:[yazi(u)])]), ys=x.ys
     const K=silme([...x.K,...gelenK],L)
     const y:Kayit=e ? {...e} : {...u,rev:0,neden:null,oner:null,kusku:[]}

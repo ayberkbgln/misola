@@ -84,6 +84,7 @@ def denetle(app):
         if not (ic / ad).is_file() or (ic / ad).stat().st_size != boy:
             raise ValueError(f'Model eksik ya da boyu yanlış: {ad}')
     for ad in ('motor/duy.py', 'anlam/konular.npz', 'ad-duyma/dinle.py', 'ad-duyma/ozellik.py', 'ad-duyma/misola.npz', 'faster_whisper/assets/silero_vad_v6.onnx', 'lisanslar/LICENSE', 'lisanslar/LISANSLAR.md',
+               'lisanslar/modeller/MIT.txt', 'lisanslar/soundfile/LICENSE', 'lisanslar/pyside6-essentials/LGPL-3.0.txt', 'lisanslar/pyside6-essentials/GPL-3.0.txt', '_soundfile_data/COPYING',
                'yazitipi/Geologica-OFL.txt', 'yazitipi/HankenGrotesk-OFL.txt', *('yazitipi/' + y.name for y in (KOK / 'yazitipi').glob('*.ttf'))):
         if not (ic / ad).is_file() or not (ic / ad).stat().st_size:
             raise ValueError(f'Dosya eksik ya da boş: {ad}')

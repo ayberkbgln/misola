@@ -326,6 +326,17 @@ class SessizAygit(unittest.TestCase):
                 m._parca(np.zeros((S.BLOK, 1), 'f'), S.BLOK, None, None)
         s.assertEqual(acilan, [1, 1])                   # bir kez başka aygıt aradı, sonra durdu
 
+    @unittest.skipIf(S.sistem.MAC, 'Mac izni baştan sorar')
+    def test_izin_kapali(s):
+        import sounddevice as sd
+        m = S.Mikrofon(Ayar(GECICI / uuid.uuid4().hex))
+
+        def acilmaz(**k):
+            raise sd.PortAudioError('x')
+        for izin, soz in (('yok', S.IZIN_YOK), ('var', 'Mikrofon bulunamadı')):
+            with patch.object(sd, 'InputStream', acilmaz), patch.object(S.sistem, 'mikrofon_izni', lambda: izin), patch.object(S.Mikrofon, 'liste', staticmethod(lambda t=False: [(1, 'Tek')])), s.assertRaisesRegex(OSError, soz):
+                m.ac(lambda p: None)
+
 
 class Defterde(unittest.TestCase):
     def setUp(s):

@@ -75,7 +75,8 @@ def icerik(boylar, liste):
         raise ValueError('indirilecek.txt uyuşmuyor')
     gereken = ['motor/duy.py', 'anlam/konular.npz', 'ad-duyma/dinle.py', 'ad-duyma/ozellik.py',
                'faster_whisper/assets/silero_vad_v6.onnx', 'yazitipi/Geologica-OFL.txt', 'yazitipi/HankenGrotesk-OFL.txt',
-               'ad-duyma/misola.npz', 'lisanslar/LICENSE', 'lisanslar/LISANSLAR.md']
+               'ad-duyma/misola.npz', 'lisanslar/LICENSE', 'lisanslar/LISANSLAR.md', 'lisanslar/modeller/MIT.txt', 'lisanslar/soundfile/LICENSE',
+               'lisanslar/pyside6-essentials/LGPL-3.0.txt', 'lisanslar/pyside6-essentials/GPL-3.0.txt', '_soundfile_data/COPYING']
     for desen in ('Geologica*.ttf', 'Hanken*.ttf'):
         adlar = [y.name for y in (KOK / 'yazitipi').glob(desen)]
         if not adlar:
@@ -84,8 +85,6 @@ def icerik(boylar, liste):
     for ad in ['Misola.exe', *('_internal/' + a for a in gereken)]:
         if not boylar.get(ad):
             raise ValueError(f'Dosya eksik ya da boş: {ad}')
-    if not any(ad.startswith('_internal/lisanslar/') and ad.count('/') >= 3 and n for ad, n in boylar.items()):
-        raise ValueError('Üçüncü taraf lisansları eksik')
     if not any(ad.lower().endswith('.dll') and 'sndfile' in Path(ad).name.lower() and n for ad, n in boylar.items()):
         raise ValueError('libsndfile eksik')
     inen = {q.split('\t')[0].lower() for q in liste.splitlines()}
@@ -136,6 +135,7 @@ def lisanslar(hedef):
     y = next(y for y in (Path(sys.base_prefix) / 'LICENSE.txt', Path(os.__file__).parent / 'LICENSE.txt') if y.is_file())      # ikincisi Mac'te
     shutil.copy2(y, hedef / 'python')
     shutil.copy2(KOK / 'paket/lisanslar/python/PARCALAR.txt', hedef / 'python')      # Python'un içindeki kitaplıklar
+    shutil.copytree(KOK / 'paket/lisanslar/modeller', hedef / 'modeller')
     onnx = Path(metadata.distribution('onnxruntime').locate_file('onnxruntime'))
     (hedef / 'onnxruntime').mkdir()
     for ad in ('LICENSE', 'ThirdPartyNotices.txt'):

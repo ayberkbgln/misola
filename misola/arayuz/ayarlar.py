@@ -13,7 +13,7 @@ from .tuval import Secici, Tuval
 
 DILLER = [('tr', 'Türkçe'), ('en', 'English'), ('de', 'Deutsch'), ('es', 'Español'), ('fr', 'Français'), ('oto', 'Kendi anlasın')]
 KENAR = 56
-MIK = dict(iyi='Sesin iyi geliyor', kisik='Sesin kısık geliyor', gurultu='Ortam gürültülü', sessiz='Bu mikrofondan ses gelmiyor', duymadim='Seni duymadım', yok='Mikrofon bulunamadı')
+MIK = dict(iyi='Sesin iyi geliyor', kisik='Sesin kısık geliyor', gurultu='Ortam gürültülü', sessiz='Bu mikrofondan ses gelmiyor', duymadim='Seni duymadım', yok='Mikrofon bulunamadı', izin='Mikrofon izni kapalı')
 
 
 OLCER = object()                                        # deneme sürerken değerin yerinde ses çubukları durur

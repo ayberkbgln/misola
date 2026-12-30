@@ -21,5 +21,6 @@ def ornek():
              'faster_whisper/assets/silero_vad_v6.onnx', 'yazitipi/Geologica-OFL.txt', 'yazitipi/HankenGrotesk-OFL.txt',
              '_soundfile_data/libsndfile_x64.dll',
              'ad-duyma/misola.npz', 'yazitipi/Geologica.ttf', 'yazitipi/HankenGrotesk.ttf',
-             'lisanslar/LICENSE', 'lisanslar/LISANSLAR.md', 'lisanslar/soundfile/LICENSE']
+             'lisanslar/LICENSE', 'lisanslar/LISANSLAR.md', 'lisanslar/soundfile/LICENSE', 'lisanslar/modeller/MIT.txt',
+             'lisanslar/pyside6-essentials/LGPL-3.0.txt', 'lisanslar/pyside6-essentials/GPL-3.0.txt', '_soundfile_data/COPYING']
     return {'Misola.exe': b'app', **{'_internal/' + a: b'x' for a in adlar}}

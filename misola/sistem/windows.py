@@ -221,6 +221,7 @@ def calisma_yeri(pencerede):
 # ---- ses
 
 SES_YOLU = 'Windows WASAPI'
+MIK_IZIN = r'SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone'
 
 
 def ses_secenegi(sd):
@@ -228,7 +229,14 @@ def ses_secenegi(sd):
 
 
 def mikrofon_izni():
-    """'var', 'yok' ya da 'sorulacak'. Windows masaüstü programına sormaz, izin kapalıysa aygıt açılmaz."""
+    """'var' ya da 'yok'. Windows masaüstü programına sormaz; izin kapalıysa aygıt açılmaz ya da hiç ses vermez. Üç yerden kapatılabilir: bütün bilgisayar, bu kullanıcı, bu program."""
+    for kok, alt in ((winreg.HKEY_LOCAL_MACHINE, ''), (winreg.HKEY_CURRENT_USER, ''), (winreg.HKEY_CURRENT_USER, '\\' + (paket_ailesi() or 'NonPackaged'))):
+        try:
+            with winreg.OpenKey(kok, MIK_IZIN + alt) as k:
+                if winreg.QueryValueEx(k, 'Value')[0] == 'Deny':
+                    return 'yok'
+        except OSError:
+            pass
     return 'var'
 
 

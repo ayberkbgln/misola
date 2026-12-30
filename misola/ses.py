@@ -6,6 +6,7 @@ import numpy as np
 from . import sistem
 
 HIZ, BLOK = 16000, 512                                  # 32 ms
+IZIN_YOK = 'Mikrofon izni kapalı, ayarlardan aç'
 
 
 class Mikrofon:
@@ -29,9 +30,9 @@ class Mikrofon:
         import sounddevice as sd
         with s.k:
             s.kapat()
-            izin = sistem.mikrofon_izni()
+            izin = sistem.mikrofon_izni() if sistem.MAC else 'var'      # Windows'ta yalnız açılamayınca bakılır, kayda engel olmasın
             if izin == 'yok':
-                raise OSError('Mikrofon izni kapalı, ayarlardan aç')
+                raise OSError(IZIN_YOK)
             s.ver = ver if izin == 'var' else None
             secili = s.ayar['mikrofon']
             sira = sorted(s.liste(tazele), key=lambda q: (q[1] in s.bozuk, q[1] != secili if secili else q[1] != s.ayar['son_mikrofon'] and bool(s.ayar['son_mikrofon'])))
@@ -55,7 +56,7 @@ class Mikrofon:
                     s.akis = None
             if not tazele:
                 return s.ac(ver, True)
-            raise OSError('Mikrofon bulunamadı')
+            raise OSError(IZIN_YOK if sistem.mikrofon_izni() == 'yok' else 'Mikrofon bulunamadı')
 
     def _parca(s, veri, n, an, durum):
         p = veri[:, 0].copy()

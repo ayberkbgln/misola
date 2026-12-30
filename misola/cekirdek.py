@@ -384,7 +384,7 @@ class Cekirdek:
             s.kaynak.bozuk.clear()                      # susturulmuş mikrofon açılmış olabilir
         if not s._mikrofon(True):
             s.deneme = None
-            return s.olay('deneme', hal='yok', metin='')
+            return s.olay('deneme', hal='izin' if sistem.mikrofon_izni() == 'yok' else 'yok', metin='')
         s.olay('deneme', hal='dinle', metin='')
 
     def _k_dene_birak(s, sonuc=False):

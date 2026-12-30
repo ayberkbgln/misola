@@ -264,6 +264,13 @@ class T(unittest.TestCase):
     def test_kasa_degisip_donerse(s):
         (a, b), an = kur(); i = a.d.ekle('bir', 'X'); yay([a, b]); b2 = a.y / 'baska'; b2.mkdir(); a.e.kur(b2); a.d.duzenle(i, 'iki'); a.e.tur(); k = a.d.cihaz; a.e.katil(a.bulut, an); yay([a, b]); s.assertEqual(a.d.cihaz, k); s.assertEqual((a.metinler(), b.metinler()), (['iki'], ['iki']))
 
+    def test_1_0_0_silmesi(s):
+        """1.0.0 yazısı olmayan silmede hangi sürümün silindiğini (tv) söylemez, yalnız sg gönderir. Sonradan gelen eski paket yazıyı geri getirmemeli."""
+        (a, b), _ = kur(); i = a.d.ekle('gizli', 'X'); canli = a.d.durum(i); a.d.sil(i); u = a.d.durum(i)
+        eski = {k: v for k, v in dict(u, metin='Silindi', mv={}, konu='Gelen Kutusu', renk=None, dalga=None, sure=None).items() if k not in ('tv', 'ys', 'dal')}
+        b.d.birles(E._temiz(eski)); b.d.birles(E._temiz(canli)); s.assertEqual(b.metinler(), [])
+
+
 def ornek():
     ham, kasa = bytes(range(16)), bytes(range(16, 28)).hex()
     sid, k, n = bytes(range(8)), bytes(range(32, 64)), bytes(range(64, 76))

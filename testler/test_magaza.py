@@ -192,17 +192,22 @@ class Paket(unittest.TestCase):
     def test_eksik_ya_da_fazla(s):
         for ad in ('_internal/motor/modeller/whisper-turbo/model.bin', '_internal/motor/nvidia/cublas/bin/cublasLt64_12.dll', '_internal/ad-duyma/model/melspectrogram.onnx',
                    'AppxManifest.xml', 'resources.pri', 'Misola.exe', '_internal/anlam/konular.npz', '_internal/lisanslar/LICENSE',
+                   '_internal/lisanslar/pyside6-essentials/LGPL-3.0.txt', '_internal/lisanslar/modeller/MIT.txt',
                    '_internal/PySide6/Qt6Core.dll', '_internal/' + uretici.CALISMA[-1], 'Resimler/Kare44.targetsize-16_altform-unplated.png'):
             b = s.ornek()
             del b[ad]
             with s.subTest(eksik=ad), s.assertRaises(ValueError):
                 uretici.icerik(b)
         for ad in ('Kaldir.exe', 'indirilecek.txt', 'resources.scale-200.pri', '_internal/motor/modeller/baska/model.bin', '_internal/nvidia/x.dll', '_internal/' + 'u' * 170,
-                   '_internal/misola.db', '_internal/baska.exe', 'Resimler/yanlis.png', 'indir.py'):
+                   '_internal/misola.db', '_internal/baska.exe', '_internal/google.json', '_internal/yazı.txt', 'Resimler/yanlis.png', 'indir.py'):
             with s.subTest(fazla=ad), s.assertRaises(ValueError):
                 uretici.icerik(s.ornek() | {ad: 1})
         with s.assertRaises(ValueError):
             uretici.icerik(s.ornek() | {'_internal/motor/modeller/whisper-small/model.bin': 5})
+
+    def test_simge_boylari(s):
+        a = uretici.resim_adlari()                      # Microsoft yarımı yukarı yuvarlar
+        s.assertEqual([a[f'{y}.png'][:2] for y in ('StoreLogo.scale-125', 'Kare71.scale-150', 'Kare44.scale-100', 'Genis310.scale-125')], [(63, 63), (107, 107), (44, 44), (388, 188)])
 
     def test_eski_derleme_girmez(s):
         g = GECICI / 'derleme'
@@ -275,7 +280,7 @@ class Paket(unittest.TestCase):
             iyi = dict(ad='12345Ad.Misola', yayinci='CN=0A', yayinci_adi='Ad')
             y.write_text(json.dumps(iyi))
             s.assertEqual(uretici.kimlik(), (iyi, True))
-            for kotu in (iyi | {'yayinci': '0A'}, iyi | {'ad': 'ş'}, iyi | {'yayinci_adi': ' '}, {'ad': 'x'}, uretici.DENEME, iyi | {'ad': 'Misola.Deneme'}):
+            for kotu in (iyi | {'yayinci': '0A'}, iyi | {'ad': 'ş'}, iyi | {'yayinci_adi': ' '}, {'ad': 'x'}, uretici.DENEME, iyi | {'ad': 'Misola.Deneme'}, iyi | {'ad': '12345Ad.Baska'}, iyi | {'ad': 'Misola' + 'a' * 50}):      # büyük küçük harf fark etmez
                 y.write_text(json.dumps(kotu))
                 with s.assertRaises(ValueError):
                     uretici.kimlik()

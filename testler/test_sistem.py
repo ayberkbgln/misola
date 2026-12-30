@@ -1,6 +1,7 @@
 """Bilgisayara bağlı işler. Windows'ta da Mac'te de koşar, ses çalmaz, pencere açmaz, anahtar zincirine yazmaz."""
 import ast, ctypes, os, unittest, uuid
 from pathlib import Path
+from unittest.mock import patch
 
 from ortak import GECICI
 from misola import sistem
@@ -58,6 +59,25 @@ class T(unittest.TestCase):
         with s.assertRaisesRegex(ValueError, 'yerinde yok'):
             with sistem.tek_basina(s.k / 'yok'):
                 pass
+
+    @unittest.skipIf(sistem.MAC, 'yalnız Windows')
+    def test_mikrofon_izni(s):
+        from misola.sistem import windows as w
+
+        def sor(aile='', **kapali):
+            class Anahtar:
+                def __init__(a, kok, yol): a.ad = ('makine' if kok == w.winreg.HKEY_LOCAL_MACHINE else 'kisi') + yol[len(w.MIK_IZIN):].replace('\\', '_')
+                def __enter__(a): return a
+                def __exit__(a, *_): pass
+
+            def deger(a, _):
+                if a.ad not in kapali:
+                    raise FileNotFoundError
+                return kapali[a.ad], 1
+            with patch.object(w.winreg, 'OpenKey', Anahtar), patch.object(w.winreg, 'QueryValueEx', deger), patch.object(w, 'paket_ailesi', lambda: aile):
+                return w.mikrofon_izni()
+        s.assertEqual([sor(), sor(makine='Allow', kisi='Allow'), sor(makine='Deny'), sor(kisi='Deny'), sor(kisi_NonPackaged='Deny')], ['var', 'var', 'yok', 'yok', 'yok'])
+        s.assertEqual([sor('A_b', kisi_NonPackaged='Deny'), sor('A_b', kisi_A_b='Deny')], ['var', 'yok'])      # Store sürümünün izni ayrı
 
     @unittest.skipUnless(sistem.MAC, 'yalnız Mac')
     def test_mac(s):

@@ -129,8 +129,8 @@ test('Geç gelen geri alma yazıyı getirir, yeni telefon silineni almaz, çakı
   assert.deepEqual(c.notlar(),[])
   const eski={...silik,metin:'silinen',mv:{...ilk.mv,x:1},sg:{...ilk.mv,x:1}}
   const oteki={...ilk,metin:'öteki',mv:{...ilk.mv,b:1},mz:ilk.mz-1,mc:'b'}
-  const bos={...eski,metin:'Silindi',mv:{},tv:eski.mv}
-  for(const l of [[ilk,eski,oteki],[ilk,oteki,eski],[oteki,eski],[eski,oteki],[bos,oteki],[oteki,bos],[bos,eski,oteki],[oteki,bos,eski]]) {
+  const bos={...eski,metin:'Silindi',mv:{},tv:eski.mv},{tv:_,...bos1}=bos      // bos1: 1.0.0'ın gönderdiği
+  for(const l of [[ilk,eski,oteki],[ilk,oteki,eski],[oteki,eski],[eski,oteki],[bos,oteki],[oteki,bos],[bos,eski,oteki],[oteki,bos,eski],[bos1,eski,oteki],[oteki,bos1,eski],[{...bos,tv:{}},eski,oteki]]) {
     const q=cihaz()
     for(const u of l) q.birles({...u})
     assert.deepEqual(q.notlar().map(n=>n.metin),['öteki'])

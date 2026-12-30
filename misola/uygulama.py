@@ -19,7 +19,7 @@ from .drive import DriveYeri
 from .esit import ALT, Esit, bulut_klasoru
 from .konu import Yer
 from .magaza import kendi_acildi
-from .ses import sesleri_eskit
+from .ses import IZIN_YOK, sesleri_eskit
 from .sistem.kisayol import Kisayol, goster as tus_yazi
 
 MENU = '''QMenu{background:#12161D;border:1px solid #2A2E37;border-radius:12px;padding:6px}
@@ -171,6 +171,8 @@ class Uygulama(QObject):
             s.tekrarlar.pop(v.get('id'), None)
             if z.hal == 'dinle' and v.get('id') in (None, s.suren):      # önceki kaydın sonucu süren kaydı kapatmasın
                 yazi = dict(mikrofon='Mikrofon bulunamadı', sessiz='Mikrofondan ses gelmiyor', anlaşılmadı='Anlayamadım').get(v['neden'])
+                if yazi and v['neden'] != 'anlaşılmadı' and sistem.mikrofon_izni() == 'yok':
+                    yazi = IZIN_YOK
                 z.hata(yazi) if yazi else z.dur()
                 s._sor()
         elif t == 'hata':
@@ -682,8 +684,11 @@ def calistir():
     sunucu.newConnection.connect(gelen)
     hata_yakala(u.serit.hata)
     sistem.yeniden_acilinca(u.ac)
+    q.commitDataRequest.connect(lambda _: u.pencere and u.pencere.ayrinti.kaydet())      # Windows kapanıyor ya da Store güncelliyor: yazılmakta olan düzeltme kaybolmasın
     u.basla()
-    if yeni and iki_surum():
+    if any(ic_ice(ayar['notlar'], y) for y in oteki_notlar()):
+        u.serit.hata('Bu klasörü Misola’nın öteki sürümü de kullanıyor. Ayarlardan başka klasör seç.')
+    elif yeni and iki_surum():
         u.serit.hata('Misola’nın öteki sürümü de kurulu. Notlar karışmasın diye ayrı klasör açtım.')
     if '--arka' not in sys.argv and not (MAGAZA and kendi_acildi()):      # Windows'la birlikte açılınca yalnız saatin yanındaki simge görünür
         u.ac()

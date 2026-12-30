@@ -1029,7 +1029,7 @@ class Defter:
             bos, silik = e is not None and s._yazisiz(e), bool(u['sil']) and u['metin'] == SILINDI
             L, K, ys = s._dal(e, bos) if e else ([], [], u['sil'])
             once, bilinen, uy, x = L, K, int(u.get('ys') or u['sil']), u.get('dal')
-            gelen = [tuple(k) for k in x['K']] if x else [(u.get('tv') or u['mv'], u['yv'])] if u['sil'] else []
+            gelen = [tuple(k) for k in x['K']] if x else [(u.get('tv') or u['mv'] or u['sg'], u['yv'])] if u['sil'] else []      # 1.0.0 yazısı olmayan silmede tv yerine yalnız sg gönderir
             L = _birik([*L, *(x['L'] if x else [] if silik else [_yazi(u)])])
             K = _silme([*K, *gelen], L)
             y = dict(u if e is None else e)
