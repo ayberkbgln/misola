@@ -5,6 +5,7 @@ import android.app.Application
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ShortcutInfo
@@ -49,12 +50,14 @@ class NotKutucugu : TileService() {
   }
 }
 
+private fun Context.dugmeyiBagla(yonetici: AppWidgetManager, ids: IntArray) {
+  val dugme = RemoteViews(packageName, R.layout.misola_dugme)
+  dugme.setOnClickPendingIntent(R.id.misola_not_al, dinlemeIstegi())
+  yonetici.updateAppWidget(ids, dugme)
+}
+
 class NotDugmesi : AppWidgetProvider() {
-  override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-    val dugme = RemoteViews(context.packageName, R.layout.misola_dugme)
-    dugme.setOnClickPendingIntent(R.id.misola_not_al, context.dinlemeIstegi())
-    manager.updateAppWidget(ids, dugme)
-  }
+  override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = context.dugmeyiBagla(manager, ids)
 }
 
 /** Son uygulamalardan dönünce Android eski isteği yeniden verir, kayıt kendiliğinden başlamasın.
@@ -86,6 +89,15 @@ class MisolaKisayolPackage : Package, ReactActivityLifecycleListener {
   override fun onCreate(activity: Activity, savedInstanceState: Bundle?) {
     val c = activity.applicationContext
     thread {
+      // Uygulama zorla kapatılınca Android 15 düğmenin isteğini iptal ediyor, her açılışta yeniden bağlanır.
+      try {
+        AppWidgetManager.getInstance(c)?.run {
+          val ids = getAppWidgetIds(ComponentName(c, NotDugmesi::class.java))
+          if (ids.isNotEmpty()) c.dugmeyiBagla(this, ids)
+        }
+      } catch (e: RuntimeException) {
+        Log.w("Misola", "Düğme bağlanamadı", e)
+      }
       val yonetici = c.getSystemService(ShortcutManager::class.java) ?: return@thread
       val kisayol = ShortcutInfo.Builder(c, "dinle")
         .setShortLabel(c.getString(R.string.misola_not_al))
