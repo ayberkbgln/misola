@@ -187,7 +187,7 @@ export default function Dinle() {
         <Defs>
           <RadialGradient id="d" gradientUnits="userSpaceOnUse" cx={en / 2} cy={boy * .92} rx={480 * en / 390} ry={460} fx={en / 2} fy={boy * .92}>
             <Stop offset="0" stopColor="#10241F" />
-            <Stop offset=".78" stopColor="#07090B" />
+            <Stop offset="0.78" stopColor="#07090B" />
           </RadialGradient>
         </Defs>
         <Rect width={en} height={boy} fill="url(#d)" />

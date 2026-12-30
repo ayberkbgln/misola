@@ -63,11 +63,14 @@ async function kur() {
   yenile()
   esitlemeKur(defter)
   void vadYukle().catch(() => {})
-  // Yarım kalan kayıtlar arkada yazıya döner, yeni kayıt bunu beklemez
-  void m.baslat().then(async () => {
+  let bakildi = 0
+  const bakim = async () => {
+    bakildi = Date.now()
     await kayit.bakim()
     defter.bakim()
-  }).catch(() => {})
+  }
+  // Yarım kalan kayıtlar arkada yazıya döner, yeni kayıt bunu beklemez
+  void m.baslat().then(bakim).catch(() => {})
 
   let yazi = !!modelYolu('yazi')
   inis.dinle(() => {
@@ -80,6 +83,7 @@ async function kur() {
   AppState.addEventListener('change', (h) => {
     if (h === 'background') void kayit.arkaPlan('arka_plan').finally(() => not.topla())
     if (h === 'active') void kayit.onPlan()
+    if (h === 'active' && bakildi && Date.now() - bakildi > 864e5) void bakim().catch(() => {})
   })
   AppState.addEventListener('memoryWarning', () => {
     void m.bellekUyarisi()

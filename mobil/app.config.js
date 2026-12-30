@@ -14,7 +14,13 @@ const KAMERA = {
   fr: 'Misola utilise la caméra pour scanner le code d’association de ton autre appareil. Aucune image n’est gardée.',
 }
 
-const GOOGLE = { ios: process.env.MISOLA_GOOGLE_IOS ?? '', android: process.env.MISOLA_GOOGLE_ANDROID ?? '' }
+const kimlik = (ad) => (process.env[ad] ?? '').trim()
+const GOOGLE = { ios: kimlik('MISOLA_GOOGLE_IOS'), android: kimlik('MISOLA_GOOGLE_ANDROID') }
+// Kamera yalnız eşitlemenin karekodu için. Eşitleme kapalıyken izni istenmez, kitaplığı da pakete girmez.
+const { autolinking } = require('./package.json').expo
+for (const p of ['ios', 'android'])
+  if (!!GOOGLE[p] === !!autolinking[p]?.exclude?.includes('expo-camera'))
+    throw new Error(`package.json: expo.autolinking.${p}.exclude, eşitleme ${GOOGLE[p] ? 'açıkken expo-camera içermemeli' : 'kapalıyken expo-camera içermeli'}`)
 
 module.exports = {
   name: 'Misola',
@@ -26,11 +32,12 @@ module.exports = {
   userInterfaceStyle: 'dark',
   backgroundColor: '#08090D',
   icon: './varlik/simge.png',
-  locales: Object.fromEntries(Object.entries(MIKROFON).map(([d, y]) => [d, { ios: { NSMicrophoneUsageDescription: y, NSCameraUsageDescription: KAMERA[d] } }])),
+  locales: Object.fromEntries(Object.entries(MIKROFON).map(([d, y]) => [d, { ios: { NSMicrophoneUsageDescription: y, ...(GOOGLE.ios && { NSCameraUsageDescription: KAMERA[d] }) } }])),
   ios: {
     bundleIdentifier: 'app.misola',
     supportsTablet: false,
-    infoPlist: { CFBundleDevelopmentRegion: 'en' },
+    // Eşitleme yokken yalnız iOS'un kendi şifrelemesi kullanılır. Eşitleme açılınca bu yanıt yeniden düşünülür.
+    infoPlist: { CFBundleDevelopmentRegion: 'en', ...(!GOOGLE.ios && { ITSAppUsesNonExemptEncryption: false }) },
     privacyManifests: {
       NSPrivacyTracking: false,
       NSPrivacyCollectedDataTypes: [],
@@ -43,13 +50,16 @@ module.exports = {
   android: {
     package: 'app.misola',
     adaptiveIcon: { foregroundImage: './varlik/simge-on.png', monochromeImage: './varlik/simge-tek.png', backgroundColor: '#08090D' },
-    permissions: ['android.permission.CAMERA', 'android.permission.RECORD_AUDIO', 'android.permission.INTERNET'],
+    permissions: [...(GOOGLE.android ? ['android.permission.CAMERA'] : []), 'android.permission.RECORD_AUDIO', 'android.permission.INTERNET'],
     blockedPermissions: [
+      ...(GOOGLE.android ? [] : ['android.permission.CAMERA']),
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
       'android.permission.SYSTEM_ALERT_WINDOW',
       'android.permission.FOREGROUND_SERVICE',
       'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
+      'android.permission.USE_BIOMETRIC',
+      'android.permission.USE_FINGERPRINT',
     ],
   },
   plugins: [
@@ -58,13 +68,15 @@ module.exports = {
     'expo-localization',
     'expo-web-browser',
     ['expo-audio', { microphonePermission: MIKROFON.en, enableBackgroundPlayback: false, enableBackgroundRecording: false }],
-    ['expo-camera', { cameraPermission: KAMERA.en, microphonePermission: MIKROFON.en, recordAudioAndroid: false }],
+    ...(GOOGLE.ios || GOOGLE.android ? [['expo-camera', { cameraPermission: GOOGLE.ios ? KAMERA.en : false, microphonePermission: MIKROFON.en, recordAudioAndroid: false }]] : []),
     ['expo-secure-store', { configureAndroidBackup: false, faceIDPermission: false }],
     ['expo-sqlite', { enableFTS: true }],
     ['expo-font', { fonts: ['./yazitipi/Geologica-Light.ttf', './yazitipi/HankenGrotesk-Regular.ttf', './yazitipi/HankenGrotesk-Medium.ttf', './yazitipi/HankenGrotesk-SemiBold.ttf'] }],
     ['expo-splash-screen', { backgroundColor: '#08090D', image: './varlik/acilis.png', imageWidth: 120 }],
     ['expo-build-properties', { android: { minSdkVersion: 26 } }],
     './plugins/yedek.js',
+    './plugins/onnx.js',
+    './plugins/imza.js',
   ],
   // Google Cloud'daki istemci kimlikleri. Boşken eşitleme ekranı hiç görünmez.
   extra: { google: GOOGLE },

@@ -29,18 +29,18 @@ function Sahne({ en, renk, bahce }: { en: number; renk: string; bahce: boolean }
         <Defs>
           <RadialGradient id="isik" gradientUnits="userSpaceOnUse" cx={en * .78} cy={40} rx={en * .95} ry={300} fx={en * .78} fy={40}>
             <Stop offset="0" stopColor={renk} stopOpacity={.34} />
-            <Stop offset=".5" stopColor={renk} stopOpacity={.1} />
+            <Stop offset="0.5" stopColor={renk} stopOpacity={.1} />
             <Stop offset="1" stopColor={renk} stopOpacity={0} />
           </RadialGradient>
           <RadialGradient id="ad" gradientUnits="userSpaceOnUse" cx={96} cy={190} rx={270} ry={130} fx={96} fy={190}>
             <Stop offset="0" stopColor="#06100F" stopOpacity={.72} />
-            <Stop offset=".45" stopColor="#06100F" stopOpacity={.5} />
+            <Stop offset="0.45" stopColor="#06100F" stopOpacity={.5} />
             <Stop offset="1" stopColor="#06100F" stopOpacity={0} />
           </RadialGradient>
           <LinearGradient id="yer" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset=".32" stopColor={ZEMIN} stopOpacity={0} />
-            <Stop offset=".6" stopColor={ZEMIN} stopOpacity={.8} />
-            <Stop offset=".72" stopColor={ZEMIN} />
+            <Stop offset="0.32" stopColor={ZEMIN} stopOpacity={0} />
+            <Stop offset="0.6" stopColor={ZEMIN} stopOpacity={.8} />
+            <Stop offset="0.72" stopColor={ZEMIN} />
           </LinearGradient>
         </Defs>
         {bahce ? <Rect width={en} height={400} fill="url(#ad)" /> : <Rect width={en} height={400} fill="url(#isik)" />}

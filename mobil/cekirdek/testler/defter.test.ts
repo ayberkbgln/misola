@@ -118,7 +118,7 @@ test('Geç gelen geri alma yazıyı getirir, yeni telefon silineni almaz, çakı
   b.bakim()
   const temiz=b.durum(id)
   assert.equal(temiz.metin,'Silindi')
-  a.geriAl(no)
+  a.geriAl(no!)
   assert.equal(b.birles(a.durum(id)),true)
   assert.deepEqual(b.notlar().map(n=>n.metin),['ilk'])
   assert.equal(a.birles(b.durum(id)),false)

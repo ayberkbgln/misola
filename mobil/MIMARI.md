@@ -8,7 +8,7 @@ Claude ve GPT birlikte kararlaştırdı, 29 Aralık 2026. iOS ve Android için t
 |---|---|---|
 | Çatı | Expo SDK 58, React Native 0.88, expo-router, Skia, Reanimated | Tek kod, iki telefon |
 | Konuşma | whisper.rn 0.8.0-rc.4 sabit sürüm, bir bağlayıcının arkasında | Kelime başına güven veriyor, "Anlayamadım" buna dayanıyor |
-| Konuşma modeli | Aday: `small-q5_1` (190 MB), `small-q8_0` (264 MB). Ölçmeden seçilmez | Yayınlanmış sonuçlarda `base` Türkçede 100 kelimede 28 ile 39 yanlış yapıyor, `small` 16 ile 24 |
+| Konuşma modeli | Aday: `small-q5_1` (190 MB), `small-q8_0` (264 MB). Beş adaylı çözme (`beamSize: 5`) ile. Gerçek insan sesiyle ölçmeden kesinleşmez | Yayınlanmış sonuçlarda `base` Türkçede 100 kelimede 28 ile 39 yanlış yapıyor, `small` 16 ile 24 |
 | Konuşma algılama | Windows'takiyle aynı Silero v6 dosyası, kendi ONNX modülümüzde | 32 ms'de bir gerçek olasılık verir, bitiş kararı iki yerde aynı olur |
 | Anlam modeli | Windows'taki `multilingual-e5-small`, kendi ONNX modülümüzde | Hazır paket bu React Native sürümünde iPhone'da çalışmıyor |
 | Çekirdek | `cekirdek/`: bağımlılıksız TypeScript, dış dünya arayüzlerle | Node'da, telefon olmadan sınanır |
@@ -52,8 +52,8 @@ Yedekten dönen telefonda kurulum kimliği yoktur, cihaz yeni kimlik alır. Yaln
 - `cekirdek/esit.ts`: paket, kasa, eşleme, tur. Bilgisayardaki eşi `misola/esit.py`. Biri değişince öteki de değişir, `arac/capraz.py` ikisini birbirine okutur.
 - `src/bag/google.ts`: iPhone'da tarayıcıyla giriş (PKCE), Android'de `modules/misola-google`. Tek izin `drive.appdata`, uygulama Drive'daki öteki dosyaları göremez.
 - **Bağlantıyı kesmek Google iznini geri çekmez.** Google izni projenin bütün istemcilerinden birden kaldırır, kullanıcının öteki cihazlarının eşitlemesi de dururdu. Yalnız bu cihazdaki belirteç silinir.
-- İstemci kimlikleri derlerken `MISOLA_GOOGLE_IOS` ve `MISOLA_GOOGLE_ANDROID` ile verilir. Boşken eşitleme ekranı görünmez.
-- App Store: uygulama kendi şifrelemesini taşıdığı için `ITSAppUsesNonExemptEncryption` bilerek yazılmadı. Gönderirken App Store Connect'in şifreleme sorularını hesap sahibi yanıtlar, Fransa'nın ayrı kuralı var.
+- İstemci kimlikleri derlerken `MISOLA_GOOGLE_IOS` ve `MISOLA_GOOGLE_ANDROID` ile verilir. Boşken eşitleme ekranı görünmez, şifreleme, Drive ve kamera kodu da pakete girmez (`metro.config.js`, `src/bag/esitKapali.ts`). Açarken `package.json` içindeki `expo.autolinking` altında o platformun listesinden `expo-camera` çıkar, unutulursa derleme durur.
+- App Store: iPhone'da yalnız Apple'ın kendi şifrelemesi kullanılır, bu yüzden `ITSAppUsesNonExemptEncryption` eşitleme kapalıyken `false`. Eşitleme iPhone'da açılmadan önce `sifre.ts` CryptoKit'e geçer, yoksa bu yanıt yanlış olur.
 
 ## Sınama
 

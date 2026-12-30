@@ -43,12 +43,14 @@ function gez(ad, nereden) {
   for (const alt of Object.keys(p.dependencies ?? {})) gez(alt, yer)
 }
 const paket = JSON.parse(oku(join(KOK, 'package.json')))
-for (const ad of Object.keys(paket.dependencies)) gez(ad, KOK)
+// Eşitleme kapalıyken pakete girmeyenler (metro.config.js) listede de görünmez
+const girmeyen = ['ios', 'android'].every((p) => paket.expo.autolinking[p]?.exclude?.includes('expo-camera')) ? ['expo-camera', '@noble/ciphers', '@noble/hashes'] : []
+for (const ad of Object.keys(paket.dependencies)) if (!girmeyen.includes(ad)) gez(ad, KOK)
 if (eksik.length) throw new Error('Lisansı bulunamayan paket: ' + eksik.join(', '))
 // Mağazaya giden derlemede paketlerin hepsi listede olmalı
 if (process.argv.includes('--tam') && !gorulen.size) throw new Error('Önce paketleri kur')
 
-// Aynı metin bir kez saklanır
-const metinler = [...new Set(L.map((q) => q.metin))]
-writeFileSync(join(KOK, 'veri/lisanslar.json'), JSON.stringify({ metinler, parcalar: L.sort((a, b) => a.ad.localeCompare(b.ad, 'en')).map((q) => [q.ad, q.lisans, metinler.indexOf(q.metin)]) }) + '\n')
-console.log(L.length, 'parça', metinler.length, 'metin')
+// Aynı parça ve aynı metin bir kez saklanır
+const parcalar = [...new Map(L.map((q) => [q.ad, q])).values()], metinler = [...new Set(parcalar.map((q) => q.metin))]
+writeFileSync(join(KOK, 'veri/lisanslar.json'), JSON.stringify({ metinler, parcalar: parcalar.sort((a, b) => a.ad.localeCompare(b.ad, 'en')).map((q) => [q.ad, q.lisans, metinler.indexOf(q.metin)]) }) + '\n')
+console.log(parcalar.length, 'parça', metinler.length, 'metin')

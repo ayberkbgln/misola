@@ -1,3 +1,4 @@
+import Constants from 'expo-constants'
 import { useRouter } from 'expo-router'
 import { useState, type ReactNode } from 'react'
 import { Linking, ScrollView, View } from 'react-native'
@@ -19,7 +20,7 @@ import { Inis } from '../parca/Inis.tsx'
 import { Ust } from '../parca/Ust.tsx'
 import { Dugme, Yazi } from '../parca/temel.tsx'
 
-const GIZLILIK = 'https://github.com/yulewiz/misola/blob/main/docs/gizlilik.md', SURUM: string = require('../../package.json').version
+const GIZLILIK = 'https://github.com/yulewiz/misola/blob/main/docs/gizlilik.md', SURUM = Constants.expoConfig?.version ?? ''
 
 function Bolum({ ad, children }: { ad: Soz; children: ReactNode }) {
   const { t } = useSoz()

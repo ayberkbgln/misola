@@ -63,7 +63,7 @@ export function Karart({ en, boy }: { en: number; boy: number }) {
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={ZEMIN} stopOpacity={0} />
-          <Stop offset=".36" stopColor={ZEMIN} />
+          <Stop offset="0.36" stopColor={ZEMIN} />
           <Stop offset="1" stopColor={ZEMIN} />
         </LinearGradient>
       </Defs>

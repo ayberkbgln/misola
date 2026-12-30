@@ -11,3 +11,5 @@ credentials.json
 *.mobileprovision
 # referans.py yeniden üretir
 /cekirdek/testler/referans/yonler.bin
+# arac/onnx.mjs kurar
+/kitap/

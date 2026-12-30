@@ -24,7 +24,7 @@ export default function Ara() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingTop: 10, paddingBottom: ic.bottom + 24 }}
-        ListEmptyComponent={ara ? <Yazi px={18} renk={SOLUK} style={{ margin: 24 }}>{t('bulunamadi')}</Yazi> : null}
+        ListEmptyComponent={ara ? <Yazi px={18} renk={SOLUK} style={{ margin: 24 }}>{t('bulunamadi')}</Yazi> : undefined}
       />
     </View>
   )

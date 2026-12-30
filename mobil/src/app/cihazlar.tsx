@@ -1,3 +1,4 @@
+import { Redirect } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
 import { ScrollView, Share, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -70,6 +71,7 @@ export default function Cihazlar() {
   useEffect(() => {
     if ((ac === 'katil' || ac === 'ekle') && ac !== yon) koy(null)
   }, [ac, yon])
+  if (!d.hazir) return <Redirect href="/" />
   return (
     <View style={{ flex: 1 }}>
       <Ust />

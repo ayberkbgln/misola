@@ -124,7 +124,7 @@ const PAY = 3.2
 export function akan(son: readonly number[], adim: number, gecikme: number, gecen = PAY / 31.25): number[] {
   'worklet'
   const c: number[] = [], L = son.length
-  if (!L) return Array.from({ length: adim + 1 }, () => 0)      // ilk ölçüm daha gelmedi
+  if (!L) return new Array<number>(adim + 1).fill(0)      // ilk ölçüm daha gelmedi
   for (let i = 0; i <= adim; i++) {
     const k = L - 1 + (gecen - (i / adim) * gecikme) * 31.25 - PAY
     if (k < 0 || k >= L + 4) {

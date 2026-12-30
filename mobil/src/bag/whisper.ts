@@ -5,6 +5,7 @@ import { modelYolu } from './model.ts'
 import { cozumden } from './cozum.ts'
 
 const BEKLE = 3 * 60_000             // kullanılmayınca bellekten iner
+const ADAY = 5                       // 24 cümlede 28 yerine 21 yanlış kelime, süresi aynı
 let ag: Promise<WhisperContext> | null = null, inis: ReturnType<typeof setTimeout> | undefined, suren = 0
 
 let birakiliyor: Promise<void> | null = null
@@ -36,7 +37,7 @@ export const whisper: Whisper = {
       try {
         const c = await yukle()
         if (iptal) throw new MisolaHata('iptal', 'Vazgeçildi')
-        const is = c.transcribeData(pcm, { language: ayar.dil, prompt: ayar.sozluk.join(', ') || undefined, includeTokens: true, suppressNst: true })
+        const is = c.transcribeData(pcm, { language: ayar.dil, prompt: ayar.sozluk.join(', ') || undefined, includeTokens: true, suppressNst: true, beamSize: ADAY })
         dur = is.stop
         const r = await is.promise
         if (iptal || r.isAborted) throw new MisolaHata('iptal', 'Vazgeçildi')

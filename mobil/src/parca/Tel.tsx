@@ -70,7 +70,9 @@ export function Tel({ en, boy, iz, n, renk, sicak, odak, seviye, gecikme = 2, ba
         p.setShader(Skia.Shader.MakeRadialGradient(Skia.Point(isik[0], isik[1]), isik[2], [Skia.Color(saydam(r, .4 * op * g)), Skia.Color(saydam(r, 0))], null, KENET))
         c.drawRect(Skia.XYWHRect(isik[0] - isik[2], isik[1] - isik[2], isik[2] * 2, isik[2] * 2), p)
       }
-      const k = Array.from({ length: KATMAN }, () => Skia.PathBuilder.Make())
+      // İç fonksiyon yazılmaz: React derleyicisi onu dışarı taşır, çizim iş parçacığı çağıramaz ve uygulama kapanır.
+      const k: ReturnType<typeof Skia.PathBuilder.Make>[] = []
+      for (let i = 0; i < KATMAN; i++) k.push(Skia.PathBuilder.Make())
       telCiz(iz, { an: t, n, bas: b, son: s, tur, hiz, ince, ses }, k)
       const renkler = [Skia.Color(sicak ? UC : r), Skia.Color(r), Skia.Color(r)], yer = [0, .45, 1]
       const i0 = Math.round(b * A), i1 = Math.round(s * A)

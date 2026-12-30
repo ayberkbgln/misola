@@ -1,5 +1,5 @@
-import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router'
-import { useEffect, useRef, useState } from 'react'
+import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router'
+import { useRef, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, TextInput, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ANLAMADIM, KUTU, type Not } from '../../cekirdek/defter.ts'
@@ -46,17 +46,17 @@ export default function NotSayfasi() {
   const { id } = useLocalSearchParams<{ id: string }>(), git = useRouter(), ic = useSafeAreaInsets(), { width: en } = useWindowDimensions(), { t, dil, konuAdi, metni } = useSoz()
   const n = useVeri((m) => m.not(id)), yakin = useVeri((m) => m.yakin(id, 3))
   const [yazi, yaziKoy] = useState<string | null>(null), [sec, secKoy] = useState(false), [soz, sozKoy] = useState<{ eski: string; yeni?: string } | null>(null)
-  const acikYazi = useRef<{ metin: string; ilk: string; asil: string; konu: string } | null>(null), m = () => uygulama.al().m!, bu = useNavigation()
+  const acikYazi = useRef<{ metin: string; ilk: string; asil: string; konu: string } | null>(null), m = () => uygulama.al().m!
 
   /** Dönen: ekran kapanabilir mi. `elle`: "Tamam"a basıldı, yalnız o zaman hiç dokunulmamış tahmin de onaylanmış sayılır. */
-  function kaydet(elle: boolean) {
+  async function kaydet(elle: boolean) {
     const a = acikYazi.current, y = a?.metin.trim()
     if (a && y && (elle || y !== a.ilk) && y !== a.asil) {
       try {
         const s = m().not(id)
         if (s && !s.sil && s.metin === a.asil) m().duzenle(id, y, s.rev)
         else {                                           // açıkken başka cihazda değişmiş ya da silinmiş
-          void m().yaz(y, a.konu).catch(() => bildirSoz('hata'))
+          await m().yaz(y, a.konu)                       // yazılmadan ekran kapanmaz
           bildirSoz('baskaYerde')
         }
       } catch {
@@ -68,11 +68,9 @@ export default function NotSayfasi() {
     yaziKoy(null)
     return true
   }
-  const birak = useRef(kaydet)
-  useEffect(() => void (birak.current = kaydet))
-  useEffect(() => bu.addListener('beforeRemove', (e) => {      // geri dönmek de kaydetmektir
-    if (acikYazi.current && !birak.current(false)) e.preventDefault()
-  }), [bu])
+  usePreventRemove(yazi !== null, ({ repeat }) => {      // geri dönmek de kaydetmektir
+    void kaydet(false).then((oldu) => oldu && repeat())
+  })
 
   if (!n || n.sil) return <View style={{ flex: 1 }}><Ust /><Yazi px={18} renk={SOLUK} style={{ margin: 24 }}>{t('bulunamadi')}</Yazi></View>
   const anlamadi = n.metin === ANLAMADIM && n.neden?.tur === 'anlasilmadi' ? n.neden : null, boy = n.metin.length < 90 ? 30 : n.metin.length < 260 ? 23 : 19, bicim = { fontFamily: 'Geologica-Light', fontSize: boy, lineHeight: Math.round(boy * 1.36), color: YAZI, letterSpacing: -.015 * boy } as const
